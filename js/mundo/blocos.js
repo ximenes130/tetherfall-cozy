@@ -11,12 +11,12 @@ const CHL={};
 const chK=(cx,cy)=>cx+','+cy;
 const chOf=(x,y)=>chK(Math.max(0,Math.min(BT.nx-1,Math.floor(x/BS))),Math.max(0,Math.min(BT.ny-1,Math.floor(y/BS))));
 function mkBox(x,y,vx,vy,a,va){const b=mkBody([[-24,-17],[24,-17],[24,17],[-24,17]],x,y,vx,vy,a,va,'box',true);b.hp=b.hpMax=1e9;return b}
-/* mesmo bloco, mesma semente, mesmos corpos: bloco nunca mexido não vai para o save */
-function chGen(cx,cy){const k=chK(cx,cy),R=GEN.mkRng(BT.seed+'|ch'+k),rg=regAt(cx*BS+BS/2),T=ZT[rg.rich],g=S.f.scene?rg.vis.rk:null,x0=cx*BS,y0=cy*BS,N=Math.round(S.r.chN*(.85+.15*rg.rich)),out=[];
+/* mesmo bloco, mesma semente, mesmos corpos: bloco nunca mexido não vai para o save. Só a doca inicial abre clareira: posto novo não muda a geração */
+function chGen(cx,cy){const k=chK(cx,cy),R=GEN.mkRng(BT.seed+'|ch'+k),rg=regAt(cx*BS+BS/2),T=ZT[rg.rich],g=S.f.scene?rg.vis.rk:null,x0=cx*BS,y0=cy*BS,N=Math.round(S.r.chN*(.85+.15*rg.rich)),D0=BT.docks[0],out=[];
  for(let t=0;out.length<N&&t<400;t++){const q=R(),r=q<T.sm?R.f(18,32):q<T.md?R.f(34,56):R.f(T.big[0],T.big[1]),x=R.f(x0+r+12,x0+BS-r-12),y=R.f(y0+r+12,y0+BS-r-12);
-  if(BT.docks.some(d=>Math.hypot(d.x-x,d.y-y)<420+r)||out.some(b=>Math.hypot(b.x-x,b.y-y)<b.R+r+30))continue;
+  if(Math.hypot(D0.x-x,D0.y-y)<420+r||out.some(b=>Math.hypot(b.x-x,b.y-y)<b.R+r+30))continue;
   out.push(mkBody(rockPoly(r,R,g),x,y,R.f(-T.dr,T.dr),R.f(-T.dr,T.dr),R.f(0,6.28),R.f(-T.sp,T.sp),pickMat(r>60,richD(x,y),R),false))}
- const B=GEN.mkRng(BT.seed+'|bx'+k);if(S.f.box&&B()<S.r.boxP/100*(1+rg.per))for(let t=0;t<30;t++){const x=B.f(x0+60,x0+BS-60),y=B.f(y0+60,y0+BS-60);if(BT.docks.some(d=>Math.hypot(d.x-x,d.y-y)<1200)||out.some(b=>Math.hypot(b.x-x,b.y-y)<b.R+60))continue;out.push(mkBox(x,y,B.f(-6,6),B.f(-6,6),B.f(0,6.28),B.f(-.3,.3)));break}
+ const B=GEN.mkRng(BT.seed+'|bx'+k);if(S.f.box&&B()<S.r.boxP/100*(1+rg.per))for(let t=0;t<30;t++){const x=B.f(x0+60,x0+BS-60),y=B.f(y0+60,y0+BS-60);if(Math.hypot(D0.x-x,D0.y-y)<1200||out.some(b=>Math.hypot(b.x-x,b.y-y)<b.R+60))continue;out.push(mkBox(x,y,B.f(-6,6),B.f(-6,6),B.f(0,6.28),B.f(-.3,.3)));break}
  for(const b of out){b.g=k;b.ox=b.x;b.oy=b.y}return out}
 const rd2=v=>Math.round(v*100)/100;
 /* corpo compacto: vértices inteiros, posição, ângulo, material e o que mudou (revelado, trincas, vida, Fluxo, baú) */
@@ -36,10 +36,10 @@ function chDrop(set){if(!set.size)return;const keep=G.bodies.filter(b=>!set.has(
 /* grava os blocos carregados (com a carga presa) e a nave, sem descarregar nada */
 function chFlush(){for(const k in CHL){const L=chBodies(k,true);if(chKeep(k,L))BT.ch[k]=L.map(chPack);BT.p[k]=chProg(k,chMassOf(L))}const s=G.ship;BT.ship={x:Math.round(s.x),y:Math.round(s.y),f:Math.round(s.fuel),h:Math.round(s.hull)}}
 function chReset(){for(const k in CHL)delete CHL[k]}
-/* a cada 0,5 s: carrega o raio 1 em volta da nave, descarrega além do raio 2, atualiza o progresso, a doca e o trecho */
-function stepWorld(dt){if(!BT)return;G.wT=(G.wT||0)-dt;if(G.wT>0)return;G.wT=.5;const s=G.ship,cx=Math.floor(s.x/BS),cy=Math.floor(s.y/BS);
+/* a cada 0,5 s: carrega o raio 1 em volta da nave, descarrega além do raio 2, atualiza o progresso, a doca, o trecho e o tempo; avisa quando o cinturão fica limpo */
+function stepWorld(dt){if(!BT)return;G.wT=(G.wT||0)-dt;if(G.wT>0)return;G.wT=.5;const s=G.ship,cx=Math.floor(s.x/BS),cy=Math.floor(s.y/BS),ri=regI(s.x);if(dt)BT.st.t[ri]=(BT.st.t[ri]||0)+.5;
  for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++)if(x>=0&&y>=0&&x<BT.nx&&y<BT.ny)chLoad(x,y);
  for(const k in CHL){const[x,y]=k.split(',').map(Number);if(Math.max(Math.abs(x-cx),Math.abs(y-cy))>2)chUnload(k)}
  const ms={},out=new Set();for(const b of G.bodies){const k=chOf(b.x,b.y);if(!CHL[k]&&!b.hk){chPut(b);out.add(b)}else if(b.mat!=='box'&&b.mat!=='wreck')ms[k]=(ms[k]||0)+b.m}chDrop(out);
  for(const k in CHL)BT.p[k]=chProg(k,ms[k]||0);
- dockSync();regSync();if(G.t-(G.wSave||0)>30){G.wSave=G.t;saveBT()}}
+ dockSync();regSync();if(G.t-(G.wSave||0)>30){G.wSave=G.t;saveBT()}if(!BT.end&&mode==='play'&&beltPct()>=1){BT.end=1;saveBT();openEnd()}}

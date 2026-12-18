@@ -1,5 +1,5 @@
 // Economia: créditos e estoque de minérios (M.cr, M.inv), ganhos de cada peça entregue e custos dos upgrades.
-// Expõe: ORE, ORK, r5, have, gainOf, gAdd, gGive, gVal, gTxt, canPay, pay, costHtml, walletHtml, cK, lvC,
+// Expõe: ORE, ORK, r5, have, gainOf, gAdd, gGive, gVal, gTxt, canPay, pay, spend, costHtml, walletHtml, cK, lvC,
 //   unlockC, livC, BRM, nodeC
 const ORE={
  cr:{n:'cr',c:'#ffd166',p:1},
@@ -15,9 +15,12 @@ function gainOf(b){const q=b.fm*crackK(b);if(b.mat==='rock')return{cr:value(b)};
 const gAdd=(d,g,k)=>{for(const x in g)d[x]=(d[x]||0)+g[x]*(k??1);return d};
 function gGive(g){for(const x in g){if(x==='cr')M.cr+=g[x];else M.inv[x]=(M.inv[x]||0)+g[x]}}
 const gVal=g=>ORK.reduce((a,k)=>a+(g[k]||0)*ORE[k].p,0);
-const gTxt=g=>ORK.filter(k=>(g[k]||0)>=.5).map(k=>`+${fmt(g[k])}${k==='cr'?' cr':' t '+ORE[k].n}`).join(' · ');
+/* s: sinal na frente (padrão +; passe '' para gastos) */
+const gTxt=(g,s)=>ORK.filter(k=>(g[k]||0)>=.5).map(k=>`${s??'+'}${fmt(g[k])}${k==='cr'?' cr':' t '+ORE[k].n}`).join(' · ');
 const canPay=c=>ORK.every(k=>!c[k]||have(k)>=c[k]-1e-6);
-function pay(c){if(!canPay(c))return false;for(const k in c){if(k==='cr')M.cr-=c[k];else M.inv[k]-=c[k]}return true}
+/* cat: categoria do gasto na telemetria do cinturão (nivel, nave, arvore, oficina, pintura, posto, reparo) */
+function pay(c,cat){if(!canPay(c))return false;for(const k in c){if(k==='cr')M.cr-=c[k];else M.inv[k]-=c[k]}if(cat)spend(c,cat);return true}
+function spend(c,cat){if(BT&&BT.st)gAdd(BT.st.s[cat]||(BT.st.s[cat]={}),c)}
 const costHtml=c=>ORK.filter(k=>c[k]).map(k=>`<span class="cst${have(k)>=c[k]?'':' bad'}" style="--c:${ORE[k].c}">${fmt(c[k])}${k==='cr'?' cr':' t '+ORE[k].n}</span>`).join(' ')||'<span class="cst">grátis</span>';
 const walletHtml=()=>ORK.map(k=>`<span class="wl" style="--c:${ORE[k].c}"><b>${fmt(Math.floor(have(k)))}</b> ${k==='cr'?'cr':'t '+ORE[k].n}</span>`).join('');
 const cK=()=>S.r.costK;

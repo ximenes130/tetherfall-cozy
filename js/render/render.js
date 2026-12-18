@@ -15,7 +15,7 @@ function drawField(s,P){
  ctx.strokeStyle='#ff5a4f55';ctx.lineWidth=3;ctx.strokeRect(0,0,C.WW,C.WH);
  for(const d of BT.docks){if(Math.abs(d.x-cam.x)>W/VS+300||Math.abs(d.y-cam.y)>H/VS+300)continue;if(S.f.lowpoly&&!G.dock0&&d===BT.docks[0])drawHangarSt(d);
   ctx.fillStyle='#22e6ff14';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();ctx.strokeStyle='#22e6ffaa';ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.stroke();ctx.setLineDash([]);
-  if(d===C.dock&&G.t-(G.dockWarn??-9)<1.2){const k=(G.t-G.dockWarn)/1.2;ctx.strokeStyle=`rgba(255,90,79,${1-k})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(d.x,d.y,d.r*(.85+.25*k),0,7);ctx.stroke()}if(S.f.lowpoly)drawDock(d);else{ctx.fillStyle='#1b2a3d';ctx.fillRect(d.x-26,d.y-26,52,52);ctx.strokeStyle='#22e6ff';ctx.strokeRect(d.x-26,d.y-26,52,52);ctx.fillStyle='#22e6ff';ctx.font='700 16px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('DOCA',d.x,d.y-38)}}
+  if(d===C.dock&&G.t-(G.dockWarn??-9)<1.2){const k=(G.t-G.dockWarn)/1.2;ctx.strokeStyle=`rgba(255,90,79,${1-k})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(d.x,d.y,d.r*(.85+.25*k),0,7);ctx.stroke()}if(S.f.lowpoly)drawDock(d);else{ctx.fillStyle='#1b2a3d';ctx.fillRect(d.x-26,d.y-26,52,52);ctx.strokeStyle='#22e6ff';ctx.strokeRect(d.x-26,d.y-26,52,52);ctx.fillStyle='#22e6ff';ctx.font='700 16px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText((d.n||'Doca').toUpperCase(),d.x,d.y-38)}}
  if(G.aim.on&&(inp.aim||(inp.mouse&&inp.mouse.down))&&!s.dead){ctx.strokeStyle='#22e6ff1c';ctx.lineWidth=1.5;ctx.setLineDash([6,8]);ctx.beginPath();ctx.arc(s.x,s.y,P.range,0,7);ctx.stroke();ctx.setLineDash([])}
 }
 // Asteroides visíveis, trincas, vida e peças arremessadas.

@@ -13,7 +13,7 @@ function drawDock(d){const t=G.t,R=46;ctx.save();ctx.translate(d.x,d.y);ctx.begi
  ctx.save();ctx.clip();ctx.strokeStyle='#ff2bd64d';ctx.lineWidth=1;ctx.beginPath();for(let g=-R;g<=R;g+=11.5){ctx.moveTo(g,-R);ctx.lineTo(g,R);ctx.moveTo(-R,g);ctx.lineTo(R,g)}ctx.stroke();ctx.restore();
  ctx.beginPath();for(let i=0;i<12;i++){const a=i/12*6.283+.26;ctx.lineTo(Math.cos(a)*R,Math.sin(a)*R)}ctx.closePath();ctx.strokeStyle='#22e6ff';ctx.lineWidth=2.5;ctx.shadowColor='#22e6ff';ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
  for(let i=0;i<24;i++){const a=i/24*6.283,k=((i-t*8)%24+24)%24;ctx.fillStyle=k<3?'#ff2bd6':'#1a6f8a';ctx.beginPath();ctx.arc(Math.cos(a)*(R+9),Math.sin(a)*(R+9),2.4,0,7);ctx.fill()}
- ctx.restore();ctx.fillStyle='#22e6ff';ctx.font='700 18px "Pixelify Sans","Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('DOCA',d.x,d.y-R-18)}
+ ctx.restore();ctx.fillStyle='#22e6ff';ctx.font='700 18px "Pixelify Sans","Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText((d.n||'Doca').toUpperCase(),d.x,d.y-R-18)}
 function nebCv(sec){if(sec._neb)return sec._neb;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),r=GEN.mkRng(sec.seed+'|neb');
  for(let i=0;i<14;i++){const px=r.f(0,512),py=r.f(0,512),rad=r.f(80,230),col=sec.neb[i%2];for(const ox of[-512,0,512])for(const oy of[-512,0,512]){const X=px+ox,Y=py+oy;if(X+rad<0||X-rad>512||Y+rad<0||Y-rad>512)continue;const g=x.createRadialGradient(X,Y,0,X,Y,rad);g.addColorStop(0,col+'22');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(X-rad,Y-rad,rad*2,rad*2)}}
  return sec._neb=c}

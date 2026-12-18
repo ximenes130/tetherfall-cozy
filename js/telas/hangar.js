@@ -38,8 +38,8 @@ function initHangar(){
 $('hgPrev').addEventListener('click',()=>hgStep(-1));$('hgNext').addEventListener('click',()=>hgStep(1));
 $('hgPv').addEventListener('click',()=>{hgPv=!hgPv;paintHangar()});
 $('hgUp').addEventListener('click',()=>{const id=hgSel,st=M.s[id],card=$('ovHangar').querySelector('.card');
- if(!st.un){if(!canUnlock(id)||!pay(unlockC(id)))return;st.un=1;saveM();hgPv=false;paintHangar();domLuck(card,3,SHIPS[id].col);return}
- if(st.lv>=10||!pay(lvC(st.lv)))return;st.lv++;saveM();if(G&&G.shipId===id)rebuildShip();hgPv=false;paintHangar();domLuck(card,MARCO[st.lv]&&[5,10].includes(st.lv)?3:2,'#ffd166')});
+ if(!st.un){if(!canUnlock(id)||!pay(unlockC(id),'nave'))return;st.un=1;saveM();hgPv=false;paintHangar();domLuck(card,3,SHIPS[id].col);return}
+ if(st.lv>=10||!pay(lvC(st.lv),'nivel'))return;st.lv++;saveM();if(G&&G.shipId===id)rebuildShip();hgPv=false;paintHangar();domLuck(card,MARCO[st.lv]&&[5,10].includes(st.lv)?3:2,'#ffd166')});
 $('hgGo').addEventListener('click',()=>{if(!M.s[hgSel].un||!G||G.shipId===hgSel)return;M.sel=hgSel;saveM();rebuildShip();G.ship.fuel=G.P.fuelMax;paintHangar();toast(`${SHIPS[hgSel].n} pronta na doca`);snd(440,.1,'triangle',.04,200)});
 $('hgBack').addEventListener('click',()=>G?openDock():setMode('start'));
 $('hgTreeB').addEventListener('click',()=>{const id=hgSel;if(!M.s[id].un)return;ensT();sanitizeAlt(id);TC={id,tree:M.s[id].tree,lv:M.s[id].lv};TREE=SHIPS[id].tree;TNODES=TREE.flatMap(t=>t.nodes);tsel=null;tTab=0;paintTree();setMode('tree')});
@@ -47,6 +47,6 @@ $('bRepAdd').addEventListener('click',()=>{gGive({cr:1000,ice:200,iri:60,cry:15,
 $('bMetaZero').addEventListener('click',()=>{newBelt()});
 $('hgInfo').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b||!hgLvTxt)return;const L=+b.dataset.lv;hgLvSel={id:hgSel,L};$('hgInfo').querySelectorAll('[data-lv]').forEach(x=>x.classList.toggle('sel',x===b));$('hgLvD').innerHTML=hgLvTxt(L)});
 $('hgLiv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const k=b.dataset.l,id=hgSel,c=(LIV.find(x=>x[0]===k)||[])[1]||0;M.liv=M.liv||['cinturao'];
- if(!M.liv.includes(k)){if(!pay(livC(c))){toast(`Faltam recursos para a pintura ${GEN.FAC[k].nome}`);return}M.liv.push(k);domLuck($('ovHangar').querySelector('.card'),2,GEN.hex(GEN.FAC[k].pal.neon))}
+ if(!M.liv.includes(k)){if(!pay(livC(c),'pintura')){toast(`Faltam recursos para a pintura ${GEN.FAC[k].nome}`);return}M.liv.push(k);domLuck($('ovHangar').querySelector('.card'),2,GEN.hex(GEN.FAC[k].pal.neon))}
  M.s[id].pin=k;saveM();if(G&&G.shipId===id)r3Purge();paintHangar();snd(520,.08,'triangle',.04,200)});
 }

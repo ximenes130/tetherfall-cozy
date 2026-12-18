@@ -71,3 +71,5 @@
 .mpr small{display:block;color:#a199bd}
 .mpr .dng{color:#ff5a4f}
 .mpr .ok{color:#7fe08a}
+.mpr .b{display:block;width:100%;margin-top:5px;padding:5px 8px;font-size:12px;min-height:0}
+.mpr .b .cst{margin-left:4px}

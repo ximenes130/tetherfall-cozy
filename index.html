@@ -123,10 +123,19 @@
 <div class="ov" id="ovMap"><div class="card wide">
   <h2>Mapa do cinturão</h2>
   <p class="sub" id="mpSum"></p>
+  <div class="wallet" id="mpWal"></div>
   <canvas id="mpCv"></canvas>
   <p class="note">Bloco claro: já mexido. Ciano: limpo. Triângulo vermelho: piratas. Círculo laranja: meteoros.</p>
   <div class="mpleg" id="mpLeg"></div>
   <div class="row"><button class="b pri" id="bMapBack">Voltar</button></div>
+</div></div>
+
+<div class="ov" id="ovEnd"><div class="card">
+  <h2>Cinturão completo</h2>
+  <p class="sub">Cada bloco limpo. As rotas estão abertas, e a doca vai sentir falta do barulho.</p>
+  <ul class="facts" id="endSum"></ul>
+  <div class="row"><button class="b" id="bEndStay">Continuar explorando</button><button class="b pri" id="bEndNew">Novo cinturão</button></div>
+  <p class="note">No cinturão novo, naves, árvore, Oficina, créditos e estoque continuam.</p>
 </div></div>
 
 <div class="ov" id="ovPause"><div class="card">
@@ -148,11 +157,11 @@
   <div id="parBox"></div>
   <h3 class="sh">Progresso (teste)</h3>
   <div class="row"><button class="b" id="bRepAdd">+1.000 cr e minérios</button><button class="b" id="bMetaZero">Apagar progresso</button></div>
-  <h3 class="sh">Telemetria de anúncios</h3>
+  <h3 class="sh">Telemetria (anúncios e cinturão)</h3>
   <div id="adTel"></div>
   <div class="row"><button class="b" id="bAdCsv">Baixar CSV</button><button class="b" id="bAdZero">Zerar telemetria</button></div>
   <div class="row"><button class="b" id="bParReset">Restaurar padrões das mecânicas</button></div>
-  <p class="note">A quantidade de contêineres vale para o próximo cinturão; as outras mudanças valem na hora.</p>
+  <p class="note">Tamanho do cinturão e dos trechos vale para o próximo cinturão; asteroides e contêineres por bloco, para blocos ainda não visitados; o resto vale na hora.</p>
   <div class="row"><button class="b pri" id="bSetBack">Voltar</button></div>
 </div></div>
 
@@ -177,6 +186,7 @@
 <script src="js/jogo/estado.js"></script>
 <script src="js/mundo/cinturao.js"></script>
 <script src="js/mundo/blocos.js"></script>
+<script src="js/mundo/postos.js"></script>
 <script src="js/jogo/efeitos.js"></script>
 <script src="js/jogo/reboque.js"></script>
 <script src="js/jogo/armas.js"></script>
@@ -191,6 +201,7 @@
 <script src="js/telas/hangar.js"></script>
 <script src="js/telas/oficina.js"></script>
 <script src="js/telas/mapa.js"></script>
+<script src="js/telas/fim.js"></script>
 <script src="js/telas/anuncios.js"></script>
 <script src="js/telas/tela-cheia.js"></script>
 <script src="js/render/desenho.js"></script>

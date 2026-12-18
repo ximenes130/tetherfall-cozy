@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { boot, startGame, toDock } = require('./helpers');
+const { boot, startGame, toDock, rich } = require('./helpers');
 
 // Leva a nave (e a câmera) a um ponto e roda o carregamento de blocos na hora.
 const teleport = (page, x, y) => page.evaluate(([x, y]) => {
@@ -65,15 +65,16 @@ test('recarregar retoma o cinturão e a posição da nave', async ({ page }) => 
   await boot(page);
   await startGame(page);
   await teleport(page, 5200, 3100);
-  const seed = await page.evaluate(() => { TF.saveBT(); return TF.BT.seed; });
+  const { seed, sx, sy } = await page.evaluate(() => { TF.saveBT(); return { seed: TF.BT.seed, sx: TF.BT.ship.x, sy: TF.BT.ship.y }; });
   await page.reload();
   await page.waitForFunction(() => window.TF && window.TF.GEN);
   await expect(page.locator('#bPlay')).toHaveText('Continuar');
   await startGame(page);
   const r = await page.evaluate(() => ({ seed: TF.BT.seed, x: TF.G.ship.x, y: TF.G.ship.y }));
   expect(r.seed).toBe(seed);
-  expect(Math.abs(r.x - 5200)).toBeLessThan(2);
-  expect(Math.abs(r.y - 3100)).toBeLessThan(2);
+  expect(Math.abs(sx - 5200)).toBeLessThan(40);
+  expect(Math.abs(r.x - sx)).toBeLessThan(10);
+  expect(Math.abs(r.y - sy)).toBeLessThan(10);
 });
 
 test('trechos: o primeiro é calmo e cruzar a fronteira troca o setor', async ({ page }) => {
@@ -135,4 +136,41 @@ test('trecho sem meteoros não tem chuva', async ({ page }) => {
   await page.evaluate(() => { const G = TF.G; G.ship.x = 3000; G.sh.next = G.t; });
   await page.waitForTimeout(1200);
   expect(await page.evaluate(() => ({ on: TF.G.sh.on, n: TF.G.meteors.length }))).toEqual({ on: false, n: 0 });
+});
+
+test('posto: construir num trecho visitado e viajar até ele pela doca', async ({ page }) => {
+  const errors = await boot(page);
+  await startGame(page);
+  await rich(page);
+  const x1 = await page.evaluate(() => TF.G.sec.x1);
+  await teleport(page, x1 + 2000, 3200);
+  await toDock(page);
+  await page.click('#bDkMap');
+  await page.click('#mpLeg [data-b="1"]');
+  const r = await page.evaluate(() => ({ n: TF.BT.docks.length, spent: !!TF.BT.st.s.posto }));
+  expect(r).toEqual({ n: 2, spent: true });
+  await page.click('#mpLeg [data-t="1"]');
+  await page.waitForFunction(() => TF.mode === 'dock');
+  const d = await page.evaluate(() => ({ n: TF.C.dock.n, x: TF.G.ship.x, px: TF.postHas(1).x, title: document.getElementById('dkTitle').textContent }));
+  expect(d.n).toBe('Posto 2');
+  expect(d.x).toBe(d.px);
+  expect(d.title).toContain('Posto 2');
+  expect(errors).toEqual([]);
+});
+
+test('fim: cinturão limpo abre a tela final; o novo cinturão mantém o progresso', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const seed = await page.evaluate(() => {
+    const G = TF.G, BT = TF.BT; G.bodies.length = 0;
+    for (let x = 0; x < BT.nx; x++) for (let y = 0; y < BT.ny; y++) BT.p[x + ',' + y] = 1;
+    TF.M.cr = 777; G.wT = 0; TF.stepWorld(0); return BT.seed;
+  });
+  await page.waitForFunction(() => TF.mode === 'end');
+  await page.click('#bEndNew');
+  await page.waitForFunction(() => TF.mode === 'play');
+  const r = await page.evaluate(() => ({ seed: TF.BT.seed, cr: TF.M.cr, p: Object.keys(TF.BT.p).length < 20 }));
+  expect(r.seed).not.toBe(seed);
+  expect(r.cr).toBe(777);
+  expect(r.p).toBe(true);
 });

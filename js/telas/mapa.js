@@ -1,5 +1,5 @@
-// Mapa do cinturão inteiro: blocos pelo progresso, trechos com perigo e meteoros, postos e a nave.
-// Expõe: mapFrom, openMap, paintMap, initMapa
+// Mapa do cinturão inteiro: blocos pelo progresso, trechos com perigo e meteoros, postos (construir e viajar) e a nave.
+// Expõe: mapFrom, openMap, paintMap, mapAct, initMapa
 let mapFrom='dock';
 function openMap(){mapFrom=mode;paintMap();setMode('map')}
 function paintMap(){const cv=$('mpCv'),bw=Math.min(innerWidth*.86,900),cs=Math.max(8,Math.floor(bw/BT.nx)),top=30,w=cs*BT.nx,h=top+cs*BT.ny+4,q=Math.min(devicePixelRatio||1,2);
@@ -14,9 +14,16 @@ function paintMap(){const cv=$('mpCv'),bw=Math.min(innerWidth*.86,900),cs=Math.m
  const k=cs/BS;for(const d of BT.docks){x.fillStyle='#22e6ff';x.fillRect(d.x*k-3,top+d.y*k-3,6,6)}
  if(G){const s=G.ship;x.save();x.translate(s.x*k,top+s.y*k);x.rotate(s.ang);x.fillStyle='#fff';x.beginPath();x.moveTo(6,0);x.lineTo(-4,4);x.lineTo(-4,-4);x.closePath();x.fill();x.restore()}
  $('mpSum').textContent=`Cinturão ${Math.floor(beltPct()*100)}% limpo · ${Object.values(BT.p).filter(p=>p>=1).length} de ${BT.nx*BT.ny} blocos`;
- $('mpLeg').innerHTML=Array.from({length:regN()},(_,i)=>{const rg=regAt(i*BT.rw*BS);return`<div class="mpr${G&&regI(G.ship.x)===i?' on':''}"><b>Trecho ${i+1}</b> ${rg.name}<small>${Math.floor(regPct(i)*100)}% · <span class="${rg.per?'dng':'ok'}">${PERN[rg.per]}</span> · ${METN[rg.met]}</small></div>`}).join('')}
-// Voltar do mapa. Chamada por main.js.
+ $('mpWal').innerHTML=walletHtml();
+ $('mpLeg').innerHTML=Array.from({length:regN()},(_,i)=>{const rg=regAt(i*BT.rw*BS);return`<div class="mpr${G&&regI(G.ship.x)===i?' on':''}"><b>Trecho ${i+1}</b> ${rg.name}<small>${Math.floor(regPct(i)*100)}% · <span class="${rg.per?'dng':'ok'}">${PERN[rg.per]}</span> · ${METN[rg.met]}</small>${mapAct(i)}</div>`}).join('')}
+/* ação do trecho: viajar ao posto (só da doca), construir posto (trecho já visitado) ou aviso */
+function mapAct(i){const d=postHas(i);if(d)return d===C.dock&&G&&G.inDock?`<small>${d.n}: você está aqui</small>`:mapFrom==='dock'?`<button class="b" data-t="${i}">Viajar até ${d.n}</button>`:`<small>${d.n}: viagem rápida pela doca</small>`;
+ if(!postOk(i))return'<small>Visite o trecho para construir um posto</small>';const c=postC(i);return`<button class="b" data-b="${i}"${canPay(c)?'':' disabled'}>Construir posto: ${costHtml(c)}</button>`}
+// Voltar, construir posto e viajar. Chamada por main.js.
 function initMapa(){
+$('mpLeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.b!=null){const i=+b.dataset.b;if(buildPost(i)){toast(`Posto ${i+1} construído: reabastece, entrega e abre Hangar e Oficina`);snd(700,.2,'triangle',.05,300);paintMap()}return}
+ const d=postHas(+b.dataset.t);if(d){travelTo(d);toast(`Viagem até ${d.n}`);snd(520,.25,'triangle',.05,400);openDock()}});
 $('bMapBack').addEventListener('click',()=>{if(mapFrom==='dock')openDock();else setMode(mapFrom||'pause')});
 $('bDkMap').addEventListener('click',openMap);$('bMap').addEventListener('click',openMap);
 }

@@ -53,6 +53,6 @@ $('treeTags').addEventListener('click',e=>{const b=e.target.closest('[data-tab]'
 $('treeBox').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;tsel=b.dataset.id;paintTree();snd(640,.03,'triangle',.02)});
 $('treeDet').addEventListener('click',e=>{if(e.target.closest('#bTreeBuy')==null)return;const nd=TNODES.find(n=>n.id===tsel);if(!nd)return;const st=nodeState(nd);
  if(st.swap){const tr=TC.tree,k=tr.indexOf(st.other.id);if(k<0)return;tr[k]=nd.id;saveM();snd(560,.12,'triangle',.05,200);toast(`Trocado: ${st.other.n} → ${nd.n}`);paintTree();return}
- if(!st.ok||!pay(st.cst))return;TC.tree.push(nd.id);saveM();snd(700,.15,'triangle',.05,300);buzz(15);toast((nd.max||1)>1?`${nd.n} nível ${tLv(nd.id)}`:`${nd.n} instalado na nave`);const el=$('treeBox').querySelector(`[data-id="${nd.id}"]`);paintTree();const el2=$('treeBox').querySelector(`[data-id="${nd.id}"]`);if(el2)domLuck(el2,1,'#22e6ff',false)})
+ if(!st.ok||!pay(st.cst,'arvore'))return;TC.tree.push(nd.id);saveM();snd(700,.15,'triangle',.05,300);buzz(15);toast((nd.max||1)>1?`${nd.n} nível ${tLv(nd.id)}`:`${nd.n} instalado na nave`);const el=$('treeBox').querySelector(`[data-id="${nd.id}"]`);paintTree();const el2=$('treeBox').querySelector(`[data-id="${nd.id}"]`);if(el2)domLuck(el2,1,'#22e6ff',false)})
 $('bTreeBack').addEventListener('click',()=>{const id=TC&&TC.id;TC=null;if(G){if(G.shipId===id)rebuildShip();else{TREE=SHIPS[G.shipId].tree;TNODES=TREE.flatMap(t=>t.nodes)}}paintHangar();setMode('hangar')});
 }

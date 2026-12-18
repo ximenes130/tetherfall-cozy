@@ -17,7 +17,7 @@ function hook(){if(mode!=='play'||G.ship.dead)return;if(G.hooked.length>=G.P.slo
 function release(){if(!G.hooked.length)return;const s=G.ship;for(const h of G.hooked){h.hk=false;h.reel=0;if(S.f.throw||S.f.kin){const rvx=h.vx-s.vx,rvy=h.vy-s.vy;h.vx+=rvx*.25;h.vy+=rvy*.25;if(Math.hypot(h.vx,h.vy)>90){h.thrown=4;h.tx0=h.x;h.ty0=h.y}}}G.hooked=[];snd(300,.08,'triangle',.04,-120)}
 function kinetic(b,spd){return spd*b.m/320*S.r.kinK}
 /* soma o ganho no save e na viagem atual */
-function credit(g){gGive(g);gAdd(G.trip,g)}
+function credit(g){gGive(g);gAdd(G.trip,g);if(BT)gAdd(BT.st.g,g)}
 function throwDeliver(b){if(b.mat==='cry')G.stats.cryD++;if(b.mat==='iri')G.stats.iriD++;const dist=Math.hypot(b.x-b.tx0,b.y-b.ty0),bon=Math.min(S.r.thrCap,Math.floor(dist/500)*S.r.thrB)/100,g=gAdd({},gainOf(b),1+bon);
  if(b.mat==='box'){G.boxQ++;G.stats.boxes++}if(b.mat==='wreck')G.stats.wrecks++;
  credit(g);G.stats.throwDel++;G.stats.throwDist+=dist;removeBody(b);burst(C.dock.x,C.dock.y,26,'#22e6ff',200,.8,3);

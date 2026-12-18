@@ -5,8 +5,8 @@ const BS=1600;
 let BT=null;
 const REG=[];
 /* tamanho lido dos PARS só ao criar: mudar depois não estraga o cinturão salvo */
-const BT0=()=>({v:1,seed:GEN.randSeed(),nx:S.r.beltW,ny:S.r.beltH,rw:S.r.regW,ch:{},p:{},m0:{},ship:null,docks:[{x:BS/2,y:S.r.beltH*BS/2,r:120}]});
-function loadBT(){const b=ldJ('tf_belt',null);BT=b&&b.v===1?b:BT0();REG.length=0;C.WW=BT.nx*BS;C.WH=BT.ny*BS;C.dock=BT.docks[0]}
+const BT0=()=>({v:1,seed:GEN.randSeed(),nx:S.r.beltW,ny:S.r.beltH,rw:S.r.regW,ch:{},p:{},m0:{},ship:null,st:{t:{},g:{},s:{}},docks:[{x:BS/2,y:S.r.beltH*BS/2,r:120,n:'Doca 7'}]});
+function loadBT(){const b=ldJ('tf_belt',null);BT=b&&b.v===1?b:BT0();BT.st=BT.st||{t:{},g:{},s:{}};REG.length=0;C.WW=BT.nx*BS;C.WH=BT.ny*BS;C.dock=BT.docks[0]}
 function saveBT(){if(!BT)return;if(G&&typeof chFlush==='function')chFlush();svJ('tf_belt',BT)}
 function dropBT(){BT=null;REG.length=0;svJ('tf_belt',null)}
 const regN=()=>Math.ceil(BT.nx/BT.rw);

@@ -1,6 +1,6 @@
-// Anúncios simulados na doca, telemetria de anúncios, sessão e exportação em CSV.
+// Anúncios simulados na doca, telemetria de anúncios e do cinturão, sessão e exportação em CSV.
 // Expõe: ADP, today, T, saveT, tP, tD, usd, adOk, adOffer, adRun, showAd, adTick, adClose, paintDkAds,
-//   paintAdTel, DL, sessOn, initAnuncios
+//   paintAdTel, beltTel, DL, sessOn, initAnuncios
 const ADP={p1:'1 · Dobrar viagem',p3:'3 · Reparo grátis'};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 let T={p:{},days:{},rev:0};try{Object.assign(T,ldJ('tf_ads',{}))}catch(e){}
@@ -26,7 +26,11 @@ function paintDkAds(){const el=$('dkAds'),g=G.lastTrip||{},b=[];
  el.innerHTML=b.join('');el.style.display=b.length?'flex':'none'}
 function paintAdTel(){const d=tD(),days=Object.values(T.days).filter(x=>x.v>0||x.sess>0).length||1,tr=T.rev||0;
  const rows=Object.keys(ADP).map(p=>{const t=tP(p);return`<tr><td>${ADP[p]}</td><td>${t.o}</td><td>${t.v}</td><td>${t.o?Math.round(t.v/t.o*100)+'%':'–'}</td><td>${t.a}</td><td>${t.f}</td></tr>`}).join('');
- $('adTel').innerHTML=`<p class="note">Hoje: ${d.v} de ${S.r.adDay} anúncios · ${usd(d.rev)} · ${d.sess} sess${d.sess===1?'ão':'ões'} (${d.sess?(d.v/d.sess).toFixed(1).replace('.',','):'0'} por sessão). Acumulado: ${usd(tr)} em ${days} dia${days>1?'s':''} · ARPDAU estimado ${usd(tr/days)} (um jogador).</p><div class="telw"><table class="tel"><tr><th>Placement</th><th>Ofertas</th><th>Vistos</th><th>Opt-in</th><th>Abandonos</th><th>Falhas</th></tr>${rows}</table></div>`}
+ $('adTel').innerHTML=`<p class="note">Hoje: ${d.v} de ${S.r.adDay} anúncios · ${usd(d.rev)} · ${d.sess} sess${d.sess===1?'ão':'ões'} (${d.sess?(d.v/d.sess).toFixed(1).replace('.',','):'0'} por sessão). Acumulado: ${usd(tr)} em ${days} dia${days>1?'s':''} · ARPDAU estimado ${usd(tr/days)} (um jogador).</p><div class="telw"><table class="tel"><tr><th>Placement</th><th>Ofertas</th><th>Vistos</th><th>Opt-in</th><th>Abandonos</th><th>Falhas</th></tr>${rows}</table></div>`+beltTel()}
+/* telemetria do cinturão: tempo por trecho, ganho por hora e gasto por categoria */
+function beltTel(){if(!BT)return'<p class="note">Cinturão: sem dados nesta sessão.</p>';const st=BT.st,t=Object.values(st.t).reduce((a,b)=>a+b,0),ph={};gAdd(ph,st.g,3600/Math.max(t,60));
+ const rt=Object.keys(st.t).sort((a,b)=>a-b).map(i=>`Trecho ${+i+1}: ${hms(st.t[i])}`).join(' · ')||'nenhum',sp=Object.keys(st.s).map(k=>`<tr><td>${k}</td><td>${gTxt(st.s[k],'')}</td></tr>`).join('');
+ return`<p class="note">Cinturão: ${hms(t)} jogados · ${rt}. Ganho por hora: ${gTxt(ph)||'nada'}.</p><div class="telw"><table class="tel"><tr><th>Gasto</th><th>Total</th></tr>${sp||'<tr><td colspan="2">nenhum</td></tr>'}</table></div>`}
 let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 let sessOn=false;
 // Botões de anúncio e telemetria. Chamada por main.js.
@@ -36,6 +40,7 @@ $('dkAds').addEventListener('click',e=>{const bt=e.target.closest('[data-ad]');i
  if(p==='p1'){const g={...(G.lastTrip||{})};showAd(p,gTxt(g),()=>{G.dbl=G.stats.anchors;credit(g);saveM();G.stats.adCr+=g.cr||0;toast(`Viagem dobrada: ${gTxt(g)}`);paintDock()},'dock')}
  else if(p==='p3')showAd(p,'reparo completo',()=>{const pts=repCost().miss;G.ship.hull=G.P.hullMax;toast(`Casco reparado de graça (+${pts})`);paintDock()},'dock')});
 $('bAdCsv').addEventListener('click',()=>{const L=[['placement','ofertas','vistos','optin_pct','abandonos','falhas'].join(',')];for(const p in ADP){const t=tP(p);L.push([ADP[p],t.o,t.v,t.o?Math.round(t.v/t.o*100):0,t.a,t.f].join(','))}L.push('','dia,vistos,receita_usd,sessoes');for(const k of Object.keys(T.days).sort()){const x=T.days[k];L.push([k,x.v,x.rev.toFixed(4),x.sess].join(','))}
+ if(BT){const st=BT.st;L.push('','trecho,segundos');for(const i of Object.keys(st.t).sort((a,b)=>a-b))L.push([+i+1,Math.round(st.t[i])].join(','));L.push('','categoria,'+ORK.join(','));L.push(['ganho',...ORK.map(o=>Math.round(st.g[o]||0))].join(','));for(const k in st.s)L.push(['gasto_'+k,...ORK.map(o=>Math.round(st.s[k][o]||0))].join(','))}
  const csv=L.join('\n'),fn='tetherfall_cozy_telemetria.csv';
  if(DL){DL.save({filename:fn,data:csv}).then(()=>toast('CSV salvo')).catch(()=>toast('Download cancelado',1));return}
  if(window.claude){toast('Download indisponível nesta visualização',1);return}
