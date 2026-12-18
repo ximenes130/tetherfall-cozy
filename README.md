@@ -1,9 +1,9 @@
-# Tetherfall
+# Tetherfall Cozy
 
-Roguelike mobile de mineração espacial: reboque asteroides com um cabo, cumpra a cota do contrato, fuja ou enfrente piratas e evolua sua frota no Hangar. Prova de conceito das mecânicas.
+Cozy game mobile de mineração espacial com upgrades: reboque asteroides com um cabo, limpe um cinturão inteiro no seu ritmo e melhore suas naves na doca. Piratas e meteoros só nos trechos que você escolher enfrentar. Prova de conceito das mecânicas, nascida como cópia do Tetherfall.
 
-- **Produção:** `https://<usuário>.github.io/tetherfall/` (branch `main`)
-- **Homologação:** `https://<usuário>.github.io/tetherfall/hml/` (branch `develop`)
+- **Produção:** `https://<usuário>.github.io/tetherfall-cozy/` (branch `main`)
+- **Homologação:** `https://<usuário>.github.io/tetherfall-cozy/hml/` (branch `develop`)
 
 ## Rodar localmente
 
@@ -26,8 +26,10 @@ npm test
 Com o [GitHub CLI](https://cli.github.com) autenticado (`gh auth login`):
 
 ```bash
-scripts/setup-github.sh tetherfall public
+scripts/setup-github.sh tetherfall-cozy public
 ```
+
+Esta pasta veio do Tetherfall e o `origin` ainda aponta para lá: o script recusa enviar enquanto o `origin` for de outro repositório. Troque antes com `git remote set-url origin https://github.com/<usuário>/tetherfall-cozy.git` (ou remova o `origin` e deixe o script criar).
 
 O script cria o repositório, envia `main` e `develop`, ativa o GitHub Pages via Actions e libera o deploy das duas branches. No plano gratuito do GitHub, o Pages exige repositório público.
 

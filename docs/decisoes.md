@@ -6,7 +6,7 @@ Registro das decisões do Luiz durante o protótipo, com o motivo quando houve.
 
 - Naves em **3D em tempo real** (não sprites pré-renderizados).
 - **Casco por jogador**: cada nave tem semente própria por save.
-- **Pinturas** são as facções, liberadas com reputação.
+- **Pinturas** são as facções, compradas no Hangar com créditos e cristal.
 - Removida a cidade à esquerda da fase; a doca virou um hangar modelado.
 - Fogo dos meteoros com a mesma técnica facetada dos asteroides.
 
@@ -17,19 +17,28 @@ Registro das decisões do Luiz durante o protótipo, com o motivo quando houve.
 - Botão de ancorar embaixo e centralizado no toque.
 - Vespa: no desktop, o alvo preferido é o mais próximo do mouse; mísseis saem em cone aleatório à frente.
 
-## Contratos
+## Virada para cozy game (2026-12-18)
 
-- Dificuldade escolhida pelo jogador num **quadro de contratos prontos**.
-- Bônus de +8% por PR em reputação e sucata. Falha sem punição extra, exceto Adiantamento.
-- Removidas do plano as cláusulas de assinatura: Setor em demolição, Encomenda lacrada, Caçador nominal, Poço gravitacional e Minerador rival.
-- **Pedágio**: o cobrador é a nave mais forte (Couraçado), longe da doca, sem perseguir até o jogador chegar perto. Ao recuar, **recupera vida**. Abatido, paga só o prêmio de chefe. Sem faixa de aviso de distância.
-- **Porte da encomenda** muda só a recompensa, não a progressão. Lote gigante usa uma cota de referência configurável (padrão 5.000 cr), considerada desafio moderado para jogador novo.
+O Tetherfall Cozy nasceu como cópia do Tetherfall (roguelike por contratos). Decisões do Luiz para a nova direção:
+
+- **Mapa contínuo único**: um cinturão só, sem setores separados nem telas de carga. O jogador limpa tudo numa partida que não acaba por falha.
+- **Combate opcional**: piratas só em trechos marcados, que valem a pena (veios mais ricos, sucata de nave abatida, mais contêineres). Meteoros continuam, com frequência diferente por trecho. **Trincas suavizadas**, para dar mais liberdade ao jogador.
+- **Minérios como moeda**: créditos mais estoque de gelo, irídio, cristal e sucata, cada um pagando um tipo de melhoria.
+- **Contratos removidos**, junto com a loja temporária da doca, o prazo e as notas. Upgrades só permanentes (Hangar, árvore e Oficina), comprados na doca a qualquer hora.
+
+Detalhes que vieram junto:
+
+- Save próprio (`tfc_`) e nome "Tetherfall Cozy", para conviver com o original no mesmo domínio.
+- Morte e falta de combustível sem custo: a nave volta à doca e a carga fica no espaço.
+- Evoluções de módulo saíram com a loja; voltam pela Oficina se fizer falta (backlog).
+- O primeiro trecho é sempre calmo, para o começo ser tranquilo.
+- Só a doca inicial abre clareira na geração; posto construído depois não muda os blocos.
 
 ## Cenário
 
 - Bioma é **só visual**.
 - Começar com **7 biomas** bem feitos.
-- **Sem galeria** de setores; os cartões-postais ficam só no quadro.
+- **Sem galeria** de setores. Os cartões-postais eram do quadro de contratos e hoje só servem aos testes (candidatos ao mapa).
 - Desempenho em aparelho fraco não é prioridade agora; tudo pode ser desligado nas configurações.
 - Astros com variação de paleta, parâmetros por tipo, fase e luas.
 

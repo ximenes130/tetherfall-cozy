@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-- `index.html` tem as telas em HTML (menu, hangar, configurações, resumo, briefing), carrega os estilos de `css/` e os scripts de `js/`.
+- `index.html` tem as telas em HTML (início, doca, Hangar, Oficina, mapa, configurações, briefing), carrega os estilos de `css/` e os scripts de `js/`.
 - Canvas 2D em tela cheia para o jogo. Three.js (r128, `vendor/`) é usado offscreen: naves e Doca 7 são renderizadas em WebGL e coladas no canvas 2D. O Hangar tem um segundo renderizador (`HG3`).
 - Sem dependências de runtime além do Three.js e das fontes. Sem build.
 
@@ -14,12 +14,12 @@ Camadas, na ordem de carga:
 
 | Pasta | Papel |
 |---|---|
-| `nucleo/`, `dados/` | configuração, tabelas (módulos, naves), meta-progressão |
-| `jogo/` | estado da partida, física, cabo, armas, piratas, entrada, `step` |
-| `telas/` | telas em HTML: fluxo, loja, resumo, árvore, configurações, hangar, anúncios |
+| `nucleo/`, `dados/` | configuração, tabelas (módulos, naves, Oficina), progresso e economia |
+| `jogo/` | estado do jogo, física, cabo, armas, piratas, entrada, `step` |
+| `mundo/` | cinturão contínuo: save do mundo, trechos, blocos e postos |
+| `telas/` | telas em HTML: fluxo e doca, árvore, configurações, Hangar, Oficina, mapa, fim, anúncios |
 | `render/`, `hud/` | desenho no canvas 2D e HUD |
 | `gen/`, `visual/`, `tres/` | gerador de naves, setor, Three.js (naves, hangar, estação) |
-| `contratos/` | cláusulas, quadro, execução e recompensa |
 | `cenario/` | biomas, céu, astros, estruturas, ambiente |
 | `main.js` | laço `frame`, `window.TF` e início do jogo |
 
@@ -35,19 +35,22 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 
 | Objeto | O que guarda | Persistência |
 |---|---|---|
-| `S` | configurações: `S.f` (flags), `S.r` (parâmetros), duração do contrato | `localStorage[KP+'tf_s']` |
-| `M` | meta-progressão: reputação, sucata, naves (`M.s[id]`: nível, árvore, semente, pintura), pinturas, quadro (`M.board`), recordes, melhor PR | `localStorage[KP+'tf_meta']` |
-| `T` | telemetria de anúncios e contratos (exportável em CSV) | `localStorage[KP+'tf_ads']` |
-| `G` | partida em andamento: nave, corpos, piratas, cabo, cota, créditos, contrato (`G.cl`), setor (`G.sec`) | só memória |
-| `C` | constantes do mundo: tamanho (5200x3600), doca, zonas | |
+| `S` | configurações: `S.f` (flags), `S.r` (parâmetros) | `localStorage[KP+'tf_s']` |
+| `M` | progresso do jogador: créditos (`cr`), estoque (`inv`: gelo, irídio, cristal, sucata), naves (`M.s[id]`: nível, árvore, semente, pintura), nave escolhida (`sel`), Oficina (`up`), pinturas | `localStorage[KP+'tf_meta']` |
+| `BT` | o cinturão: semente, tamanho, blocos mexidos, progresso, massa inicial, postos, posição da nave e telemetria (`st`) | `localStorage[KP+'tf_belt']` |
+| `T` | telemetria de anúncios (exportável em CSV, junto com a do cinturão) | `localStorage[KP+'tf_ads']` |
+| `G` | jogo em andamento: nave, corpos carregados, piratas, cabo, viagem atual, trecho da câmera (`G.sec`) | só memória (recriado de `M` e `BT`) |
+| `C` | constantes; `C.WW`/`C.WH` recebem o tamanho do cinturão e `C.dock` aponta para o posto mais próximo | |
 
-## Ciclo de um contrato
+`KP` é `tfc_` mais o prefixo do ambiente, para o save não colidir com o Tetherfall original no mesmo domínio. `G.credits` é um atalho para `M.cr`.
 
-1. Hangar: `board()` gera ou lê o quadro; `paintBoard()` desenha as ofertas.
-2. "Iniciar contrato": `newContract()` cria `G`; `clStart()` aplica a oferta (setor, cota, cláusulas, frota, adiantamento, cobrador).
-3. `newTurn()` → `clPre()` → `genSector()` cria os asteroides; o briefing (`briefShow`) apresenta o setor.
-4. Loop: `step(dt)` simula (física, cabo, piratas, `stepClauses`), `render()` desenha.
-5. Fim (`endRun`): nota, `clEnd` (telemetria, novo quadro), `clReward` (bônus de PR e porte, recordes), resumo.
+## Ciclo do jogo
+
+1. Início: "Começar" ou "Continuar" chama `startWorld()`, que lê `BT` (ou cria um cinturão), monta a nave com `rebuildShip()` e põe a nave onde ela parou.
+2. Loop: `step(dt)` simula (nave, corpos, contato, doca, tiros, piratas, meteoros) e termina em `stepWorld`, que carrega e descarrega blocos, atualiza progresso, posto mais próximo e trecho. `render()` desenha.
+3. Ancorar (`anchor`): entrega, reabastece, grava `M` e `BT`, abre a doca (ou o contêiner).
+4. Doca: Hangar (níveis, naves, árvore, pinturas), Oficina, mapa (postos e viagem rápida) e partir. Cada compra chama `rebuildShip()` se mexe na nave em uso.
+5. Cinturão 100%: tela final; "Novo cinturão" apaga só `BT`.
 
 ## Configurações
 
@@ -58,12 +61,12 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 ## Procedural
 
 - `GEN.mkRng(semente)`: gerador determinístico (xmur3 + mulberry32). Funções: `r()`, `r.f(a,b)`, `r.i(a,b)`, `r.p(lista)`, `r.c(prob)`.
-- `mkSector(seed)`: nome, cliente, facção pirata, paleta de rocha e `vis` (cenário). Determinístico.
-- Ofertas: `mkOffer(seed, alvo, opções)` escolhe cláusulas, condições e porte com sufixos próprios (`|cl`, `|porte`).
+- `mkSector(seed)`: nome, facção pirata, paleta de rocha e `vis` (cenário). Determinístico. No jogo, um por trecho.
+- Cinturão: cada bloco sai de `GEN.mkRng(semente+'|ch'+cx+','+cy)` (`chGen`); cada trecho usa `mkSector(semente+'|rg'+i)`. Regras em `docs/cinturao.md`.
 
 ## Ganchos de teste (`window.TF`)
 
-`drawShip, R3, GEN, CL, mkSector, BIO, postcard, SCN, astroSet, drawAstroSet, offerQuota, board, QT`, getters para `G`, `M`, `S`, `SL`, e funções como `spawnWave`, `endRun`, `openHangar`. Use nos testes e na depuração pelo console.
+Getters para `G`, `M`, `S`, `BT`, `SL`, `mode`; constantes `C` e `BS`; funções de mundo (`chGen`, `chK`, `stepWorld`, `regAt`, `nearDock`, `saveBT`, `buildPost`, `travelTo`), de economia (`gainOf`, `canPay`, `pay`, `lvC`, `nodeC`, `ofC`, `postC`), de telas (`openDock`, `openHangar`, `openOf`, `openMap`, `openEnd`, `playGame`, `newBelt`) e de jogo (`anchor`, `deliver`, `hook`, `crack`, `shatter`, `spawnWave`). Use nos testes e na depuração pelo console.
 
 ## Ambientes
 

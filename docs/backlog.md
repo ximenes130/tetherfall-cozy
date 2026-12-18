@@ -2,20 +2,28 @@
 
 Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no `CHANGELOG.md`.
 
+## Projeto
+
+- [ ] Criar o repositório próprio (`scripts/setup-github.sh tetherfall-cozy`) e trocar o `origin`, que ainda aponta para o Tetherfall original. O script recusa enviar se o `origin` for de outro repositório.
+- [ ] Rodar `npm test` com o Playwright de verdade (a virada foi testada com um executor próprio sobre o Edge, sem npm na máquina).
+
 ## Código
 
 - [x] **Dividir o `index.html` em arquivos** (sem build): `css/` e `js/`, carregados em ordem.
-- [x] Modularização, fase 2 (fronteiras): `util.js`, `persistencia.js`, peças no arquivo certo, ouvintes em `init*()`, CSS em 5 arquivos por assunto.
+- [x] Modularização, fase 2 (fronteiras) e fase 3 (legibilidade).
 - [ ] Opcional: dividir `js/gen/estaleiro.js` (46 KB) em `gen/rng.js`, `gen/malha.js`, `gen/tipos.js`, `gen/faccoes.js`, mantendo `GEN.generate` e `GEN.mkRng`.
-- [x] Modularização, fase 3 (legibilidade): cabeçalho com propósito e `Expõe:` conferido pelo `npm run check`; `step()`, `render()` e `frame()` em etapas nomeadas; tabelas de dados com um item por linha.
-- [ ] Registrar o porte da encomenda (`pt`) na telemetria de contratos e no CSV.
-- [ ] Testes de cláusulas com verificação de efeito (hoje só checam que rodam sem erro): deriva move a doca, volátil explode, frota troca a nave, sem reboque encerra o contrato, minas causam dano, gelo bloqueia o reabastecimento.
+- [ ] Limpar constantes de `C` que eram dos contratos (`turns`, `maxFail`, `taxBase`, `taxG`, `rerollBase`, `repairCost`), sem uso hoje, e o `nextSec` dos outdoors do Hangar.
+- [ ] Medir o tamanho do `tf_belt` com o cinturão inteiro mexido (estimativa: até 500 KB) e comprimir os vértices se passar disso.
 
 ## Jogo
 
-- [ ] Seta de pirata fora da tela: deixar amarela e discreta enquanto o cobrador estiver de guarda.
+- [ ] **Balancear** com a telemetria do cinturão: minério por hora, tempo por trecho e gasto por categoria. Rocha rende pouco (1 cr/t); conferir se níveis, árvore e Oficina têm ritmo bom do trecho 1 ao 8.
+- [ ] **Evoluções de módulo pela Oficina** (saíram com a loja da doca).
+- [ ] **Traços de trecho** vindos das cláusulas antigas: correnteza (deriva forte), campo minado, tempestade solar, gelo que não reabastece. Um traço por trecho, mostrado no mapa.
+- [ ] **Novo cinturão com variação** (NG+): cinturão mais longo, trechos mais perigosos ou traços novos a cada volta.
+- [ ] Mapa: cartão-postal do trecho (`postcard`) ao tocar no cartão; tocar no mapa para marcar destino com seta no HUD.
+- [ ] Viagem rápida também a partir do espaço (com custo em gelo), não só da doca.
+- [ ] Contêiner de trecho perigoso com prêmio melhor.
 - [ ] Rever a frequência de planetas rochosos muito escuros (fase com luz por trás).
-- [ ] Medir desempenho do cenário e do 3D em aparelhos reais (o teste usa WebGL por software).
-- [ ] Balancear o PR de cada cláusula com a telemetria (taxa de vitória abaixo de 30% indica PR baixo demais para o efeito; acima de 80%, alto demais).
-- [ ] Fase 3 dos contratos: cláusulas por facção, Contrato Negro (nível V), troféus no Hangar 3D, pinturas de prestígio, adendos opcionais.
+- [ ] Medir desempenho do cenário, do 3D e da carga de blocos em aparelhos reais (o teste usa WebGL por software).
 - [ ] Subtipos de astro: planeta oceânico, vulcânico com brilho nas fendas, cometa gigante.

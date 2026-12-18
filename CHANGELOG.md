@@ -4,6 +4,23 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Tetherfall Cozy
+
+O projeto virou um cozy game de upgrades, separado do Tetherfall original (save `tfc_`, nome próprio). Regras em `docs/cinturao.md`.
+
+- **Sem contratos:** saem o quadro, a cota, o prazo de 6 minutos, as notas, a loja da doca, as evoluções e os anúncios que dependiam deles. O jogo não acaba por falha.
+- **Economia persistente:** rocha vira créditos; gelo, irídio, cristal e sucata vão para o estoque e pagam níveis, naves, árvore, pinturas, Oficina e postos.
+- **Doca:** ancorar abre o menu com reparo, Hangar, Oficina, mapa e partir. Trocar de nave não mexe no cinturão.
+- **Oficina:** 9 melhorias globais com níveis (tanque, blindagem, turbo, seguro, nano, escudo, sonda, radar, drone).
+- **Cinturão contínuo:** 40 × 4 blocos gerados pela semente, em 8 trechos com cenário, nome, perigo, meteoros e riqueza. Blocos voltam do save como foram deixados; o jogo retoma de onde a nave parou.
+- **Mapa:** progresso por bloco, perigo e meteoros de cada trecho, construção de postos e viagem rápida entre eles.
+- **Perigo opcional:** piratas só em trechos marcados e mais ricos; meteoros conforme o trecho; trincas mais brandas (−10%, a peça se parte na 4ª em fragmentos); socorro grátis com a carga ficando no espaço.
+- **Fim:** cinturão 100% abre a tela final; um cinturão novo mantém naves, Oficina, créditos e estoque.
+- **Telemetria:** tempo por trecho, ganho por hora e gasto por categoria, no painel e no CSV.
+- **Testes:** `economia.spec.js` e `mundo.spec.js` novos; `contracts.spec.js` removido.
+
+### Modularização
+
 - **Código dividido em arquivos:** `index.html` ficou só com as telas; CSS em `css/` e o script em `js/`, um assunto por arquivo, carregados em ordem. Sem mudança de comportamento.
 - **Fronteiras:** utilitários em `js/nucleo/util.js`; todo acesso ao `localStorage` em `js/nucleo/persistencia.js`; ouvintes de eventos em funções `init*()` chamadas por `main.js`; CSS dividido em `base`, `hud`, `telas`, `hangar` e `arvore`, com estilo computado idêntico ao original em todas as telas.
 - **Legibilidade:** cada arquivo abre com propósito e `Expõe:` (conferido pelo `npm run check`); `step()`, `render()` e `frame()` divididos em etapas nomeadas, com estado e pixels idênticos aos anteriores numa partida determinística; `FLAGS`, `PARS`, `FAV`, `QT` e `PT` com um item por linha.

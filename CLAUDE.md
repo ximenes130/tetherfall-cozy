@@ -1,6 +1,6 @@
-# Tetherfall: contexto para o Claude Code
+# Tetherfall Cozy: contexto para o Claude Code
 
-Roguelike mobile de mineração espacial, em paisagem. O jogador pilota uma nave, reboca asteroides com um cabo até a doca, cumpre a cota de créditos do contrato e evolui naves e módulos no Hangar. Este repositório é a **prova de conceito das mecânicas**: o objetivo é testar ideias rápido, medir e decidir o que fica.
+Cozy game mobile de mineração espacial com upgrades, em paisagem. O jogador pilota uma nave, reboca asteroides com um cabo até a doca e limpa, no seu ritmo, um cinturão inteiro e contínuo. Rocha vira créditos; gelo, irídio, cristal e sucata vão para o estoque e pagam níveis, naves, árvore de módulos, Oficina e postos, comprados na doca a qualquer hora. Sem prazo, cota ou fim por falha. Nasceu como cópia do Tetherfall (roguelike por contratos); regras em `docs/cinturao.md`. Este repositório é a **prova de conceito das mecânicas**: o objetivo é testar ideias rápido, medir e decidir o que fica.
 
 Dono do projeto: Luiz. Toda comunicação em **português do Brasil**, prosa enxuta e direta, sem travessão (—) e sem frases de enchimento. Isso vale para textos do jogo, commits, PRs e docs.
 
@@ -21,20 +21,21 @@ Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js
 
 | Branch | Ambiente | Endereço | Prefixo do save |
 |---|---|---|---|
-| `main` | produção | `https://<usuário>.github.io/tetherfall/` | (nenhum) |
-| `develop` | homologação | `https://<usuário>.github.io/tetherfall/hml/` | `hml_` |
-| local | dev | `http://localhost:8080/` | `dev_` |
+| `main` | produção | `https://<usuário>.github.io/tetherfall-cozy/` | `tfc_` |
+| `develop` | homologação | `https://<usuário>.github.io/tetherfall-cozy/hml/` | `tfc_hml_` |
+| local | dev | `http://localhost:8080/` | `tfc_dev_` |
 
+- O `origin` desta pasta ainda aponta para o repositório do Tetherfall original: **não envie para lá**. Crie o repositório próprio com `scripts/setup-github.sh tetherfall-cozy` (ele recusa um `origin` diferente).
 - Trabalhe em `develop` (ou em branches a partir dela). Push em `develop` publica a homologação.
 - Produção: PR de `develop` para `main`. Ao publicar uma versão, crie tag `vX.Y.Z` e registre no `CHANGELOG.md`.
 - O workflow `.github/workflows/pages.yml` roda sintaxe e testes; se falhar, não publica. A publicação sempre monta as duas branches juntas (`scripts/build-site.sh`).
-- `env.js` define `window.TF_ENV` (nome, prefixo do save, versão, commit). O deploy sobrescreve o arquivo. O `index.html` usa `KP` (prefixo) nas chaves `tf_meta`, `tf_s` e `tf_ads` do `localStorage`.
+- `env.js` define `window.TF_ENV` (nome, prefixo do save, versão, commit). O deploy sobrescreve o arquivo. `KP` (`tfc_` mais o prefixo do ambiente) entra nas chaves `tf_meta`, `tf_belt`, `tf_s` e `tf_ads` do `localStorage`; o `tfc_` evita colidir com o save do Tetherfall original no mesmo domínio.
 - `badge.js` mostra o selo de ambiente fora de produção, com botão para apagar o save daquele ambiente.
 - PWA: `manifest.webmanifest`, `sw.js` (rede primeiro, cache como reserva offline) e `icons/` (fonte em `icons/icone.svg`). O registro e o botão Instalar ficam em `js/telas/tela-cheia.js`; `build-site.sh` copia os arquivos e renomeia o app fora de produção.
 
 ## Arquitetura
 
-`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 48 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans).
+`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 51 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans).
 
 Onde está cada coisa (ordem de carga):
 
@@ -43,32 +44,39 @@ Onde está cada coisa (ordem de carga):
 | `js/nucleo/util.js` | `rnd`, `shRnd`, `fmt`, cores (`rgbOf`, `shc`), `cl01`, `sst` |
 | `js/nucleo/persistencia.js` | `KP` e `ldJ`/`svJ`: único acesso ao `localStorage` |
 | `js/nucleo/config.js` | `$`, canvas, `C`, `MATS`, flags e parâmetros (`DEF_F`, `DEF_R`, `S`, `FLAGS`, `PARS`) |
-| `js/dados/modulos.js` | módulos (`MODS`, `PU`, `XIC`), raridade (`RAR`), evoluções (`EVO`) |
+| `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
+| `js/dados/oficina.js` | melhorias globais da Oficina (`OF`, `ofLv`, `ofC`, `ofApply`) |
 | `js/dados/naves.js` | árvores de módulos (`TREE_*`), as 6 naves (`SHIPS`) |
-| `js/nucleo/meta.js` | meta-progressão `M` e `saveM`, custos de nível |
+| `js/nucleo/meta.js` | progresso do jogador `M` (`M0`, créditos, estoque, naves, Oficina) e `saveM` |
+| `js/nucleo/economia.js` | moedas (`ORE`), ganho por corpo (`gainOf`), `canPay`/`pay`/`spend`, custos (`lvC`, `unlockC`, `livC`, `nodeC`), `walletHtml`, `costHtml` |
 | `js/render/nave2d.js` | nave em 2D (`SHP`, `drawShip`) |
-| `js/jogo/auxiliares.js` | efeitos de módulo (`magR`, `nanoCap`), níveis (`lvl`, `tLv`), `modsSummary`, `taxOf` |
+| `js/jogo/auxiliares.js` | efeitos de módulo (`magR`, `magM`, `nanoCap`), níveis da árvore (`tLv`, `nMax`) |
 | `js/hud/icones.js` | ícones SVG (`svgIc`, `ICIMG`) |
-| `js/jogo/geometria.js` | polígonos, corpos (`mkBody`), materiais (`pickMat`, `value`) |
-| `js/jogo/estado.js` | `G`, `mode`, `newContract`, `newTurn`, `genSector` |
+| `js/jogo/geometria.js` | polígonos, corpos (`rockPoly`, `mkBody`), materiais (`matW`, `pickMat`), `crackK`, `value` |
+| `js/jogo/estado.js` | `G`, `mode`, `rebuildShip` (base, nível, árvore, Oficina), `startWorld` (retoma o cinturão), `spawnBox` |
+| `js/mundo/cinturao.js` | save do mundo (`BT`, `loadBT`, `saveBT`, `dropBT`), trechos (`regAt`, `mkRegion`, `regSync`), riqueza (`richD`), progresso (`regPct`, `beltPct`), `nearDock` |
+| `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
+| `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
 | `js/jogo/efeitos.js` | som, vibração, `toast`, partículas |
-| `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `hurt`, `deliver`, `anchor` |
+| `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit`, `deliver`, `anchor` |
 | `js/jogo/armas.js` | tiro, feixe, pulso, investida, mísseis, `shatter` |
 | `js/jogo/piratas.js` | tipos (`PT`), ondas (`spawnWave`), `hitPirate`, destroços, `boom` |
-| `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`) |
-| `js/jogo/socorro.js` | morte, reboque pago, reparo |
+| `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina) |
+| `js/jogo/socorro.js` | morte e socorro (grátis por padrão, a carga fica no espaço), reparo |
 | `js/jogo/entrada.js` | toque, teclado e mouse (`inp`, `readInput`, mira assistida) |
-| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`; `fx` |
-| `js/telas/fluxo.js` | `show`, `setMode`, loja da doca, botões de navegação |
-| `js/telas/resumo.js` | notas, `endRun`, resumo |
+| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
+| `js/telas/fluxo.js` | `show`, `setMode`, início (`playGame`, `newBelt`), menu da doca (`openDock`) |
 | `js/telas/arvore.js` | árvore de módulos |
 | `js/telas/config.js` | ajuda e tela de configurações |
-| `js/telas/hangar.js` | `openHangar`, `paintHangar` |
-| `js/telas/anuncios.js` | anúncios simulados, telemetria (`T`), sessão, CSV |
+| `js/telas/hangar.js` | `openHangar`, `paintHangar`: níveis, naves, troca de nave, pinturas |
+| `js/telas/oficina.js` | `openOf`, `paintOf` |
+| `js/telas/mapa.js` | mapa do cinturão (`openMap`, `paintMap`), construir posto e viajar |
+| `js/telas/fim.js` | cinturão completo (`openEnd`), `nextBelt` |
+| `js/telas/anuncios.js` | anúncios simulados, telemetria (`T` e `beltTel`), sessão, CSV |
 | `js/telas/tela-cheia.js` | rotação, tela cheia |
-| `js/render/desenho.js` | estrelas, radar, tela de abertura |
+| `js/render/desenho.js` | estrelas, radar (toque), tela de abertura |
 | `js/gen/estaleiro.js` | gerador procedural de naves (`GEN.generate`, `GEN.mkRng`, facções `GEN.FAC`) |
-| `js/visual/setor.js` | pinturas (`LIV`), `shipSpec`, `pirSpec`, `mkSector`, briefing |
+| `js/visual/setor.js` | pinturas (`LIV`), `shipSpec`, `pirSpec`, `mkSector`, briefing do trecho |
 | `js/render/rochas.js` | asteroides facetados, doca, nebulosa |
 | `js/tres/r3.js` | `R3`: naves 3D renderizadas offscreen e coladas no canvas 2D |
 | `js/tres/hangar3d.js` | `HG3`: plataforma, cidade e outdoors do Hangar |
@@ -77,28 +85,24 @@ Onde está cada coisa (ordem de carga):
 | `js/hud/cartao.js` | `hudCard`, arcos de casco e combustível |
 | `js/hud/avisos.js` | `feedP`, `band`, `btnNo` |
 | `js/hud/tutorial.js` | dicas de controle, `dockBtn` |
-| `js/contratos/clausulas.js` | cláusulas (`CL`), condições (`FAV`), `clOn`, `favOn` |
-| `js/contratos/quadro.js` | porte (`QT`, `offerQuota`), `mkOffer`, `mkBoard`, `paintBoard` |
-| `js/contratos/execucao.js` | `clStart`, `clPre`, cobrador (`tollState`), `stepClauses` |
-| `js/contratos/recompensa.js` | `clEnd`, `clReward`, `clSum` |
 | `js/cenario/biomas.js` | biomas (`BIO`), `mkVis`, luz do setor (`SL`) |
 | `js/cenario/ceu.js` | ruído e céu |
 | `js/cenario/astros.js` | astros (`mkAP`, `astroPaint`, `astroSet`) |
 | `js/cenario/estruturas.js` | estruturas distantes, fundo em cache (`scBG`) |
-| `js/cenario/cena.js` | `drawScene`, eventos e partículas de ambiente, cartões-postais |
+| `js/cenario/cena.js` | `drawBG`, `drawScene` (paralaxe por trecho), eventos e partículas de ambiente, cartões-postais |
 | `js/render/render.js` | `render()` em camadas: `drawField`, `drawBodies`, `drawTether`, `drawHostiles`, `drawPlayer`, `drawEffects`, `drawHudTop`, `drawMinimap`, `drawTouch`, `syncHud` |
 | `js/main.js` | layout, `resize`, laço `frame` (temporizadores em `tickTimers`), `window.TF`, chamada dos `init*()`, início |
 
-CSS, carregado nesta ordem: `css/base.css` (elementos e botões genéricos), `css/hud.css` (controles de toque, doca, toast, briefing), `css/telas.css` (início, ajuda, loja, anúncios, resumo, configurações, animações de sorte), `css/hangar.css` (hangar, quadro de contratos, pinturas), `css/arvore.css` (árvore de módulos, contêiner).
+CSS, carregado nesta ordem: `css/base.css` (elementos e botões genéricos), `css/hud.css` (controles de toque, doca, toast, briefing), `css/telas.css` (início, ajuda, doca, Oficina, mapa, anúncios, configurações, carteira e custos, animações de sorte), `css/hangar.css` (hangar, pinturas), `css/arvore.css` (árvore de módulos, contêiner).
 
-Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/contratos.md` e `docs/identidade-visual.md`.
+Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/cinturao.md` e `docs/identidade-visual.md`.
 
 ## Convenções
 
 - **Código compacto**, no estilo do arquivo: funções em uma ou poucas linhas, nomes curtos. Mantenha o estilo existente ao editar.
 - **Toda opção nova vira configuração**: booleanos em `FLAGS` (com padrão em `DEF_F`) e números em `PARS` (padrão em `DEF_R`). Mecânicas experimentais devem poder ser desligadas.
-- **Determinismo**: o que depende do setor sai da semente (`GEN.mkRng(seed+'|sufixo')`). Use um sufixo novo para cada fluxo de sorteio, para não alterar sorteios existentes.
-- **Desempenho**: tudo que é estático é gerado uma vez (por setor ou por tamanho de tela) e guardado em cache no objeto do setor (`sec._bg`, `sec._hg` etc.). No quadro, só cópias de imagem.
+- **Determinismo**: o que depende do cinturão, do trecho ou do bloco sai da semente (`GEN.mkRng(seed+'|sufixo')`). Use um sufixo novo para cada fluxo de sorteio, para não alterar sorteios existentes.
+- **Desempenho**: tudo que é estático é gerado uma vez (por trecho ou por tamanho de tela) e guardado em cache no objeto do trecho (`sec._bg`, `sec._hg` etc.); só o trecho atual e o anterior guardam cache (`regTrim`). No quadro, só cópias de imagem.
 - **Cores reservadas**: ciano (gelo), lavanda (irídio), magenta (cristal), laranja (sucata) e amarelo (caixa) identificam minérios. Decoração não usa essas cores nas rochas.
 - **Cabeçalho**: todo arquivo de `js/` começa com uma linha de propósito e `// Expõe:` com os nomes que ele declara no topo (continuação em `//   `). Ao criar, renomear ou remover um nome global, atualize a lista; `npm run check` recusa cabeçalho desatualizado.
 - **Funções longas em etapas**: `step()` e `render()` só chamam etapas nomeadas. Lógica nova entra na etapa do assunto; se não couber em nenhuma, crie outra e chame na ordem certa.
@@ -121,12 +125,15 @@ Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/contratos.md` e `docs
 - Ao iterar filhos de um objeto Three.js enquanto adiciona outros, use `.slice()` (já causou laço infinito).
 - No WebGL por software (testes), o 3D custa bastante; os números de quadros são relativos.
 - Contagem de piratas ativos da onda exclui o cobrador (`!q.toll`).
-- Mexer na sequência de sorteios de `mkVis` muda bioma, astro e luz de setores existentes.
+- Mexer na sequência de sorteios de `mkVis` muda bioma, astro e luz de setores existentes. Do mesmo jeito, mexer em `chGen`, `rockPoly(r,R,g)` ou `pickMat(big,d,R)` muda os blocos de cinturões salvos (blocos intactos são gerados de novo).
+- Na geração de bloco, use só o sorteio da semente: nada de `Math.random` nem de `G.luck`. Ela só olha a doca inicial (`BT.docks[0]`), para posto novo não mudar blocos.
+- `G.bodies` só tem os blocos carregados (raio 1 a 2 em volta da nave). `C.dock` muda para o posto mais próximo: não guarde referência a ele.
+- O `check` lê nomes depois de vírgula numa linha `const` como globais: numa arrow de topo com `const a=..,b=..` dentro, use `function`.
 
 ## Documentos
 
 - `docs/arquitetura.md`: módulos e fluxo de dados.
-- `docs/contratos.md`: progressão por contratos, cláusulas, porte, cobrador.
+- `docs/cinturao.md`: mundo, blocos, trechos, economia, Oficina, postos, perigo e telemetria.
 - `docs/identidade-visual.md`: 3D, naves, pinturas, hangar, biomas e astros.
 - `docs/decisoes.md`: decisões tomadas e o motivo.
 - `docs/backlog.md`: pendências e próximas ideias.

@@ -8,7 +8,7 @@ Base: o artifact "Estaleiro Low Poly" do Luiz (gerador de naves low poly por sem
 - Renderização: `R3` desenha cada nave num WebGL offscreen com câmera ortográfica vista de cima e cola o recorte no canvas 2D, com brilho ciano (jogador) ou vermelho (piratas). Modelos ficam em cache e são clonados. Resolução reduzida em telas densas (`r3q`).
 - Mapeamento: Pardal → caçador, Mula → cargueiro leve, Vespa → interceptador, Aríete → bombardeiro com broca, Broca → batedor com broca, Cargueiro → cargueiro.
 - Piratas: Batedor → batedor, Caçador → interceptador, Fragata → bombardeiro, Couraçado → nave de guerra, sempre na facção do setor.
-- **Pinturas**: facções liberadas com reputação (Cinturão 0, Rebeldes 50, Caçadores 80, Coalizão 120, Neon 160, Corp 220).
+- **Pinturas**: facções compradas no Hangar com créditos e cristal (Cinturão grátis; Rebeldes, Caçadores, Coalizão, Neon e Corp em preço crescente).
 
 ## Hangar 3D
 
@@ -21,7 +21,7 @@ Plataforma com grade, cidade em blocos, outdoors holográficos e rotação por a
 
 ## Cenário procedural por setor (só visual)
 
-Cada contrato gera um cenário pela semente do setor (`mkVis`). Não afeta a jogabilidade.
+Cada trecho do cinturão gera um cenário pela semente do trecho (`mkVis`). Não afeta a jogabilidade. Ao cruzar de um trecho para outro, o fundo troca com transição de 1,5 s e cada rocha usa a cor do trecho onde está.
 
 | Bioma | Paleta | Astros possíveis | Partículas | Eventos | Estruturas |
 |---|---|---|---|---|---|
@@ -42,6 +42,6 @@ Camadas, do fundo para a frente:
 5. **Primeiro plano**: partículas com paralaxe 1,3; a Correnteza estica as partículas no sentido do fluxo.
 6. **Luz do setor**: direção e cor aplicadas a rochas, meteoros, naves 3D e Doca 7. Com estrela, a luz vem dela. Na Tempestade solar, um clarão vem da mesma direção.
 
-Cartões-postais (192x96) do setor aparecem nas ofertas do quadro.
+Cartões-postais (192x96) do setor eram das ofertas do quadro de contratos; hoje estão sem uso na interface.
 
 Configurações: `scene` (cenário procedural) e `ambient` (partículas e eventos). A preferência de movimento reduzido do sistema desliga partículas e eventos.
