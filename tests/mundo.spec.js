@@ -77,6 +77,21 @@ test('recarregar retoma o cinturão e a posição da nave', async ({ page }) => 
   expect(Math.abs(r.y - sy)).toBeLessThan(10);
 });
 
+test('recarregar mantém o que os nanorrobôs absorveram', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await teleport(page, 5200, 3100);
+  await page.evaluate(() => { const G = TF.G; G.bin = { cr: 120, ice: 7.5 }; G.binT = 18; G.unAcc = { cr: 30 }; TF.saveBT(); });
+  await page.reload();
+  await page.waitForFunction(() => window.TF && window.TF.GEN);
+  await startGame(page);
+  const r = await page.evaluate(() => ({ bin: TF.G.bin, binT: TF.G.binT, un: TF.G.unAcc }));
+  expect(r.binT).toBe(18);
+  expect(r.bin).toEqual({ cr: 120, ice: 7.5 });
+  expect(r.un).toEqual({ cr: 30 });
+  await page.evaluate(() => { const G = TF.G; G.bin = {}; G.binT = 0; G.unAcc = {}; TF.saveBT(); });
+});
+
 test('trechos: o primeiro é calmo e cruzar a fronteira troca o setor', async ({ page }) => {
   await boot(page);
   await startGame(page);

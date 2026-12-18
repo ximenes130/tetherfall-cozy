@@ -37,7 +37,7 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 |---|---|---|
 | `S` | configurações: `S.f` (flags), `S.r` (parâmetros) | `localStorage[KP+'tf_s']` |
 | `M` | progresso do jogador: créditos (`cr`), estoque (`inv`: gelo, irídio, cristal, sucata), naves (`M.s[id]`: nível, árvore, semente, pintura), nave escolhida (`sel`), Oficina (`up`), pinturas | `localStorage[KP+'tf_meta']` |
-| `BT` | o cinturão: semente, tamanho, blocos mexidos, progresso, massa inicial, postos, posição da nave e telemetria (`st`) | `localStorage[KP+'tf_belt']` |
+| `BT` | o cinturão: semente, tamanho, blocos mexidos, progresso, massa inicial, postos, nave (posição, combustível, casco e compartimento dos nanorrobôs) e telemetria (`st`) | `localStorage[KP+'tf_belt']` |
 | `T` | telemetria de anúncios (exportável em CSV, junto com a do cinturão) | `localStorage[KP+'tf_ads']` |
 | `G` | jogo em andamento: nave, corpos carregados, piratas, cabo, viagem atual, trecho da câmera (`G.sec`) | só memória (recriado de `M` e `BT`) |
 | `C` | constantes; `C.WW`/`C.WH` recebem o tamanho do cinturão e `C.dock` aponta para o posto mais próximo | |

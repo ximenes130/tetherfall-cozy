@@ -34,7 +34,7 @@ function chUnload(k){const L=chBodies(k,false);if(chKeep(k,L))BT.ch[k]=L.map(chP
 function chPut(b){const k=chOf(b.x,b.y);if(!BT.ch[k]){const[cx,cy]=k.split(',').map(Number),L=chGen(cx,cy);if(BT.m0[k]==null)BT.m0[k]=Math.round(chMassOf(L));BT.ch[k]=L.map(chPack)}BT.ch[k].push(chPack(b))}
 function chDrop(set){if(!set.size)return;const keep=G.bodies.filter(b=>!set.has(b));G.bodies.length=0;for(const b of keep)G.bodies.push(b)}
 /* grava os blocos carregados (com a carga presa) e a nave, sem descarregar nada */
-function chFlush(){for(const k in CHL){const L=chBodies(k,true);if(chKeep(k,L))BT.ch[k]=L.map(chPack);BT.p[k]=chProg(k,chMassOf(L))}const s=G.ship;BT.ship={x:Math.round(s.x),y:Math.round(s.y),f:Math.round(s.fuel),h:Math.round(s.hull)}}
+function chFlush(){for(const k in CHL){const L=chBodies(k,true);if(chKeep(k,L))BT.ch[k]=L.map(chPack);BT.p[k]=chProg(k,chMassOf(L))}const s=G.ship;BT.ship={x:Math.round(s.x),y:Math.round(s.y),f:Math.round(s.fuel),h:Math.round(s.hull)};if(G.binT>0)BT.ship.n={b:G.bin,t:G.binT,u:G.unAcc}}
 function chReset(){for(const k in CHL)delete CHL[k]}
 /* a cada 0,5 s: carrega o raio 1 em volta da nave, descarrega além do raio 2, atualiza o progresso, a doca, o trecho e o tempo; avisa quando o cinturão fica limpo */
 function stepWorld(dt){if(!BT)return;G.wT=(G.wT||0)-dt;if(G.wT>0)return;G.wT=.5;const s=G.ship,cx=Math.floor(s.x/BS),cy=Math.floor(s.y/BS),ri=regI(s.x);if(dt)BT.st.t[ri]=(BT.st.t[ri]||0)+.5;
