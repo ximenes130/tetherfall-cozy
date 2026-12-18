@@ -110,3 +110,29 @@ test('mapa: abre da doca, lista os trechos e volta', async ({ page }) => {
   await page.waitForFunction(() => TF.mode === 'dock');
   expect(errors).toEqual([]);
 });
+
+test('trinca: perde pouco valor e na última a peça vira fragmentos', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(() => {
+    const G = TF.G, S = TF.S, b = G.bodies.find(b => b.mat !== 'box' && b.m > 20);
+    b.hk = true; G.hooked = [b]; G.insure = 0;
+    const v0 = TF.gainOf(b), k0 = Object.keys(v0)[0];
+    TF.crack(b); b.cc = 0;
+    const v1 = TF.gainOf(b)[k0] / v0[k0];
+    for (let i = 1; i < S.r.crackMax; i++) { TF.crack(b); b.cc = 0; }
+    const frags = G.bodies.filter(q => q !== b && q.mat === b.mat && q.rev && Math.hypot(q.x - b.x, q.y - b.y) < b.R + 40);
+    return { v1, loss: S.r.crackLoss, gone: !G.bodies.includes(b), frags: frags.length };
+  });
+  expect(Math.abs(r.v1 - (1 - r.loss / 100))).toBeLessThan(0.001);
+  expect(r.gone).toBe(true);
+  expect(r.frags).toBeGreaterThan(1);
+});
+
+test('trecho sem meteoros não tem chuva', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await page.evaluate(() => { const G = TF.G; G.ship.x = 3000; G.sh.next = G.t; });
+  await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => ({ on: TF.G.sh.on, n: TF.G.meteors.length }))).toEqual({ on: false, n: 0 });
+});

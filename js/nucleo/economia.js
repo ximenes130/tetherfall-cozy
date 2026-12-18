@@ -11,7 +11,7 @@ const ORE={
 const ORK=Object.keys(ORE),r5=n=>Math.max(5,Math.round(n/5)*5);
 const have=k=>k==='cr'?M.cr:(M.inv[k]||0);
 /* rocha vira créditos; gelo, irídio e cristal entram no estoque em toneladas; destroço paga créditos e sucata */
-function gainOf(b){const q=b.fm*Math.pow(.75,b.cracks);if(b.mat==='rock')return{cr:value(b)};if(b.mat==='wreck')return{cr:value(b),suc:wSuc(b)};if(ORE[b.mat])return{[b.mat]:b.m*q};return{}}
+function gainOf(b){const q=b.fm*crackK(b);if(b.mat==='rock')return{cr:value(b)};if(b.mat==='wreck')return{cr:value(b),suc:wSuc(b)};if(ORE[b.mat])return{[b.mat]:b.m*q};return{}}
 const gAdd=(d,g,k)=>{for(const x in g)d[x]=(d[x]||0)+g[x]*(k??1);return d};
 function gGive(g){for(const x in g){if(x==='cr')M.cr+=g[x];else M.inv[x]=(M.inv[x]||0)+g[x]}}
 const gVal=g=>ORK.reduce((a,k)=>a+(g[k]||0)*ORE[k].p,0);

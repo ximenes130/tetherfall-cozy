@@ -1,6 +1,6 @@
 // Geometria dos asteroides (polígonos, divisão, colisão) e sorteio de materiais pela riqueza do lugar.
 // Expõe: hull, polyAC, segX, split, distSeg, toLocal, toWorld, rockPoly, mkBody, matW, pickMat, dockD,
-//   value
+//   crackK, value
 function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
 function polyAC(v){let A=0,cx=0,cy=0;for(let i=0;i<v.length;i++){const p=v[i],q=v[(i+1)%v.length],c=p[0]*q[1]-q[0]*p[1];A+=c;cx+=(p[0]+q[0])*c;cy+=(p[1]+q[1])*c}const As=A/2;return{A:Math.abs(As),cx:As?cx/(6*As):0,cy:As?cy/(6*As):0}}
 function segX(a,b,c,d){const d1=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),d2=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]),d3=(d[0]-c[0])*(a[1]-c[1])-(d[1]-c[1])*(a[0]-c[0]),d4=(d[0]-c[0])*(b[1]-c[1])-(d[1]-c[1])*(b[0]-c[0]);return d1*d2<0&&d3*d4<0}
@@ -15,5 +15,7 @@ function matW(d,big){const t=Math.max(0,Math.min(1,(d-500)/3800)),w=[80-45*t,16+
 /* com R (geração do bloco) a sorte da nave não entra, para o bloco sair igual sempre */
 function pickMat(big,d,R){const w=matW(R?d:d+(G&&G.luck||0)+SORTE()*20,big),k=['rock','ice','iri','cry'];let r=(R||Math.random)()*100;for(let i=0;i<4;i++){if((r-=w[i])<0)return k[i]}return'rock'}
 const dockD=(x,y)=>Math.hypot(x-C.dock.x,y-C.dock.y);
-const value=b=>b.m*MATS[b.mat].p*b.fm*Math.pow(.75,b.cracks);
+/* fração do valor que sobra depois das trincas */
+const crackK=b=>Math.pow(1-S.r.crackLoss/100,b.cracks);
+const value=b=>b.m*MATS[b.mat].p*b.fm*crackK(b);
 

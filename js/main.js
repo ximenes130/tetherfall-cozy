@@ -11,6 +11,6 @@ function tickTimers(rdt){if(G.fluxT>0)G.fluxT-=rdt;if(G.slowT>0)G.slowT-=rdt;if(
 function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
  if(G&&mode==='play'&&!$('ovRot').classList.contains('show')){tickTimers(rdt);const sc=(G.fluxT>0?C.fluxSlow:1),I=readInput();for(let i=0;i<4&&mode==='play';i++)step(rdt*sc/4,I);fx(rdt*sc)}
  if(mode==='hangar')drawHangar();if(mode==='tree')drawTreeBP();render();requestAnimationFrame(frame)}
-window.TF={drawShip,R3,GEN,mkSector,BIO,postcard,SCN,astroSet,drawAstroSet,get SL(){return SL},band,feedP,get HG3(){return HG3},spawnWave,openHangar,openDock,openOf,openMap,startWorld,get BT(){return BT},BS,regAt,chGen,chK,stepWorld,nearDock,saveBT,rebuildShip,playGame,newBelt,anchor,deliver,gainOf,canPay,pay,OF,ofC,lvC,nodeC,get M(){return M},get G(){return G},C,get S(){return S},shatter,hook,openBox,s2w,get mode(){return mode}};
+window.TF={drawShip,R3,GEN,mkSector,BIO,postcard,SCN,astroSet,drawAstroSet,get SL(){return SL},band,feedP,get HG3(){return HG3},spawnWave,openHangar,openDock,openOf,openMap,startWorld,get BT(){return BT},BS,regAt,chGen,chK,stepWorld,nearDock,saveBT,rebuildShip,playGame,newBelt,anchor,deliver,gainOf,canPay,pay,OF,ofC,lvC,nodeC,get M(){return M},get G(){return G},C,get S(){return S},shatter,hook,crack,openBox,s2w,get mode(){return mode}};
 initEntrada();initSorte();initFluxo();initArvore();initConfig();initHangar();initOficina();initMapa();initCinturao();initAnuncios();initTela();
 setMode('start');requestAnimationFrame(frame);

@@ -118,12 +118,13 @@ function stepEnemyFire(dt,s,P,B){
   for(const b of B){if(Math.abs(m.x-b.x)>b.cr||Math.abs(m.y-b.y)>b.cr)continue;if(Math.hypot(m.x-b.x,m.y-b.y)<b.cr){m.dead=true;const perf=b.hk&&S.f.shieldc&&!s.dead&&Math.hypot(m.x-s.x,m.y-s.y)<130;if(perf){boom(m.x,m.y,0,75,true);G.stats.perfect++;if(G.fluxT<=0)G.flux=Math.min(P.fluxN,G.flux+1);floatT(b.x,b.y-b.R-10,'BLOQUEIO PERFEITO','#9ff6ff');snd(1200,.15,'triangle',.06,500);buzz(40)}else boom(m.x,m.y,m.dmg,75);break}}}
  if(G.missiles.some(q=>q.dead))G.missiles=G.missiles.filter(q=>!q.dead);
 }
-// Chuva de meteoros.
+// Chuva de meteoros, conforme o trecho: 0 sem meteoros, 1 raros (chuvas com o dobro do intervalo, avulsos pela metade), 2 frequentes.
 function stepMeteors(dt,s,B){
- const SH=G.sh;
+ const SH=G.sh,mt=regAt(s.x).met;
+ if(!mt&&!SH.on)SH.next=Math.max(SH.next,G.t+10);
  if(!SH.on&&G.t>=SH.next){SH.on=true;SH.start=G.t;SH.end=G.t+shRnd(S.r.shDurMin,S.r.shDurMax);G.nextMet=0;G.stats.showers++;snd(140,.6,'sawtooth',.05,-60);buzz([80,40,80])}
- if(SH.on&&G.t>=SH.end){SH.on=false;SH.next=G.t+shRnd(S.r.shGapMin,S.r.shGapMax);feedP('A chuva de meteoros passou','#a199bd')}
- let spawnMet=false;if(SH.on){G.nextMet-=dt;if(G.nextMet<=0){const pr=(G.t-SH.start)/Math.max(1,SH.end-SH.start);G.nextMet=1.25-.85*Math.sin(Math.PI*Math.min(1,pr));spawnMet=true}}else if(Math.random()<S.r.metAmb/60*dt)spawnMet=true;
+ if(SH.on&&(G.t>=SH.end||!mt)){SH.on=false;SH.next=G.t+shRnd(S.r.shGapMin,S.r.shGapMax)*(mt===1?2:1);feedP('A chuva de meteoros passou','#a199bd')}
+ let spawnMet=false;if(mt&&SH.on){G.nextMet-=dt;if(G.nextMet<=0){const pr=(G.t-SH.start)/Math.max(1,SH.end-SH.start);G.nextMet=1.25-.85*Math.sin(Math.PI*Math.min(1,pr));spawnMet=true}}else if(mt&&Math.random()<S.r.metAmb/60*dt*(mt===1?.5:1))spawnMet=true;
  if(spawnMet){{const an=rnd(0,6.28),x=s.x+Math.cos(an)*700,y=s.y+Math.sin(an)*700,tx=s.x+rnd(-260,260),ty=s.y+rnd(-260,260),d=Math.hypot(tx-x,ty-y),v=rnd(300,440);G.meteors.push({x,y,vx:(tx-x)/d*v,vy:(ty-y)/d*v,r:rnd(9,16),life:5,hp:Math.random()<.5?1:2})}}
  for(const m of G.meteors){m.x+=m.vx*dt;m.y+=m.vy*dt;m.life-=dt;
   if(!s.dead&&Math.hypot(m.x-s.x,m.y-s.y)<C.shipR+m.r){hurt(18);G.shake=10;m.life=0;floatT(s.x,s.y-20,'−18 casco','#ff5a4f');snd(100,.15,'sawtooth',.06,-40);buzz(60);metBreak(m,false);continue}

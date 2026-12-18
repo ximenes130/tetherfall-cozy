@@ -1,12 +1,14 @@
 // Cabo e doca: prender, soltar, trincar, dano na nave, entregar e ancorar.
-// Expõe: removeBody, detach, harpHook, hurt, crack, candidate, hook, release, kinetic, credit, throwDeliver,
+// Expõe: removeBody, detach, harpHook, hurt, crack, crackSplit, candidate, hook, release, kinetic, credit, throwDeliver,
 //   deliver, anchor
 function removeBody(b){const i=G.bodies.indexOf(b);if(i>=0)G.bodies.splice(i,1);detach(b)}
 function detach(b){const i=G.hooked.indexOf(b);if(i>=0)G.hooked.splice(i,1);b.hk=false;b.reel=0}
 function harpHook(b){const P=G.P,s=G.ship;if(G.hooked.length>=P.slots||b.m>P.maxFrag||cargoM()+b.m>P.cap)return false;b.hk=true;b.thrown=0;b.reel=Math.hypot(b.x-s.x,b.y-s.y);G.hooked.push(b);G.flags.hooked=true;floatT(b.x,b.y-b.R-6,'Arpoado!','#ffb070');snd(420,.08,'triangle',.05,-200);buzz(15);return true}
 function hurt(v){const s=G.ship;if(G.dashT>0&&G.P.dashSh&&v>0){floatT(s.x,s.y-20,'bloqueado','#7fe08a');return}G.lastHurt=G.t;if(G.shield>0&&v>0){const a=Math.min(G.shield,v);G.shield-=a;v-=a;burst(s.x,s.y,6,'#9ff6ff',120,.3,2)}s.hull-=v}
 function crack(b){if(b.cc>0||G.noCrack||b.mat==='box')return;if(b.hk)G.tripCracks++;if(G.insure>0){G.insure--;b.cc=.35;floatT(b.x,b.y-b.R,`Seguro: trinca anulada (${G.insure})`,'#22e6ff');return}b.cc=.35;b.cracks++;b.ca.push(rnd(0,6.28));G.stats.cracks++;snd(180,.12,'sawtooth',.05,-80);buzz(30);
- if(b.cracks>=3){burst(b.x,b.y,24,MATS[b.mat].c,160,.9,3);floatT(b.x,b.y,'Quebrou','#ff5a4f');G.stats.lost++;removeBody(b)}else floatT(b.x,b.y-b.R,'Trinca −25%','#ffb000')}
+ if(b.cracks>=S.r.crackMax){burst(b.x,b.y,24,MATS[b.mat].c,160,.9,3);G.stats.lost++;removeBody(b);if(S.f.crackSplit&&b.m>=6)crackSplit(b);else floatT(b.x,b.y,'Quebrou','#ff5a4f')}else floatT(b.x,b.y-b.R,`Trinca −${S.r.crackLoss}%`,'#ffb000')}
+/* a peça partida vira 2 ou 3 fragmentos soltos do mesmo minério, com 70% da massa: dá para buscar de novo */
+function crackSplit(b){const n=b.m<20?2:3;for(let i=0;i<n;i++){const mi=b.m*.7/n,r=Math.sqrt(mi*100/(Math.PI*.82)),an=i/n*6.283+rnd(-.4,.4),sp=rnd(30,60),nb=mkBody(rockPoly(r),b.x+Math.cos(an)*b.R*.4,b.y+Math.sin(an)*b.R*.4,b.vx*.3+Math.cos(an)*sp,b.vy*.3+Math.sin(an)*sp,rnd(0,6.28),rnd(-1,1),b.mat,true);nb.fm=b.fm;G.bodies.push(nb)}floatT(b.x,b.y,'Partiu: busque os pedaços','#ffb000')}
 function candidate(){const s=G.ship;let best=null,bd=1e9;for(const b of G.bodies){if(b.hk)continue;const d=Math.hypot(b.x-s.x,b.y-s.y)-b.cr;if(d<C.hookR&&d<bd){bd=d;best=b}}return best}
 function hook(){if(mode!=='play'||G.ship.dead)return;if(G.hooked.length>=G.P.slots){btnNo('bHook','Gancho cheio: solte um fragmento','hookfull');return}const b=candidate();if(!b){btnNo('bHook','Nada ao alcance do gancho','hooknone');return}
  if(b.m>G.P.maxFrag){floatT(b.x,b.y-b.cr-6,`${b.m|0}/${G.P.maxFrag} t · atire para dividir`,'#ff8a80');btnNo('bHook','Pesado demais: atire para dividir','heavy');return}
