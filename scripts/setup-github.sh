@@ -3,7 +3,7 @@
 # Requer o GitHub CLI autenticado (gh auth login).
 # Uso: scripts/setup-github.sh [nome] [public|private]
 set -euo pipefail
-NAME=${1:-tetherfall}
+NAME=${1:-tetherfall-cozy}
 VIS=${2:-public}
 
 command -v gh >/dev/null || { echo "Instale o GitHub CLI: https://cli.github.com"; exit 1; }
@@ -17,9 +17,15 @@ REPO="$OWNER/$NAME"
 if gh repo view "$REPO" >/dev/null 2>&1; then
   echo "Repositório $REPO já existe, reaproveitando."
 else
-  gh repo create "$REPO" --"$VIS" --description "Tetherfall: prova de conceito das mecânicas"
+  gh repo create "$REPO" --"$VIS" --description "Tetherfall Cozy: prova de conceito das mecânicas"
 fi
-git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$REPO.git"
+URL="https://github.com/$REPO.git"
+if CUR=$(git remote get-url origin 2>/dev/null); then
+  # Esta pasta nasceu como cópia do Tetherfall: nunca enviar para o repositório de outro projeto.
+  [ "$CUR" = "$URL" ] || { echo "O origin aponta para $CUR, não para $URL. Confira e troque com: git remote set-url origin $URL"; exit 1; }
+else
+  git remote add origin "$URL"
+fi
 
 echo "Enviando main"
 git push -u origin main

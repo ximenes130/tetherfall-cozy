@@ -10,18 +10,19 @@ function domLuck(el,tier,col='#ffd166',sound=true){if(!el)return;el.classList.re
 function luckyStart(x,y,vx,vy,box=true,title='SORTE!',sub='Um pirata deixou um contêiner raro',col='#ffd166'){G.luckSeq={x,y,vx,vy,t:.45,box,title,sub,col};for(let i=0;i<36;i++){const a=i/36*6.283,r=rnd(90,130);G.parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:-Math.cos(a)*r/.45,vy:-Math.sin(a)*r/.45,life:.45,max:.45,c:'#ffe7a3',s:3})}snd(392,.45,'sine',.05,600)}
 function luckyReveal(){const q=G.luckSeq;G.luckSeq=null;if(q.box){const b=spawnBox(q.x,q.y,q.vx,q.vy);b.lucky=true}luckFx(q.x,q.y,3,q.title,q.sub,q.col)}
 function prizeCount(){const L=SORTE(),p5=(S.r.p5+.2*L)/100,p3=(S.r.p3+.5*L)/100,r=Math.random();return r<p5?5:r<p5+p3?3:1}
-function makePrize(){const r=Math.random();
- if(r<.55){const pool=PU.filter(m=>(!m.flag||S.f[m.flag])&&!(m.id==='drone'&&G.drones>=3)),m=pool[Math.random()*pool.length|0],ri=rollRar();return{ri,ic:m,col:RAR[ri].c,t:m.n,sub:S.f.rar?RAR[ri].n:'Melhoria',go:()=>{m.f(G.P,RAR[ri].k);G.mods.push(m.id)}}}
- if(r<.8){const v=r5(rnd(60,160)*scl());return{ic:MI('coin'),col:'#ffd166',t:`+${fmt(v)} cr`,sub:'Créditos',go:()=>{G.credits+=v}}}
- const v=Math.round(rnd(5,14));return{ic:MI('gear'),col:'#ffb070',t:`+${v} sucata`,sub:'Para a árvore',go:()=>{G.sucata+=v}}}
+function makePrize(){const r=Math.random(),k=1+SORTE()/100,of=OF.filter(o=>ofLv(o.id)<o.max);
+ if(r<.08&&of.length){const o=of[Math.random()*of.length|0];return{ic:o,col:'#ffd166',t:`${o.n} ${ofLv(o.id)+1}`,sub:'Oficina grátis',big:1,go:()=>{M.up[o.id]=ofLv(o.id)+1;rebuildShip()}}}
+ if(r<.45){const v=r5(rnd(60,160)*k);return{ic:MI('coin'),col:'#ffd166',t:`+${fmt(v)} cr`,sub:'Créditos',go:()=>gGive({cr:v})}}
+ if(r<.85){const m=r<.62?'ice':r<.77?'iri':'cry',v=Math.round({ice:rnd(20,50),iri:rnd(5,15),cry:rnd(1,4)}[m]*k);return{ic:{ic:'<path d="M6 3h12l4 6-10 12L2 9z"/>'},col:ORE[m].c,t:`+${v} t`,sub:ORE[m].n[0].toUpperCase()+ORE[m].n.slice(1),go:()=>gGive({[m]:v})}}
+ const v=Math.round(rnd(5,14)*k);return{ic:MI('gear'),col:'#ffb070',t:`+${v}`,sub:'Sucata',go:()=>gGive({suc:v})}}
 let boxTimers=[];
-function openBox(){G.boxQ--;const n=prizeCount(),pr=[],e=evoReady();if(e)pr.push({ic:MI('star'),col:'#ffd166',t:e.n,sub:'EVOLUÇÃO',evo:e,go:()=>applyEvo(e)});while(pr.length<n)pr.push(makePrize());
+function openBox(){G.boxQ--;const n=prizeCount(),pr=[];while(pr.length<n)pr.push(makePrize());
  $('boxTitle').textContent='Contêiner aberto';$('boxSub').textContent=S.f.sorte&&SORTE()>0?`Sorte ${Math.round(SORTE())}: mais chance de 3 ou 5 prêmios.`:'1, 3 ou 5 prêmios.';
  const box=$('boxSlots');box.innerHTML=Array.from({length:5},(_,i)=>`<div class="slot spin" id="sl${i}"><i></i><b>?</b><small></small></div>`).join('');$('bBoxOk').disabled=true;setMode('box');
- const pool=[...PU,...XIC.slice(2)];let tick=setInterval(()=>{for(let i=0;i<5;i++){const el=$('sl'+i);if(el&&el.classList.contains('spin'))el.querySelector('i').innerHTML=svgIc(pool[Math.random()*pool.length|0],'#a199bd')}},90);boxTimers.push(tick);
- pr.forEach((q,i)=>boxTimers.push(setTimeout(()=>{const el=$('sl'+i);el.className='slot on';el.style.borderColor=q.col;el.innerHTML=`<i>${svgIc(q.ic,q.col)}</i><b>${q.t}</b><small style="color:${q.col}">${q.sub}</small>`;q.go();snd(600+i*180,.14,'triangle',.06,200);buzz(20);if(q.evo)domLuck(el,3,'#ffd166',false);else if(q.ri>=2&&S.f.rar)domLuck(el,q.ri===3?2:1,RAR[q.ri].c,true)},600+i*380)));
- boxTimers.push(setTimeout(()=>{clearInterval(tick);for(let i=n;i<5;i++){const el=$('sl'+i);el.className='slot off';el.innerHTML='<i></i><b>vazio</b><small></small>'}const card=$('ovBox').querySelector('.card');if(n===5||e){domLuck(card,3);G.stats.lucky[3]++}else if(n===3){domLuck(card,2);G.stats.lucky[2]++}$('boxTitle').textContent=e?`Evolução: ${e.n}!`:n===5?'Contêiner lendário: 5 prêmios!':n===3?'3 prêmios':'1 prêmio';$('bBoxOk').disabled=false},600+n*380))}
+ const pool=[...OF,...XIC.slice(2)];let tick=setInterval(()=>{for(let i=0;i<5;i++){const el=$('sl'+i);if(el&&el.classList.contains('spin'))el.querySelector('i').innerHTML=svgIc(pool[Math.random()*pool.length|0],'#a199bd')}},90);boxTimers.push(tick);
+ pr.forEach((q,i)=>boxTimers.push(setTimeout(()=>{const el=$('sl'+i);el.className='slot on';el.style.borderColor=q.col;el.innerHTML=`<i>${svgIc(q.ic,q.col)}</i><b>${q.t}</b><small style="color:${q.col}">${q.sub}</small>`;q.go();saveM();snd(600+i*180,.14,'triangle',.06,200);buzz(20);if(q.big)domLuck(el,2,q.col,true)},600+i*380)));
+ boxTimers.push(setTimeout(()=>{clearInterval(tick);for(let i=n;i<5;i++){const el=$('sl'+i);el.className='slot off';el.innerHTML='<i></i><b>vazio</b><small></small>'}const card=$('ovBox').querySelector('.card');if(n===5){domLuck(card,3);G.stats.lucky[3]++}else if(n===3){domLuck(card,2);G.stats.lucky[2]++}$('boxTitle').textContent=n===5?'Contêiner lendário: 5 prêmios!':n===3?'3 prêmios':'1 prêmio';$('bBoxOk').disabled=false},600+n*380))}
 // Botão do contêiner. Chamada por main.js.
 function initSorte(){
-$('bBoxOk').addEventListener('click',()=>{for(const t of boxTimers){clearTimeout(t);clearInterval(t)}boxTimers=[];if(G.boxQ>0)openBox();else openMods(G.lastTot)});
+$('bBoxOk').addEventListener('click',()=>{for(const t of boxTimers){clearTimeout(t);clearInterval(t)}boxTimers=[];if(G.boxQ>0)openBox();else openDock()});
 }

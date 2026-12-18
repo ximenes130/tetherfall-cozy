@@ -1,6 +1,7 @@
 // Desenho de um quadro (render), dividido em camadas.
-// Expõe: render, drawField, drawBodies, drawTether, drawHostiles, drawPlayer, drawEffects, drawHudTop,
+// Expõe: hudTop, render, drawField, drawBodies, drawTether, drawHostiles, drawPlayer, drawEffects, drawHudTop,
 //   drawMinimap, drawTouch, syncHud
+const hudTop=()=>G.sec?G.sec.name:'';
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0a0812';ctx.fillRect(0,0,W,H);
  if(!G){drawStars();drawAttract();return}
  const s=G.ship,P=G.P;
@@ -32,8 +33,8 @@ function drawBodies(s){
 }
 // Cabo, rótulos da carga e alvo do gancho.
 function drawTether(s,P){
- if(!s.dead){for(const h of G.hooked){const A=chainA(h),dd=Math.hypot(h.x-A.x,h.y-A.y),ext=Math.max(0,dd-Math.max((A===s?55:A.cr+25)+h.cr,h.reel||0)),t=Math.min(1,ext/200);ctx.strokeStyle=`rgb(${200+55*t|0},${230-180*t|0},${255-200*t|0})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(h.x,h.y);ctx.stroke();
-   ctx.fillStyle='#f1ecff';ctx.font='600 13px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(h.rev?`${h.mat==='box'?'':clOn('cega')?'?':fmt(value(h))} ${h.mat==='box'?'':'cr'}${h.mat==='wreck'?` + ${wSuc(h)} sucata`:''}${h.mat==='box'?'Contêiner':''}${h.fm>1?' ×1,5':''}`:`${h.m|0} t ?`,h.x,h.y-h.R-6)}
+ if(!s.dead){for(const h of G.hooked){const A=s,dd=Math.hypot(h.x-A.x,h.y-A.y),ext=Math.max(0,dd-Math.max((A===s?55:A.cr+25)+h.cr,h.reel||0)),t=Math.min(1,ext/200);ctx.strokeStyle=`rgb(${200+55*t|0},${230-180*t|0},${255-200*t|0})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(h.x,h.y);ctx.stroke();
+   ctx.fillStyle='#f1ecff';ctx.font='600 13px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(h.rev?(h.mat==='box'?'Contêiner':gTxt(gainOf(h))+(h.fm>1?' ×1,5':'')):`${h.m|0} t ?`,h.x,h.y-h.R-6)}
   const cd=candidate();if(cd){const ok=cd.m<=P.maxFrag&&G.hooked.length<P.slots&&cargoM()+cd.m<=P.cap;ctx.strokeStyle=ok?'#22e6ff':'#ffb000';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cd.x,cd.y,cd.cr+8,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ok?'#22e6ff':'#ffb000';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(ok?`${cd.mat==='wreck'?'Destroço · ':''}${cd.mat==='box'?'Contêiner · ':''}${cd.m|0} t · GANCHO`:cd.m>P.maxFrag?(cd.rev?`${cd.m|0} t · atire para dividir`:`${cd.m|0} t · atire para abrir`):'sem espaço',cd.x,cd.y+cd.cr+22)}}
 }
 // Meteoros, piratas, tiros e mísseis inimigos.
@@ -58,7 +59,7 @@ function drawPlayer(s,P){
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.ang);shipDraw(ctx,S.f.hangar?G.shipId:'pardal',S.f.hangar?G.shipLv:1,{flux:G.fluxT>0,thr:s.thr,t:G.t,uid:'me'});ctx.restore();
   if(G.aim.on){ctx.strokeStyle='#ffe9a8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+G.aim.x*15,s.y+G.aim.y*15);ctx.stroke()}
   if(S.hitbox){ctx.strokeStyle='#ff00ff';ctx.beginPath();ctx.arc(s.x,s.y,C.shipR,0,7);ctx.stroke()}}
- r3Flush(ctx);drawClW();if(!s.dead)lowArcs(s,P);
+ r3Flush(ctx);if(!s.dead)lowArcs(s,P);
  if(P.ms&&!s.dead&&mode==='play'){const lk=msLock();if(lk){const r=lk.r+10,a0=G.t*2.5;ctx.strokeStyle='#ff2bd6';ctx.lineWidth=2;for(let i=0;i<4;i++){const a=a0+i*1.5708;ctx.beginPath();ctx.arc(lk.x,lk.y,r,a-.35,a+.35);ctx.stroke()}ctx.fillStyle='#ff2bd6';ctx.beginPath();ctx.arc(lk.x,lk.y,2.5,0,7);ctx.fill()}}
  if(!s.dead)for(let i=0;i<G.drones;i++){const dp=dronePos(i);ctx.fillStyle='#120f1d';ctx.strokeStyle='#22e6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(dp[0],dp[1],5,0,7);ctx.fill();ctx.stroke()}
  if(!s.dead){const fr=s.fuel/P.fuelMax;if(fr<.3&&!G.inDock){const pu=.5+.5*Math.sin(G.t*(fr<.1?10:5));ctx.strokeStyle='#ffffff22';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,28,-1.57,4.71);ctx.stroke();ctx.strokeStyle=fr<.1?`rgba(255,90,79,${.5+.5*pu})`:`rgba(255,160,60,${.5+.5*pu})`;ctx.beginPath();ctx.arc(s.x,s.y,28,-1.57,-1.57+6.283*Math.max(.02,fr));ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(s.fuel<=0?'SEM COMBUSTÍVEL':fr<.1?'COMBUSTÍVEL CRÍTICO':'COMBUSTÍVEL BAIXO',s.x,s.y+44)}
@@ -81,13 +82,13 @@ function drawEffects(s,P){
 // HUD: bordas de alerta, sorte, cartão, tempo, Fluxo, faixas e ondas.
 function drawHudTop(s,P){
  r3Flush(ctx);ctx.setTransform(DPR,0,0,DPR,0,0);scFG();
- const SH=G.sh,warnIn=SH.on?0:SH.next-G.t,left=G.dur-G.t;
+ const SH=G.sh,warnIn=SH.on?0:SH.next-G.t;
  if(SH.on||warnIn<=8){const a=SH.on?.35+.2*Math.sin(G.t*6):.25*Math.abs(Math.sin(G.t*5));ctx.strokeStyle=`rgba(255,90,79,${a})`;ctx.lineWidth=12;ctx.strokeRect(0,0,W,H)}
  if(G.fluxT>0){ctx.strokeStyle='rgba(34,230,255,.35)';ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8)}
  if(G.lucky){const L=G.lucky,p=1-L.t/L.max,a=p>.8?(1-p)/.2:1,sc2=p<.12?.4+p/.12*.9:1.3-Math.min(.3,(p-.12)*1.5);const L3=L.tier===3,cc=L.col||'#ffd166';ctx.save();ctx.globalAlpha=a*(L3?.35:.16);const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(255,209,102,0)');vg.addColorStop(1,cc);ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   ctx.globalAlpha=a;ctx.translate(W/2,H*.32);const s3=L3?sc2:.85+.15*sc2;ctx.scale(s3,s3);ctx.textAlign='center';ctx.shadowColor='#ffb347';ctx.shadowBlur=24;ctx.shadowColor=cc;ctx.fillStyle=cc;ctx.font=`700 ${L3?46:32}px "Chakra Petch",sans-serif`;ctx.fillText(L.title,0,0);ctx.shadowBlur=0;ctx.fillStyle='#fff3c4';ctx.font='600 15px "Chakra Petch",sans-serif';if(L.sub)ctx.fillText(L.sub,0,L3?26:22);ctx.restore()}
  const x0=12,y0=10,cb=hudCard(x0,y0,s,P);{let fy=cb+8;for(const id of['brief','bossT']){const el=$(id);if(el&&el.classList.contains('show')&&isTouch){const r=el.getBoundingClientRect();fy=Math.max(fy,r.bottom+6)}}drawFeed(x0,fy)}
- const mm=Math.floor(Math.max(0,left)/60),ss=Math.floor(Math.max(0,left)%60);ctx.textAlign='center';ctx.fillStyle=left<10?'#ff5a4f':'#f1ecff';ctx.font='700 28px "Pixelify Sans","Chakra Petch",sans-serif';ctx.fillText(`${mm}:${String(ss).padStart(2,'0')}`,W/2,y0+24);
+ ctx.textAlign='center';ctx.fillStyle='#f1ecff';ctx.font='700 17px "Pixelify Sans","Chakra Petch",sans-serif';ctx.fillText(hudTop(),W/2,y0+22,W*.4);
  const N=P.fluxN,sw=14,gx=W/2-(N*(sw+3))/2;for(let i=0;i<N;i++){ctx.fillStyle=G.fluxT>0?'#22e6ff':i<G.flux?'#22e6ff':'#ffffff22';ctx.fillRect(gx+i*(sw+3),y0+34,sw,6)}
  ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillStyle=G.fluxT>0?'#22e6ff':'#a199bd';ctx.fillText(G.fluxT>0?`FLUXO ${G.fluxT.toFixed(1)} s · ×1,5`:G.flux>=N?'Fluxo pronto: a próxima quebra ativa':'Fluxo',W/2,y0+54);
  const bandOn=drawBand(y0+76);if(!SH.on&&warnIn<=8&&warnIn>0){ctx.textAlign='center';ctx.fillStyle='#ff5a4f';ctx.font='700 15px "Pixelify Sans","Chakra Petch",sans-serif';ctx.fillText(`CHUVA DE METEOROS EM ${Math.ceil(warnIn)} s`,W/2,y0+(bandOn?102:76))}
@@ -102,7 +103,7 @@ function drawMinimap(s,P){
  ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();C.Z.forEach((zr,i)=>{ctx.strokeStyle=i?'#ff5fd270':'#c3a6ff70';ctx.beginPath();ctx.arc(mx+d.x*k,my+d.y*k,zr*k,0,7);ctx.stroke()});ctx.restore();
  {const sd=dockD(s.x,s.y),z=zoneOf(sd),w=matW(sd,false);ctx.textAlign='right';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillStyle=z===3?'#ff5fd2':z===2?'#c3a6ff':'#a199bd';const inT=isTouch,y1=inT?my+mh-19:my+mh+16,y2=inT?my+mh-6:my+mh+32,xr=inT?mx+mw-5:mx+mw;if(inT){ctx.font='600 10px "Chakra Petch",sans-serif';const fc=ctx.fillStyle;ctx.fillStyle='#0a0812cc';ctx.fillRect(mx+1,my+mh-30,mw-2,29);ctx.fillStyle=fc}ctx.fillText(`Zona ${z} · Irídio ${Math.round(w[2])}% · Cristal ${Math.round(w[3])}%`,xr,y1,mw-8);ctx.fillStyle='#ff5a4fcc';ctx.fillText(z===3?'Ondas de piratas sempre':z===2?'Ondas com carga > 30%':'Ondas com carga > 60%',xr,y2,mw-8)}
  ctx.fillStyle='#22e6ff';ctx.fillRect(mx+d.x*k-3,my+d.y*k-3,6,6);if(P.mapE)for(const p of G.pirates){ctx.fillStyle=PT[p.t].col;const q=p.t==='boss'?6:4;ctx.fillRect(mx+p.x*k-q/2,my+p.y*k-q/2,q,q)}
- ctx.fillStyle='#ffffff';ctx.fillRect(mx+s.x*k-2,my+s.y*k-2,4,4);ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();ctx.strokeStyle='#ffffff50';ctx.strokeRect(mx+(cam.x-W/2/VS)*k,my+(cam.y-H/2/VS)*k,W/VS*k,H/VS*k);ctx.restore();if(big){ctx.fillStyle='#a199bd';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('Mapa do setor · toque para fechar',W/2,my+mh+18)}}else drawRadar(s,d);solarFx();
+ ctx.fillStyle='#ffffff';ctx.fillRect(mx+s.x*k-2,my+s.y*k-2,4,4);ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();ctx.strokeStyle='#ffffff50';ctx.strokeRect(mx+(cam.x-W/2/VS)*k,my+(cam.y-H/2/VS)*k,W/VS*k,H/VS*k);ctx.restore();if(big){ctx.fillStyle='#a199bd';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('Mapa do setor · toque para fechar',W/2,my+mh+18)}}else drawRadar(s,d);
  if(!s.dead&&!G.inDock){const lowF=s.fuel/P.fuelMax<.25;edgeArrow(d.x,d.y,lowF?((G.t*4|0)%2?'#ff8a3d':'#ffb000'):'#22e6ff','DOCA')}for(const b of G.bodies)if(b.lucky&&!b.hk)edgeArrow(b.x,b.y,'#ffd166','BAÚ');for(const p of G.pirates)if(!p.flee&&!p.gone)edgeArrow(p.x,p.y,PT[p.t].col,PT[p.t].n.toUpperCase());for(const m of G.missiles)if(Math.hypot(m.x-s.x,m.y-s.y)<900)edgeArrow(m.x,m.y,'#ff3355','MÍSSIL');
 }
 // Joystick e botão de mira no toque.
@@ -116,8 +117,7 @@ function drawTouch(){
 }
 // Dicas de controle e botões em HTML (socorro, reparo, anúncio, ancorar).
 function syncHud(s){
- const left=G.dur-G.t;
  drawCoach();
- $('bSos').style.display=mode==='play'&&!s.dead&&!G.inDock&&s.fuel<=0?'block':'none';if(s.fuel<=0&&!G.inDock){const tc=towCost(s.x,s.y);if(G._tc!==tc){G._tc=tc;$('bSos').textContent=`Socorro: voltar à doca (−${fmt(tc)} cr)`}}{const t7=mode==='play'&&!s.dead&&left>0&&left<=S.r.ad7At&&adOk('p7'),ba=$('bAdT');ba.style.display=t7?'block':'none';if(t7){adOffer('p7',G.turn);const tx=isTouch?`+${S.r.ad7S} s`:`+${S.r.ad7S} s de partida`;if(ba.textContent!==tx)ba.textContent=tx}}$('bRep').style.display='none';const cd2=mode==='play'&&G.inDock&&!s.dead,bd=$('bDock');bd.style.display=cd2?'flex':'none';if(cd2)dockBtn(bd,s)
+ $('bSos').style.display=mode==='play'&&!s.dead&&!G.inDock&&s.fuel<=0?'block':'none';if(s.fuel<=0&&!G.inDock){const tc=towCost(s.x,s.y);if(G._tc!==tc){G._tc=tc;$('bSos').textContent=tc?`Socorro: voltar à doca (−${fmt(tc)} cr)`:'Socorro: voltar à doca'}}$('bRep').style.display='none';const cd2=mode==='play'&&G.inDock&&!s.dead,bd=$('bDock');bd.style.display=cd2?'flex':'none';if(cd2)dockBtn(bd,s)
 }
 

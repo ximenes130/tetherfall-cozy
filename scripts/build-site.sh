@@ -22,7 +22,7 @@ copy() {
   # PWA: manifesto e service worker (só se a branch já tiver). Fora de produção, o app instalado leva o nome do ambiente.
   for f in manifest.webmanifest sw.js; do if [ -f "$src/$f" ]; then cp "$src/$f" "$dst/"; fi; done
   if [ -n "$prefix" ] && [ -f "$dst/manifest.webmanifest" ]; then
-    sed -i -E "s/\"(short_)?name\": \"Tetherfall\"/\"\1name\": \"Tetherfall $name\"/" "$dst/manifest.webmanifest"
+    sed -i -E "s/\"(short_)?name\": \"Tetherfall Cozy\"/\"\1name\": \"Tetherfall Cozy $name\"/" "$dst/manifest.webmanifest"
   fi
   ver=$(git -C "$src" describe --tags --always 2>/dev/null || echo dev)
   commit=$(git -C "$src" rev-parse --short HEAD 2>/dev/null || echo local)

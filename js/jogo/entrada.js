@@ -34,5 +34,5 @@ bb.addEventListener('pointerdown',e=>{e.preventDefault();inp.brakeBtn=true;bb.cl
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bb.addEventListener(ev,()=>{inp.brakeBtn=false;bb.classList.remove('on')});
 $('bHook').addEventListener('pointerdown',e=>{e.preventDefault();hook()});
 $('bRel').addEventListener('pointerdown',e=>{e.preventDefault();release()});
-$('bSos').addEventListener('click',rescue);$('bDock').addEventListener('click',anchor);$('bRep').addEventListener('click',repair);$('bRepM').addEventListener('click',()=>{repair();if(mode==='mods')paintShop()});
+$('bSos').addEventListener('click',rescue);$('bDock').addEventListener('click',anchor);$('bRep').addEventListener('click',repair);$('bRepM').addEventListener('click',repair);
 }

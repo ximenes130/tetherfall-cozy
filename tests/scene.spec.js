@@ -1,18 +1,16 @@
 const { test, expect } = require('@playwright/test');
-const { BIOMAS, boot, toHangar, offer, startContract, finishContract, biomeSeeds } = require('./helpers');
+const { BIOMAS, boot, startGame, showSector, biomeSeeds } = require('./helpers');
 
 test('os 7 biomas rodam sem erro', async ({ page }, info) => {
   const errors = await boot(page);
-  await toHangar(page);
   const seeds = await biomeSeeds(page);
   expect(Object.keys(seeds).sort()).toEqual([...BIOMAS].sort());
+  await startGame(page);
   for (const bio of BIOMAS) {
-    await startContract(page, offer(seeds[bio]));
-    await page.evaluate(() => { const s = TF.G.ship; s.x = 1900; s.y = 1500; s.vx = s.vy = 0; });
+    await showSector(page, seeds[bio]);
     await page.waitForTimeout(900);
     expect(await page.evaluate(() => TF.G.sec.vis.bk)).toBe(bio);
     await info.attach(`bioma-${bio}`, { body: await page.screenshot(), contentType: 'image/png' });
-    await finishContract(page);
   }
   expect(errors).toEqual([]);
 });
@@ -31,9 +29,8 @@ test('astros variam por setor (paleta, fase e luas)', async ({ page }) => {
 
 test('cenário desligado volta à nebulosa antiga', async ({ page }) => {
   const errors = await boot(page);
-  await toHangar(page);
   await page.evaluate(() => { TF.S.f.scene = false; TF.S.f.ambient = false; });
-  await startContract(page, offer('semcena'));
+  await startGame(page);
   await page.waitForTimeout(800);
   expect(errors).toEqual([]);
 });

@@ -6,11 +6,11 @@ const TBR=(t,i)=>t.b==='Sorte'?'sorte':t.b==='Sensores'?'sens':t.b==='Nave'?'nav
 const TANC={arma:{a:[15,0],p:[80,12]},aux:{a:[-11,0],p:[72,88]},nave:{a:[0,7],p:[88,50]},sorte:{a:[2,-6],p:[14,34]},sens:{a:[-5,-7],p:[16,74]}};
 function treeBranches(){return TREE.filter(t=>!t.flag||S.f[t.flag])}
 function altGroup(nd){return nd.alt&&S.f.excl?TNODES.filter(n=>n.alt===nd.alt&&ndOn(n)):null}
-function sanitizeAlt(id){if(!S.f.excl)return;const tr=M.s[id].tree,seen={},nodes=SHIPS[id].tree.flatMap(t=>t.nodes);for(const x of tr.slice()){const nd=nodes.find(n=>n.id===x);if(!nd||!nd.alt)continue;if(seen[nd.alt]&&seen[nd.alt]!==x){const k=tr.indexOf(x);tr.splice(k,1);M.suc=(M.suc||0)+Math.round(nd.c*S.r.treeK)}else seen[nd.alt]=x}saveM()}
-function nodeState(nd){const sc=M.suc||0,lv=tLv(nd.id),mx=nMax(nd),full=lv>=mx,own=lv>0,cst=nCost(nd),lkL=lvReq(nd)>shipLv(),reqN=nd.req&&!TC.tree.includes(nd.req)?TNODES.find(n=>n.id===nd.req):null,grp=altGroup(nd),other=grp&&!own?grp.find(n=>n!==nd&&TC.tree.includes(n.id)):null;
- return{sc,lv,mx,full,own,cst,lkL,reqN,lock:lkL||!!reqN,grp,other,swap:!!other&&!lkL&&!reqN,ok:other?!lkL&&!reqN:!full&&!lkL&&!reqN&&sc>=cst}}
+function sanitizeAlt(id){if(!S.f.excl)return;const tr=M.s[id].tree,seen={},nodes=SHIPS[id].tree.flatMap(t=>t.nodes);for(const x of tr.slice()){const nd=nodes.find(n=>n.id===x);if(!nd||!nd.alt)continue;if(seen[nd.alt]&&seen[nd.alt]!==x){const k=tr.indexOf(x);tr.splice(k,1)}else seen[nd.alt]=x}saveM()}
+function nodeState(nd){const lv=tLv(nd.id),mx=nMax(nd),full=lv>=mx,own=lv>0,cst=nodeC(nd),sc=canPay(cst),lkL=lvReq(nd)>shipLv(),reqN=nd.req&&!TC.tree.includes(nd.req)?TNODES.find(n=>n.id===nd.req):null,grp=altGroup(nd),other=grp&&!own?grp.find(n=>n!==nd&&TC.tree.includes(n.id)):null;
+ return{sc,lv,mx,full,own,cst,lkL,reqN,lock:lkL||!!reqN,grp,other,swap:!!other&&!lkL&&!reqN,ok:other?!lkL&&!reqN:!full&&!lkL&&!reqN&&sc}}
 function paintTree(){const br=treeBranches();if(tTab>=br.length)tTab=0;const sh=SHIPS[TC.id];
- $('treeTitle').textContent=`Árvore · ${sh.n} nível ${TC.lv}`;$('treeSuc').textContent=`${M.suc||0} sucata`;
+ $('treeTitle').textContent=`Árvore · ${sh.n} nível ${TC.lv}`;$('treeSuc').innerHTML=walletHtml();
  $('treeSub').textContent=S.f.excl&&br.some(t=>t.nodes.some(n=>n.alt))?'Módulos com borda dourada são escolhas de 1 entre 2: dá para trocar de graça a qualquer momento.':'Módulos ficam instalados de vez nesta nave. Novos encaixes abrem conforme a nave sobe de nível.';
  // energy columns (FTL)
  $('treeTabs').innerHTML=br.map((t,i)=>{const ns=t.nodes.filter(ndOn);let bars='';for(const n of ns){const mxA=n.max||1,lv=tLv(n.id),mx=nMax(n),grp=altGroup(n);if(grp&&grp[0]!==n)continue;const gOwn=grp?grp.some(g=>TC.tree.includes(g.id)):false;for(let k=0;k<mxA;k++){const on=grp?gOwn:k<lv,lk=lvReq(n)>shipLv()||k>=mx;bars=`<i class="${on?'on':lk?'lk':''}"></i>`+bars}}
@@ -36,9 +36,8 @@ function paintTree(){const br=treeBranches();if(tTab>=br.length)tTab=0;const sh=
  const nd=TNODES.find(n=>n.id===tsel);if(!nd){$('treeDet').innerHTML='';return}const st=nodeState(nd);
  let info=nd.d;if(nd.info)info+=` <i class="hi">${st.lv?nd.info(st.lv)+(st.full?'':' → '+nd.info(st.lv+1).replace(/^Nível \d+: /,'')):nd.info(1)}</i>`;
  if(st.grp&&st.grp.length>1){const o=st.grp.find(n=>n!==nd);info+=` <i class="hg">Escolha 1 de 2: ${nd.n} ou ${o.n}. Trocar é grátis.</i>`}
- const evo=S.f.evo&&EVO.find(x=>x.req[0]===nd.id);if(evo)info+=` <i class="hp">Evolução secreta: combina com uma melhoria da loja.</i>`;
  let warn='';if(st.lkL)warn=`Liberado com a nave no nível ${lvReq(nd)}.`;else if(st.reqN)warn=`Requer ${st.reqN.n}.`;
- const btn=st.full&&!st.swap?`<span class="tchip ok">${(nd.max||1)>1?'Nível máximo':'Instalado'}</span>`:st.swap?`<button class="b tbuy pri" id="bTreeBuy">Trocar<small>grátis</small></button>`:`<button class="b tbuy${st.ok?' pri':''}" id="bTreeBuy" ${st.ok?'':'disabled'}>${st.own?'Nível '+(st.lv+1):'Instalar'}<small class="${st.sc<st.cst&&!st.lock?'bad':''}">${st.cst} sucata</small></button>`;
+ const btn=st.full&&!st.swap?`<span class="tchip ok">${(nd.max||1)>1?'Nível máximo':'Instalado'}</span>`:st.swap?`<button class="b tbuy pri" id="bTreeBuy">Trocar<small>grátis</small></button>`:`<button class="b tbuy${st.ok?' pri':''}" id="bTreeBuy" ${st.ok?'':'disabled'}>${st.own?'Nível '+(st.lv+1):'Instalar'}<small>${costHtml(st.cst)}</small></button>`;
  $('treeDet').innerHTML=`<div class="dic">${svgIc(MI(nd.mod),'#22e6ff')}</div><div class="dtx"><b>${nd.n}</b><small>${info}</small>${warn?`<em>${warn}</em>`:''}</div><div>${btn}</div>`}
 function drawTreeBP(){const cv2=$('treeCv');if(!cv2||!TC)return;const w=cv2.clientWidth,h=cv2.clientHeight;if(!w||!h)return;const dp=Math.min(devicePixelRatio||1,2);if(cv2.width!==Math.round(w*dp)||cv2.height!==Math.round(h*dp)){cv2.width=Math.round(w*dp);cv2.height=Math.round(h*dp)}
  const c=cv2.getContext('2d'),t=performance.now()/1000,br=treeBranches();c.setTransform(dp,0,0,dp,0,0);c.fillStyle='#0a1426';c.fillRect(0,0,w,h);
@@ -54,8 +53,6 @@ $('treeTags').addEventListener('click',e=>{const b=e.target.closest('[data-tab]'
 $('treeBox').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;tsel=b.dataset.id;paintTree();snd(640,.03,'triangle',.02)});
 $('treeDet').addEventListener('click',e=>{if(e.target.closest('#bTreeBuy')==null)return;const nd=TNODES.find(n=>n.id===tsel);if(!nd)return;const st=nodeState(nd);
  if(st.swap){const tr=TC.tree,k=tr.indexOf(st.other.id);if(k<0)return;tr[k]=nd.id;saveM();snd(560,.12,'triangle',.05,200);toast(`Trocado: ${st.other.n} → ${nd.n}`);paintTree();return}
- if(!st.ok)return;M.suc-=st.cst;TC.tree.push(nd.id);saveM();snd(700,.15,'triangle',.05,300);buzz(15);toast((nd.max||1)>1?`${nd.n} nível ${tLv(nd.id)}`:`${nd.n} instalado na nave`);const el=$('treeBox').querySelector(`[data-id="${nd.id}"]`);paintTree();const el2=$('treeBox').querySelector(`[data-id="${nd.id}"]`);if(el2)domLuck(el2,1,'#22e6ff',false)})
-$('bTree').addEventListener('click',()=>{paintTree();setMode('tree')});
-$('bShipUp').addEventListener('click',()=>openHangar(true));
-$('bTreeBack').addEventListener('click',()=>{TC=null;paintHangar();setMode('hangar')});
+ if(!st.ok||!pay(st.cst))return;TC.tree.push(nd.id);saveM();snd(700,.15,'triangle',.05,300);buzz(15);toast((nd.max||1)>1?`${nd.n} nível ${tLv(nd.id)}`:`${nd.n} instalado na nave`);const el=$('treeBox').querySelector(`[data-id="${nd.id}"]`);paintTree();const el2=$('treeBox').querySelector(`[data-id="${nd.id}"]`);if(el2)domLuck(el2,1,'#22e6ff',false)})
+$('bTreeBack').addEventListener('click',()=>{const id=TC&&TC.id;TC=null;if(G){if(G.shipId===id)rebuildShip();else{TREE=SHIPS[G.shipId].tree;TNODES=TREE.flatMap(t=>t.nodes)}}paintHangar();setMode('hangar')});
 }

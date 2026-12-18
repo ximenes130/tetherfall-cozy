@@ -1,8 +1,8 @@
 {
-  "name": "tetherfall",
+  "name": "tetherfall-cozy",
   "version": "0.1.0",
   "private": true,
-  "description": "Tetherfall: roguelike mobile de mineração espacial. Prova de conceito das mecânicas.",
+  "description": "Tetherfall Cozy: mineração espacial tranquila com upgrades, num cinturão persistente. Prova de conceito das mecânicas.",
   "scripts": {
     "serve": "python3 -m http.server 8080",
     "check": "node scripts/check-syntax.mjs && node scripts/check-globals.mjs",

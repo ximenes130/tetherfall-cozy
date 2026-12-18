@@ -1,10 +1,12 @@
 const { test, expect } = require('@playwright/test');
-const { boot, toHangar, offer, startContract, finishContract } = require('./helpers');
+const { boot, startGame, toDock } = require('./helpers');
 
-test('carrega, abre o hangar e mostra 3 contratos', async ({ page }) => {
+test('carrega, começa o jogo e roda sem fim de partida', async ({ page }) => {
   const errors = await boot(page);
-  await toHangar(page);
-  await expect(page.locator('#hgBoard .ct')).toHaveCount(3);
+  await expect(page.locator('#bPlay')).toHaveText('Começar');
+  await startGame(page);
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => TF.mode)).toBe('play');
   expect(errors).toEqual([]);
 });
 
@@ -14,40 +16,44 @@ test('todos os arquivos locais carregam e os ganchos de teste existem', async ({
   page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) bad.push(`falhou ${r.url()}`); });
   const errors = await boot(page);
   const keys = await page.evaluate(() => Object.keys(window.TF));
-  for (const k of ['GEN', 'R3', 'CL', 'QT', 'BIO', 'mkSector', 'board', 'endRun', 'openHangar', 'spawnWave', 'G', 'M', 'S', 'mode']) expect(keys).toContain(k);
+  for (const k of ['GEN', 'R3', 'BIO', 'mkSector', 'startWorld', 'rebuildShip', 'openHangar', 'openDock', 'anchor', 'spawnWave', 'G', 'M', 'S', 'C', 'mode']) expect(keys).toContain(k);
   expect(bad).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('save usa o prefixo do ambiente', async ({ page }) => {
+test('save usa o prefixo do jogo e do ambiente', async ({ page }) => {
   await boot(page);
-  await toHangar(page);
   const env = await page.evaluate(() => window.TF_ENV);
-  await startContract(page, offer('smoke'));
-  await finishContract(page);
+  await startGame(page);
+  await toDock(page);
   const keys = await page.evaluate(() => Object.keys(localStorage));
-  expect(keys).toContain(env.prefix + 'tf_meta');
-  if (env.prefix) expect(keys).not.toContain('tf_meta');
+  expect(keys).toContain('tfc_' + env.prefix + 'tf_meta');
+  expect(keys).not.toContain('tf_meta');
 });
 
 test('Three.js carrega do vendor e o 3D liga', async ({ page }) => {
   const errors = await boot(page);
   const cdn = [];
   page.on('request', r => { if (r.url().includes('cdnjs')) cdn.push(r.url()); });
-  await toHangar(page);
-  await startContract(page, offer('tres'));
+  await startGame(page);
   await page.waitForFunction(() => TF.R3.ok || TF.R3.fail, null, { timeout: 30_000 });
   expect(await page.evaluate(() => TF.R3.ok)).toBe(true);
   expect(cdn).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('contrato completo: jogar, cumprir e voltar ao hangar', async ({ page }) => {
+test('ciclo: jogar, ancorar, Hangar, Oficina e partir de novo', async ({ page }) => {
   const errors = await boot(page);
-  await toHangar(page);
-  await startContract(page, offer('ciclo'));
-  await page.waitForTimeout(1500);
-  await finishContract(page);
-  await expect(page.locator('#hgBoard .ct')).toHaveCount(3);
+  await startGame(page);
+  await page.waitForTimeout(1000);
+  await toDock(page);
+  await page.click('#bDkHangar');
+  await page.waitForFunction(() => TF.mode === 'hangar');
+  await page.click('#hgBack');
+  await page.click('#bDkOf');
+  await page.waitForFunction(() => TF.mode === 'of');
+  await page.click('#bOfBack');
+  await page.click('#bSkip');
+  await page.waitForFunction(() => TF.mode === 'play');
   expect(errors).toEqual([]);
 });

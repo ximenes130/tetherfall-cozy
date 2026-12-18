@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tetherfall protótipo</title>
+<title>Tetherfall Cozy</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0812">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tetherfall">
+<meta name="apple-mobile-web-app-title" content="Tetherfall Cozy">
 <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,10 +28,9 @@
 <div id="brief" class="cine"></div>
 <div id="bossT" class="cine boss"></div>
 <button class="b" id="bPause" aria-label="Pausar">II</button>
-<button class="b" id="bSos">Socorro: voltar à doca (−40 cr)</button>
+<button class="b" id="bSos">Socorro: voltar à doca</button>
 <button class="b" id="bRep"></button>
 <button class="b" id="bDock">ANCORAR</button>
-<button class="b ad" id="bAdT" aria-label="Assistir anúncio para ganhar tempo extra"></button>
 <div class="btns" id="ctl">
   <button class="b" id="bBrake">FREIO</button>
   <button class="b" id="bRel">SOLTAR</button>
@@ -39,11 +38,11 @@
 </div>
 
 <div class="ov show" id="ovStart"><div class="hero">
-  <p class="kick">Kaiden Orbital · contrato de mineração · Cinturão, 2311</p>
+  <p class="kick">Kaiden Orbital · Doca 7 · Cinturão, 2311</p>
   <h1 class="logo">TETHER<span>FALL</span></h1>
-  <p class="tag">Quebre. Reboque. Venda. A Kaiden cobra a cada contrato.</p>
-  <div class="row hrow"><button class="b pri big" id="bPlay">Iniciar contrato</button></div>
-  <div class="row hrow sm"><button class="b" id="bHelp1">Como jogar</button><button class="b fsb" id="bFs1">Tela cheia</button><button class="b" id="bInst" hidden>Instalar</button><button class="b" id="bSet1">Ajustes</button></div>
+  <p class="tag">Um cinturão inteiro para limpar, no seu ritmo. Quebre, reboque, melhore a frota.</p>
+  <div class="row hrow"><button class="b pri big" id="bPlay">Começar</button></div>
+  <div class="row hrow sm"><button class="b" id="bHelp1">Como jogar</button><button class="b fsb" id="bFs1">Tela cheia</button><button class="b" id="bInst" hidden>Instalar</button><button class="b" id="bSet1">Ajustes</button><button class="b" id="bNew">Novo cinturão</button></div>
   <p class="ver">Protótipo jogável</p>
 </div></div>
 
@@ -53,38 +52,36 @@
     <div class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><b>Atire</b><small>asteroides são caixas surpresa</small></div><i class="ar">›</i>
     <div class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#22e6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v11a4.5 4.5 0 1 1-6.5 4"/><path d="M5.5 17l-2.5-1"/></svg><b>Reboque</b><small>prenda as peças no gancho</small></div><i class="ar">›</i>
     <div class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#22e6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 12h6M12 9v6"/></svg><b>Entregue</b><small>na doca, a venda é automática</small></div><i class="ar">›</i>
-    <div class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9h-3.5a1.75 1.75 0 0 0 0 3.5h2a1.75 1.75 0 0 1 0 3.5H9.5M12 7v2M12 16v2"/></svg><b>Bata a cota</b><small>e seja pago no Hangar</small></div>
+    <div class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9h-3.5a1.75 1.75 0 0 0 0 3.5h2a1.75 1.75 0 0 1 0 3.5H9.5M12 7v2M12 16v2"/></svg><b>Melhore</b><small>no Hangar e na Oficina</small></div>
   </div>
   <div class="tiles">
-    <section><h3>Contrato</h3><ul class="facts"><li><b>6 min</b> para bater a <b>cota</b></li><li>bateu: <b>reputação</b> por notas de SS a C e <b>sucata</b> pela sobra</li><li>não bateu: sem recompensa, tente de novo</li></ul></section>
+    <section><h3>Cinturão</h3><ul class="facts"><li>sem prazo e sem cota: <b>limpe tudo</b> no seu ritmo</li><li>o progresso fica salvo; troque de nave na doca a qualquer hora</li><li>volte quando quiser: o jogo continua de onde parou</li></ul></section>
     <section><h3>Controles</h3><div class="ctl2"><div><em>Celular</em><span class="k">esquerda</span> pilota<br><span class="k">ATIRAR</span> arraste mira, segure mira sozinho<br><span class="k">GANCHO</span><span class="k">SOLTAR</span><span class="k">FREIO</span></div><div><em>PC</em><span class="k">WASD</span> pilota · <span class="k">mouse</span> atira<br><span class="k">E</span> prende · <span class="k">Q</span> solta · <span class="k">espaço</span> freia<br><span class="k">F</span> ancora · <span class="k">P</span> pausa</div></div></section>
-    <section><h3>Minérios <small>cr por tonelada</small></h3><div class="ores"><span style="--c:#c9bfb0">Rocha <b>1</b></span><span style="--c:#7fd8ff">Gelo <b>3</b></span><span style="--c:#c3a6ff">Irídio <b>8</b></span><span style="--c:#ff5fd2">Cristal <b>25</b></span><span style="--c:#ffb070">Destroço <b>4</b> + sucata</span></div><p class="hn" id="zoneTxt"></p></section>
+    <section><h3>Minérios</h3><div class="ores"><span style="--c:#c9bfb0">Rocha <b>1 cr/t</b></span><span style="--c:#7fd8ff">Gelo <b>estoque</b></span><span style="--c:#c3a6ff">Irídio <b>estoque</b></span><span style="--c:#ff5fd2">Cristal <b>estoque</b></span><span style="--c:#ffb070">Destroço <b>4 cr/t</b> + sucata</span></div><p class="hn">Rocha paga créditos. Gelo, irídio, cristal e sucata ficam no estoque e pagam os upgrades.</p><p class="hn" id="zoneTxt"></p></section>
     <section><h3>Zonas</h3><div class="zones"><svg viewBox="0 0 120 70"><rect width="120" height="70" rx="6" fill="#ff5fd21f"/><circle cx="6" cy="35" r="80" fill="#c3a6ff24" stroke="#ff5fd2" stroke-opacity=".7" stroke-dasharray="3 3"/><circle cx="6" cy="35" r="42" fill="#120f1d" stroke="#c3a6ff" stroke-opacity=".8" stroke-dasharray="3 3"/><rect x="1" y="29" width="11" height="12" fill="#120f1d" stroke="#22e6ff" stroke-width="2"/><text x="26" y="39" fill="#a199bd" font-size="10" font-weight="700">1</text><text x="62" y="39" fill="#c3a6ff" font-size="10" font-weight="700">2</text><text x="102" y="39" fill="#ff5fd2" font-size="10" font-weight="700">3</text><circle cx="98" cy="16" r="5" fill="#ff5fd2" fill-opacity=".7"/><circle cx="108" cy="56" r="7" fill="#8a8178" fill-opacity=".6"/><circle cx="66" cy="58" r="3" fill="#c3a6ff" fill-opacity=".7"/></svg><p>Mais longe da doca: minério mais raro, asteroides maiores e piratas mais frequentes.</p></div></section>
     <section><h3>Perigos</h3><ul class="threats"><li><i style="--c:#ff5a4f"></i>Batedor <small>tiro, corta o cabo</small></li><li><i style="--c:#ff9a3c"></i>Caçador <small>laser com aviso</small></li><li><i style="--c:#e0559a"></i>Fragata <small>mísseis teleguiados</small></li><li><i style="--c:#ff3355"></i>Couraçado <small>tudo isso</small></li><li><i style="--c:#ffcf7a;border-radius:50%"></i>Meteoros <small>chuvas aleatórias, também mineráveis</small></li></ul><p class="hn">Batidas fortes trincam a carga: −25% por trinca, quebra na 3ª.</p></section>
-    <section><h3>Doca</h3><ul class="facts"><li>entrega a carga e <b>reabastece</b> sozinha</li><li><b>ANCORAR</b>: reparo (<span id="repTxt">3</span> cr/pt), contêineres e loja</li><li>sem combustível? o reboque custa mais longe</li><li>cota batida? <b>Entregar contrato</b> encerra antes</li></ul></section>
-    <section><h3>Progressão</h3><div class="prog"><div><b>Loja</b><small>créditos · some no fim da partida</small></div><div><b>Árvore</b><small>sucata · permanente por nave</small></div><div><b>Hangar</b><small>reputação · naves e níveis</small></div></div></section>
+    <section><h3>Doca</h3><ul class="facts"><li>entrega a carga e <b>reabastece</b> sozinha</li><li><b>ANCORAR</b>: reparo (<span id="repTxt">3</span> cr/pt), contêineres, Hangar e Oficina</li><li>sem combustível ou com o casco destruído, a nave volta à doca; a <b>carga fica onde estava</b></li></ul></section>
+    <section><h3>Progressão</h3><div class="prog"><div><b>Hangar</b><small>créditos e irídio · níveis e naves</small></div><div><b>Árvore</b><small>créditos e o minério do ramo · por nave</small></div><div><b>Oficina</b><small>vale para toda a frota</small></div></div></section>
     <section><h3>Truques</h3><ul class="facts"><li><b>Fluxo</b>: quebre sem errar tiro</li><li>solte a carga no embalo para <b>arremessar</b></li><li>a carga bloqueia tiros; rochas bloqueiam laser</li><li><b>contêineres</b> dourados escondem prêmios</li></ul></section>
   </div>
 </div></div>
 
-<div class="ov" id="ovMods"><div class="card">
-  <h2 id="modTitle">Viagem entregue</h2>
-  <p class="sub">Loja da doca: melhorias acumulam e valem até o fim desta partida. O estoque se renova com o tempo. <span id="modWallet"></span></p>
-  <button class="b" id="bRepM"></button>
-  <div class="adrow" id="modAds"></div>
-  <div class="mods" id="modList"></div>
-  <div class="row" style="margin-top:12px"><button class="b" id="bReroll"></button><button class="b upg" id="bFinish" style="display:none"></button><button class="b pri" id="bSkip">Partir</button></div>
-  <p class="note" id="modCur"></p>
+<div class="ov" id="ovDock"><div class="card">
+  <h2 id="dkTitle">Doca</h2>
+  <p class="sub" id="dkTrip"></p>
+  <div class="wallet" id="dkWallet"></div>
+  <p class="note" id="dkShip"></p>
+  <div class="adrow" id="dkAds"></div>
+  <div class="row"><button class="b" id="bRepM"></button></div>
+  <div class="row"><button class="b" id="bDkHangar">Hangar</button><button class="b" id="bDkOf">Oficina</button><button class="b pri" id="bSkip">Partir</button></div>
 </div></div>
 
-<div class="ov" id="ovSum"><div class="card">
-  <div class="ficha" id="sumFicha"></div>
-  <h2 id="sumTitle">Fim do contrato</h2>
-  <p class="sub" id="sumRes"></p>
-  <div class="adrow" id="sumAds"></div>
-  <table id="sumGr" class="grt"></table>
-  <details class="sumdet"><summary>Detalhes da partida</summary><table id="sumTab"></table></details>
-  <div class="row"><button class="b" id="bTree" style="display:none"></button><button class="b" id="bShipUp" style="display:none"></button><button class="b pri" id="bNext">Ir para o Hangar</button></div>
+<div class="ov" id="ovOf"><div class="card">
+  <h2>Oficina</h2>
+  <p class="sub">Upgrades permanentes para toda a frota.</p>
+  <div class="wallet" id="ofWallet"></div>
+  <div class="mods" id="ofList"></div>
+  <div class="row" style="margin-top:12px"><button class="b pri" id="bOfBack">Voltar à doca</button></div>
 </div></div>
 
 <div class="ov" id="ovTree"><div class="card wide">
@@ -111,50 +108,42 @@
   <div class="row"><button class="b pri" id="bAdOk" disabled></button></div>
 </div></div>
 
-<div class="ov" id="ovTow"><div class="card">
-  <h2 id="towTitle"></h2>
-  <p class="sub" id="towSub"></p>
-  <div class="row"><button class="b" id="bTowPay"></button><button class="b ad" id="bTowAd"></button></div>
-</div></div>
-
 <div class="ov" id="ovHangar"><div class="card wide hangar">
-  <div class="hhead"><h2>Hangar <small style="font-size:14px;color:var(--dim);font-family:Chakra Petch,sans-serif">Doca 7 · Ceres</small></h2><span class="hgrep" id="hgRep"></span></div>
+  <div class="hhead"><h2>Hangar <small style="font-size:14px;color:var(--dim);font-family:Chakra Petch,sans-serif">Doca 7 · troque e melhore a frota</small></h2><span class="hgrep" id="hgRep"></span></div>
   <div class="hgw">
     <div class="hgv"><canvas id="hgCv"></canvas><button class="b hgnav" id="hgPrev" aria-label="Nave anterior">‹</button><button class="b hgnav" id="hgNext" aria-label="Próxima nave">›</button><div class="hgdots" id="hgDots"></div></div>
     <div><div id="hgInfo"></div><div id="hgLiv"></div></div>
   </div>
-  <div id="hgBoard"></div>
-  <div class="row"><button class="b" id="hgPv"></button><button class="b" id="hgUp"></button><button class="b" id="hgTreeB"></button><button class="b pri" id="hgGo"></button></div>
+  <div class="row"><button class="b" id="hgPv"></button><button class="b" id="hgUp"></button><button class="b" id="hgTreeB"></button><button class="b" id="hgGo"></button></div>
   <p class="hgman"><button class="b lnk" id="hgHelp">Manual de bordo: controles e regras</button></p>
   <div class="hgT" id="hgTree"></div>
-  <div class="row"><button class="b" id="hgBack">Menu</button></div>
+  <div class="row"><button class="b pri" id="hgBack">Voltar à doca</button></div>
 </div></div>
 
 <div class="ov" id="ovPause"><div class="card">
   <h2>Pausado</h2>
-  <div class="row"><button class="b pri" id="bResume">Continuar</button><button class="b" id="bSet2">Ajustes</button><button class="b fsb" id="bFs2">Tela cheia</button><button class="b" id="bHelp2">Como jogar</button><button class="b" id="bRestart">Reiniciar partida (sem recompensa)</button></div>
+  <div class="row"><button class="b pri" id="bResume">Continuar</button><button class="b" id="bSet2">Ajustes</button><button class="b fsb" id="bFs2">Tela cheia</button><button class="b" id="bHelp2">Como jogar</button><button class="b" id="bQuit">Menu inicial</button></div>
 </div></div>
 
 <div class="ov" id="ovSet"><div class="card">
   <h2>Ajustes de teste</h2>
-  <div class="tg"><span>Duração da partida</span><button class="b" id="tDur"></button></div>
   <div class="tg"><span>Freio automático sem comando (gasta combustível)</span><button class="b" id="tAuto"></button></div>
   <div class="tg"><span>Gravidade dos asteroides grandes</span><button class="b" id="tGrav"></button></div>
   <div class="tg"><span>Mostrar hitboxes</span><button class="b" id="tHit"></button></div>
   <div class="tg"><span>Som</span><button class="b" id="tSnd"></button></div>
   <div class="tg"><span>Tremor de tela</span><button class="b" id="tShk"></button></div>
   <div class="tg"><span>Vibração do celular (Android; o iPhone não permite vibrar pelo navegador)</span><button class="b" id="tVib"></button></div>
-  <h3 class="sh">Mecânicas de sorte (feature flags)</h3>
+  <h3 class="sh">Mecânicas (feature flags)</h3>
   <div id="flagBox"></div>
   <h3 class="sh">Parâmetros</h3>
   <div id="parBox"></div>
-  <h3 class="sh">Hangar (teste)</h3>
-  <div class="row"><button class="b" id="bRepAdd">+200 de reputação</button><button class="b" id="bMetaZero">Zerar hangar</button></div>
+  <h3 class="sh">Progresso (teste)</h3>
+  <div class="row"><button class="b" id="bRepAdd">+1.000 cr e minérios</button><button class="b" id="bMetaZero">Apagar progresso</button></div>
   <h3 class="sh">Telemetria de anúncios</h3>
   <div id="adTel"></div>
   <div class="row"><button class="b" id="bAdCsv">Baixar CSV</button><button class="b" id="bAdZero">Zerar telemetria</button></div>
   <div class="row"><button class="b" id="bParReset">Restaurar padrões das mecânicas</button></div>
-  <p class="note">Duração do turno e quantidade de contêineres valem a partir do próximo turno; as outras mudanças valem na hora.</p>
+  <p class="note">A quantidade de contêineres vale para o próximo cinturão; as outras mudanças valem na hora.</p>
   <div class="row"><button class="b pri" id="bSetBack">Voltar</button></div>
 </div></div>
 
@@ -168,8 +157,10 @@
 <script src="js/nucleo/persistencia.js"></script>
 <script src="js/nucleo/config.js"></script>
 <script src="js/dados/modulos.js"></script>
+<script src="js/dados/oficina.js"></script>
 <script src="js/dados/naves.js"></script>
 <script src="js/nucleo/meta.js"></script>
+<script src="js/nucleo/economia.js"></script>
 <script src="js/render/nave2d.js"></script>
 <script src="js/jogo/auxiliares.js"></script>
 <script src="js/hud/icones.js"></script>
@@ -184,10 +175,10 @@
 <script src="js/jogo/entrada.js"></script>
 <script src="js/jogo/simulacao.js"></script>
 <script src="js/telas/fluxo.js"></script>
-<script src="js/telas/resumo.js"></script>
 <script src="js/telas/arvore.js"></script>
 <script src="js/telas/config.js"></script>
 <script src="js/telas/hangar.js"></script>
+<script src="js/telas/oficina.js"></script>
 <script src="js/telas/anuncios.js"></script>
 <script src="js/telas/tela-cheia.js"></script>
 <script src="js/render/desenho.js"></script>
@@ -201,10 +192,6 @@
 <script src="js/hud/cartao.js"></script>
 <script src="js/hud/avisos.js"></script>
 <script src="js/hud/tutorial.js"></script>
-<script src="js/contratos/clausulas.js"></script>
-<script src="js/contratos/quadro.js"></script>
-<script src="js/contratos/execucao.js"></script>
-<script src="js/contratos/recompensa.js"></script>
 <script src="js/cenario/biomas.js"></script>
 <script src="js/cenario/ceu.js"></script>
 <script src="js/cenario/astros.js"></script>

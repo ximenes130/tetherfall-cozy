@@ -1,11 +1,11 @@
 // Cabo e doca: prender, soltar, trincar, dano na nave, entregar e ancorar.
-// Expõe: removeBody, detach, harpHook, hurt, crack, candidate, hook, release, kinetic, throwDeliver, deliver,
-//   anchor
+// Expõe: removeBody, detach, harpHook, hurt, crack, candidate, hook, release, kinetic, credit, throwDeliver,
+//   deliver, anchor
 function removeBody(b){const i=G.bodies.indexOf(b);if(i>=0)G.bodies.splice(i,1);detach(b)}
 function detach(b){const i=G.hooked.indexOf(b);if(i>=0)G.hooked.splice(i,1);b.hk=false;b.reel=0}
 function harpHook(b){const P=G.P,s=G.ship;if(G.hooked.length>=P.slots||b.m>P.maxFrag||cargoM()+b.m>P.cap)return false;b.hk=true;b.thrown=0;b.reel=Math.hypot(b.x-s.x,b.y-s.y);G.hooked.push(b);G.flags.hooked=true;floatT(b.x,b.y-b.R-6,'Arpoado!','#ffb070');snd(420,.08,'triangle',.05,-200);buzz(15);return true}
 function hurt(v){const s=G.ship;if(G.dashT>0&&G.P.dashSh&&v>0){floatT(s.x,s.y-20,'bloqueado','#7fe08a');return}G.lastHurt=G.t;if(G.shield>0&&v>0){const a=Math.min(G.shield,v);G.shield-=a;v-=a;burst(s.x,s.y,6,'#9ff6ff',120,.3,2)}s.hull-=v}
-function crack(b){if(b.cc>0||G.noCrack||b.mat==='box')return;if(b.hk&&b.mat==='cry'&&clOn('volatil')){b.volNow=1;return}if(b.hk)G.tripCracks++;if(G.insure>0){G.insure--;b.cc=.35;floatT(b.x,b.y-b.R,`Seguro: trinca anulada (${G.insure})`,'#22e6ff');return}b.cc=.35;b.cracks++;b.ca.push(rnd(0,6.28));G.stats.cracks++;snd(180,.12,'sawtooth',.05,-80);buzz(30);
+function crack(b){if(b.cc>0||G.noCrack||b.mat==='box')return;if(b.hk)G.tripCracks++;if(G.insure>0){G.insure--;b.cc=.35;floatT(b.x,b.y-b.R,`Seguro: trinca anulada (${G.insure})`,'#22e6ff');return}b.cc=.35;b.cracks++;b.ca.push(rnd(0,6.28));G.stats.cracks++;snd(180,.12,'sawtooth',.05,-80);buzz(30);
  if(b.cracks>=3){burst(b.x,b.y,24,MATS[b.mat].c,160,.9,3);floatT(b.x,b.y,'Quebrou','#ff5a4f');G.stats.lost++;removeBody(b)}else floatT(b.x,b.y-b.R,'Trinca −25%','#ffb000')}
 function candidate(){const s=G.ship;let best=null,bd=1e9;for(const b of G.bodies){if(b.hk)continue;const d=Math.hypot(b.x-s.x,b.y-s.y)-b.cr;if(d<C.hookR&&d<bd){bd=d;best=b}}return best}
 function hook(){if(mode!=='play'||G.ship.dead)return;if(G.hooked.length>=G.P.slots){btnNo('bHook','Gancho cheio: solte um fragmento','hookfull');return}const b=candidate();if(!b){btnNo('bHook','Nada ao alcance do gancho','hooknone');return}
@@ -14,15 +14,15 @@ function hook(){if(mode!=='play'||G.ship.dead)return;if(G.hooked.length>=G.P.slo
  b.hk=true;G.hooked.push(b);G.flags.hooked=true;snd(520,.07,'triangle',.05,200);buzz(15)}
 function release(){if(!G.hooked.length)return;const s=G.ship;for(const h of G.hooked){h.hk=false;h.reel=0;if(S.f.throw||S.f.kin){const rvx=h.vx-s.vx,rvy=h.vy-s.vy;h.vx+=rvx*.25;h.vy+=rvy*.25;if(Math.hypot(h.vx,h.vy)>90){h.thrown=4;h.tx0=h.x;h.ty0=h.y}}}G.hooked=[];snd(300,.08,'triangle',.04,-120)}
 function kinetic(b,spd){return spd*b.m/320*S.r.kinK}
-function throwDeliver(b){if(clOn('gelo')&&b.mat==='ice')iceFuel(b.m);if(b.mat==='cry')G.stats.cryD++;if(b.mat==='iri')G.stats.iriD++;const dist=Math.hypot(b.x-b.tx0,b.y-b.ty0),bon=Math.min(S.r.thrCap,Math.floor(dist/500)*S.r.thrB)/100;let v=value(b)*(1+bon),suc=0;
- if(b.mat==='box'){G.boxQ++;G.stats.boxes++}if(b.mat==='wreck'){suc=wSuc(b);G.sucata+=suc;G.stats.wreckSuc+=suc;G.stats.wrecks++}
- v=payAdj(Math.round(v));G.credits+=v;G.tripAcc=(G.tripAcc||0)+v;G.stats.throwDel++;G.stats.throwCr+=v;G.stats.throwDist+=dist;removeBody(b);burst(C.dock.x,C.dock.y,26,'#22e6ff',200,.8,3);
- floatT(C.dock.x,C.dock.y-60,`ENTREGA À DISTÂNCIA${bon?` +${Math.round(bon*100)}%`:''}: ${clOn('cega')?'?':'+'+fmt(v)} cr${suc?` +${suc} sucata`:''}${b.mat==='box'?' · contêiner na doca':''}`,'#22e6ff');[660,880,1100].forEach((f,i)=>setTimeout(()=>snd(f,.12,'triangle',.05),i*80));buzz(40)}
-function deliver(){let tot=0,rare=false,suc=0;const nh=G.hooked.length,intact=S.f.damp&&nh>=2&&G.tripCracks===0;for(const h of G.hooked){h.rev=true;if(clOn('gelo')&&h.mat==='ice')iceFuel(h.m);if(h.mat==='cry')G.stats.cryD++;if(h.mat==='iri')G.stats.iriD++;if(h.mat==='box'){G.boxQ++;G.stats.boxes++}if(h.mat==='iri'||h.mat==='cry')rare=true;if(h.mat==='wreck'){suc+=wSuc(h);G.stats.wrecks++}tot+=value(h);const i=G.bodies.indexOf(h);if(i>=0)G.bodies.splice(i,1)}
- G.hooked=[];if(intact){tot*=1+S.r.intact/100;G.stats.intact++;floatT(G.ship.x,G.ship.y-74,`ENTREGA INTACTA ×${String(1+S.r.intact/100).replace('.',',')}`,'#9ff6ff')}G.tripCracks=0;tot=payAdj(Math.round(tot));G.credits+=tot;G.tripAcc=(G.tripAcc||0)+tot;if(nh||tot)G.stats.trips.push(tot);floatT(G.ship.x,G.ship.y-30,clOn('cega')?'entregue':`+${fmt(tot)} cr`,'#22e6ff');if(suc>0){G.sucata+=suc;G.stats.wreckSuc+=suc;floatT(G.ship.x,G.ship.y-52,`+${suc} sucata`,'#ffb070')}
- snd(rare?990:740,.18,'triangle',.06,300);G.lastTot=tot;
- if(S.f.evo&&!S.f.box){const e=evoReady();if(e){applyEvo(e);band(`EVOLUÇÃO · ${e.n.toUpperCase()}`,'#ffd166',2.4)}}
- return tot}
+/* soma o ganho no save e na viagem atual */
+function credit(g){gGive(g);gAdd(G.trip,g)}
+function throwDeliver(b){if(b.mat==='cry')G.stats.cryD++;if(b.mat==='iri')G.stats.iriD++;const dist=Math.hypot(b.x-b.tx0,b.y-b.ty0),bon=Math.min(S.r.thrCap,Math.floor(dist/500)*S.r.thrB)/100,g=gAdd({},gainOf(b),1+bon);
+ if(b.mat==='box'){G.boxQ++;G.stats.boxes++}if(b.mat==='wreck')G.stats.wrecks++;
+ credit(g);G.stats.throwDel++;G.stats.throwDist+=dist;removeBody(b);burst(C.dock.x,C.dock.y,26,'#22e6ff',200,.8,3);
+ floatT(C.dock.x,C.dock.y-60,`ENTREGA À DISTÂNCIA${bon?` +${Math.round(bon*100)}%`:''}${b.mat==='box'?': contêiner na doca':': '+gTxt(g)}`,'#22e6ff');[660,880,1100].forEach((f,i)=>setTimeout(()=>snd(f,.12,'triangle',.05),i*80));buzz(40)}
+function deliver(){const g={},nh=G.hooked.length,intact=S.f.damp&&nh>=2&&G.tripCracks===0;let rare=false;for(const h of G.hooked){h.rev=true;if(h.mat==='cry')G.stats.cryD++;if(h.mat==='iri')G.stats.iriD++;if(h.mat==='box'){G.boxQ++;G.stats.boxes++}if(h.mat==='iri'||h.mat==='cry')rare=true;if(h.mat==='wreck')G.stats.wrecks++;gAdd(g,gainOf(h));const i=G.bodies.indexOf(h);if(i>=0)G.bodies.splice(i,1)}
+ G.hooked=[];if(intact){for(const k in g)g[k]*=1+S.r.intact/100;G.stats.intact++;floatT(G.ship.x,G.ship.y-74,`ENTREGA INTACTA ×${String(1+S.r.intact/100).replace('.',',')}`,'#9ff6ff')}G.tripCracks=0;credit(g);const v=gVal(g);if(nh)G.stats.trips.push(v);if(nh)floatT(G.ship.x,G.ship.y-30,gTxt(g)||'entregue','#22e6ff');
+ snd(rare?990:740,.18,'triangle',.06,300);return g}
 function anchor(){if(mode!=='play'||!G||!G.inDock||G.ship.dead)return;const s=G.ship;if(Math.hypot(s.vx,s.vy)>S.r.dockV){G.dockWarn=G.t;btnNo('bDock','Rápido demais: freie para ancorar','dockfast');return}
- s.vx=s.vy=0;if(!clOn('gelo'))s.fuel=G.P.fuelMax;if(G.hooked.length)deliver();const tot=G.tripAcc||0;G.tripAcc=0;G.lastTot=tot;G.stats.anchors++;snd(440,.1,'triangle',.04,160);buzz(15);
- if(G.boxQ>0)openBox();else openMods(tot)}
+ s.vx=s.vy=0;s.fuel=G.P.fuelMax;G.shield=G.shieldMax;G.insure=G.P.ins;if(G.hooked.length)deliver();G.lastTrip=G.trip;G.trip={};G.stats.anchors++;M.n=(M.n||0)+1;saveM();snd(440,.1,'triangle',.04,160);buzz(15);
+ if(G.boxQ>0)openBox();else openDock()}

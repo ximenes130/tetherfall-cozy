@@ -14,5 +14,5 @@ function matW(d,big){const t=Math.max(0,Math.min(1,(d-500)/3800)),w=[80-45*t,16+
 function pickMat(big,d){const w=matW(d+(G&&G.luck||0)+SORTE()*20,big),k=['rock','ice','iri','cry'];let r=Math.random()*100;for(let i=0;i<4;i++){if((r-=w[i])<0)return k[i]}return'rock'}
 const dockD=(x,y)=>Math.hypot(x-C.dock.x,y-C.dock.y);
 const zoneOf=d=>d<C.Z[0]?1:d<C.Z[1]?2:3;
-const value=b=>b.m*MATS[b.mat].p*b.fm*Math.pow(.75,b.cracks)*mktK(b.mat);
+const value=b=>b.m*MATS[b.mat].p*b.fm*Math.pow(.75,b.cracks);
 

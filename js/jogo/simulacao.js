@@ -1,10 +1,9 @@
 // Simulação de um passo da partida (step), dividida em etapas, e partículas (fx).
 // Expõe: step, stepShip, stepBodies, stepContact, stepDock, stepShots, stepPirates, stepEnemyFire,
 //   stepMeteors, fx
-function step(dt,I){const s=G.ship,P=G.P,B=G.bodies;if(G.towPend&&G.t>=G.towPend.at){openTow();return}G.t+=dt;G.dtL=dt;stepClauses(dt);s.touch=false;s.thr=0;s.brk=false;
- if(s.dead>0){s.dead-=dt;if(s.dead<=0&&G.forceFail){endRun(false);return}if(s.dead<=0)Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:P.fuelMax,hull:Math.round(P.hullMax*.4),dead:0})}
- stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);
- if(G.t>=G.dur)endRun(false)}
+function step(dt,I){const s=G.ship,P=G.P,B=G.bodies;G.t+=dt;G.dtL=dt;s.touch=false;s.thr=0;s.brk=false;
+ if(s.dead>0){s.dead-=dt;if(s.dead<=0)Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:P.fuelMax,hull:Math.round(P.hullMax*.4),dead:0})}
+ stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B)}
 // Nave: propulsão, freio, gravidade, limites do mapa e tração do cabo.
 function stepShip(dt,I,s,P,B){
  const cm=cargoM();
@@ -17,14 +16,14 @@ function stepShip(dt,I,s,P,B){
   const sp2=Math.hypot(s.vx,s.vy);if(sp2>C.maxV){s.vx*=C.maxV/sp2;s.vy*=C.maxV/sp2}
   s.x+=s.vx*dt;s.y+=s.vy*dt;
   if(s.x<20||s.x>C.WW-20){s.vx*=-.5;s.x=Math.max(20,Math.min(C.WW-20,s.x))}if(s.y<20||s.y>C.WH-20){s.vy*=-.5;s.y=Math.max(20,Math.min(C.WH-20,s.y))}
-  for(const h of G.hooked.slice()){if(clOn('volatil')&&h.mat==='cry'){h.hkT=(h.hkT||0)+dt;if(h.hkT>=30||h.volNow){volBoom(h);continue}}if(h.reel)h.reel=Math.max(0,h.reel-P.reel*dt);const A=chainA(h),am=A===s?C.shipM:A.m,dx=h.x-A.x,dy=h.y-A.y,d=Math.hypot(dx,dy)||1,L=Math.max((A===s?55:A.cr+25)+h.cr,h.reel||0),ext=d-L;if(ext<=0)continue;
+  for(const h of G.hooked.slice()){if(h.reel)h.reel=Math.max(0,h.reel-P.reel*dt);const A=s,am=A===s?C.shipM:A.m,dx=h.x-A.x,dy=h.y-A.y,d=Math.hypot(dx,dy)||1,L=Math.max((A===s?55:A.cr+25)+h.cr,h.reel||0),ext=d-L;if(ext<=0)continue;
    if(ext>P.ropeX&&!G.noCrack){detach(h);band('CABO ROMPEU','#ff5a4f',1.6,true);snd(200,.15,'square',.05,-150);continue}
    const nx=dx/d,ny=dy/d,rel=(h.vx-A.vx)*nx+(h.vy-A.vy)*ny,f=18*ext+5*rel;if(f<=0)continue;const tot=am+h.m;
    h.vx-=nx*f*(am/tot)*dt;h.vy-=ny*f*(am/tot)*dt;A.vx+=nx*f*(h.m/tot)*dt;A.vy+=ny*f*(h.m/tot)*dt}}
 }
 // Asteroides: movimento, bordas, afastamento da doca e colisões entre eles.
 function stepBodies(dt,P,B){
- for(const b of B){if(G.flow&&!b.hk&&!(b.thrown>0))flowBody(b);b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.cc>0)b.cc-=dt;
+ for(const b of B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.cc>0)b.cc-=dt;
   if(b.x<b.cr||b.x>C.WW-b.cr){b.vx*=-.6;b.x=Math.max(b.cr,Math.min(C.WW-b.cr,b.x))}if(b.y<b.cr||b.y>C.WH-b.cr){b.vy*=-.6;b.y=Math.max(b.cr,Math.min(C.WH-b.cr,b.y))}
   if(!b.hk&&!(b.thrown>0&&S.f.throw)){const dx=b.x-C.dock.x,dy=b.y-C.dock.y,d=Math.hypot(dx,dy)||1,lim=C.dock.r+b.cr+20;if(d<lim){b.x=C.dock.x+dx/d*lim;b.y=C.dock.y+dy/d*lim;b.vx+=dx/d*10;b.vy+=dy/d*10}}}
  B.sort((u,w)=>u.x-w.x);let mcr=0;for(const b of B)if(b.cr>mcr)mcr=b.cr;
@@ -41,15 +40,15 @@ function stepContact(dt,s,P,B){
   const vn=(b.vx-s.vx)*nx+(b.vy-s.vy)*ny;if(vn<0){const im=1/C.shipM+1/b.m,jj=-1.4*vn/im,svx=s.vx,svy=s.vy;s.vx-=jj*nx/C.shipM;s.vy-=jj*ny/C.shipM;b.vx+=jj*nx/b.m;b.vy+=jj*ny/b.m;
    const front=P.ram&&(Math.cos(s.ang)*nx+Math.sin(s.ang)*ny)>=Math.cos(P.prowA);
    if(front&&!b.hk){if(b.mat!=='box'&&-vn>P.ramMin)ram(b,-vn,svx,svy)}else if(!b.hk&&-vn>110){hurt((-vn-110)*.15);G.shake=Math.min(12,G.shake+(-vn-110)*.05);snd(120,.1,'square',.05,-50);buzz(40)}}}
- if(P.magnet&&!s.dead){const mth=magM(P.magnet),mr=magR(P.magnet),acc=140+50*P.magnet;for(const b of B.slice()){if(b.hk||b.m>mth||b.mat==='box'||b.thrown>0)continue;if(G.binT+b.m>nanoCap(P.magnet)){if((G.nanoFull||0)<G.t&&Math.hypot(s.x-b.x,s.y-b.y)<mr){G.nanoFull=G.t+4;floatT(s.x,s.y-36,'Compartimento dos nanorrobôs cheio: descarregue na doca','#7fd8ff')}continue}const dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy);if(d>mr)continue;b.mg=G.t;b.vx+=dx/d*acc*dt;b.vy+=dy/d*acc*dt;if(d<C.shipR+b.cr+4){b.rev=true;G.bin+=value(b)*(1-S.r.nanoPen/100);G.binT+=b.m;floatT(b.x,b.y,'+nano','#7fd8ff');G.bodies.splice(G.bodies.indexOf(b),1);magCollect(b)}}}
+ if(P.magnet&&!s.dead){const mth=magM(P.magnet),mr=magR(P.magnet),acc=140+50*P.magnet;for(const b of B.slice()){if(b.hk||b.m>mth||b.mat==='box'||b.thrown>0)continue;if(G.binT+b.m>nanoCap(P.magnet)){if((G.nanoFull||0)<G.t&&Math.hypot(s.x-b.x,s.y-b.y)<mr){G.nanoFull=G.t+4;floatT(s.x,s.y-36,'Compartimento dos nanorrobôs cheio: descarregue na doca','#7fd8ff')}continue}const dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy);if(d>mr)continue;b.mg=G.t;b.vx+=dx/d*acc*dt;b.vy+=dy/d*acc*dt;if(d<C.shipR+b.cr+4){b.rev=true;gAdd(G.bin,gainOf(b),1-S.r.nanoPen/100);G.binT+=b.m;floatT(b.x,b.y,'+nano','#7fd8ff');G.bodies.splice(G.bodies.indexOf(b),1);magCollect(b)}}}
  if(!s.dead&&s.hull<=0)killShip();
 }
 // Doca: reabastecimento, entrega, descarga dos nanorrobôs e alerta de combustível.
 function stepDock(dt,s,P){
  G.inDock=!s.dead&&Math.hypot(s.x-C.dock.x,s.y-C.dock.y)<C.dock.r;
- if(G.inDock){if(s.fuel<P.fuelMax&&!clOn('gelo')){s.fuel=Math.min(P.fuelMax,s.fuel+90*dt);G.refuelT=.3}if(G.hooked.length){const hadBox=G.hooked.some(h=>h.mat==='box');deliver();if(hadBox)feedP('Contêiner na doca: ancore para abrir','#ffd166')}}
- G.unloading=false;if(G.inDock&&G.binT>0){if(Math.hypot(s.vx,s.vy)<40){G.unloading=true;const t=Math.min(G.binT,S.r.nanoRate*dt),v=G.bin*t/G.binT;G.bin-=v;G.binT-=t;G.credits+=v;G.unAcc=(G.unAcc||0)+v;if(Math.random()<.4){const a=rnd(0,6.28);G.parts.push({x:s.x+Math.cos(a)*12,y:s.y+Math.sin(a)*12,vx:Math.cos(a)*rnd(60,120),vy:Math.sin(a)*rnd(60,120),life:.6,max:.6,c:'#7fd8ff',s:2.6})}
-   if(G.binT<=.001){G.bin=0;G.binT=0;floatT(s.x,s.y-40,`Nano descarregado +${fmt(G.unAcc)} cr`,'#7fd8ff');snd(880,.12,'triangle',.05,300);buzz(20);G.stats.nanoCr+=G.unAcc;G.unAcc=0}}}
+ if(G.inDock){if(s.fuel<P.fuelMax){s.fuel=Math.min(P.fuelMax,s.fuel+90*dt);G.refuelT=.3}if(G.hooked.length){const hadBox=G.hooked.some(h=>h.mat==='box');deliver();if(hadBox)feedP('Contêiner na doca: ancore para abrir','#ffd166')}}
+ G.unloading=false;if(G.inDock&&G.binT>0){if(Math.hypot(s.vx,s.vy)<40){G.unloading=true;const t=Math.min(G.binT,S.r.nanoRate*dt),g=gAdd({},G.bin,t/G.binT);gAdd(G.bin,g,-1);G.binT-=t;credit(g);gAdd(G.unAcc,g);if(Math.random()<.4){const a=rnd(0,6.28);G.parts.push({x:s.x+Math.cos(a)*12,y:s.y+Math.sin(a)*12,vx:Math.cos(a)*rnd(60,120),vy:Math.sin(a)*rnd(60,120),life:.6,max:.6,c:'#7fd8ff',s:2.6})}
+   if(G.binT<=.001){G.bin={};G.binT=0;floatT(s.x,s.y-40,`Nano descarregado: ${gTxt(G.unAcc)}`,'#7fd8ff');snd(880,.12,'triangle',.05,300);buzz(20);G.unAcc={}}}}
  {const fr=s.fuel/P.fuelMax,lv=s.dead||G.inDock?0:fr<=0?3:fr<.1?2:fr<.25?1:0;if(lv>(G.fuelLv||0)){if(lv===1){feedP('Combustível baixo: volte à doca','#ffb000');buzz([60,60,60])}else if(lv===2){band('COMBUSTÍVEL CRÍTICO','#ff5a4f',2,true);buzz([90,50,90,50,90])}else{buzz(250)}}G.fuelLv=lv;
   if(lv&&lv<3){G.fuelBeep=(G.fuelBeep||0)-dt;if(G.fuelBeep<=0){G.fuelBeep=lv===2?1.1:2.4;snd(lv===2?660:520,.09,'square',.035);setTimeout(()=>snd(lv===2?440:390,.09,'square',.035),110)}}}
 }
@@ -81,11 +80,11 @@ function stepPirates(dt,s,P){
  const pirOk=(zz,cc)=>zz===3||(zz===2&&cc>.3*P.cap)||cc>.6*P.cap;
  if(G.waveCd>0)G.waveCd-=dt;
  const active=G.pirates.filter(q=>!q.flee&&!q.gone&&!q.toll).length;
- if(!s.dead&&!safe&&!G.pending&&G.waveCd<=0&&active===0&&pirOk(z,cm2)){const n=G.wave+1+Math.floor((G.turn-1)/2);G.pending=waveComp(n,z);if(G.cl&&G.cl.lv>=4&&G.wave===2&&!G.pending.includes('boss'))G.pending.unshift('boss');G.pendingN=n;G.waveWarn=5;buzz(40);snd(880,.15,'square',.05);setTimeout(()=>snd(880,.15,'square',.05),220);setTimeout(()=>snd(660,.25,'square',.05),440)}
+ if(!s.dead&&!safe&&!G.pending&&G.waveCd<=0&&active===0&&pirOk(z,cm2)){const n=G.wave+1;G.pending=waveComp(n,z);G.pendingN=n;G.waveWarn=5;buzz(40);snd(880,.15,'square',.05);setTimeout(()=>snd(880,.15,'square',.05),220);setTimeout(()=>snd(660,.25,'square',.05),440)}
  if(G.pending){G.waveWarn-=dt;if(G.waveWarn<=0){if(!s.dead&&!safe){spawnWave();G.wave++;G.waveCd=z===3?8:12}else{G.pending=null;G.waveCd=3}}}
  for(const p of G.pirates){if(p.gone)continue;const T=PT[p.t];p.life+=dt;if(p.hcd>0)p.hcd-=dt;p.gcd-=dt;p.mcd-=dt;
   if(!p.flee&&!p.toll&&(s.dead||safe||p.life>50||(p.t==='scout'&&p.hits>=3))){p.flee=true;p.lz=0}
-  const dxs=s.x-p.x,dys=s.y-p.y,ds=Math.hypot(dxs,dys)||1;let tx,ty,spd=p.spd;if(p.toll)tollState(p,s,ds,safe,dt);
+  const dxs=s.x-p.x,dys=s.y-p.y,ds=Math.hypot(dxs,dys)||1;let tx,ty,spd=p.spd;
   if(p.flee){tx=p.x-dxs/ds*200;ty=p.y-dys/ds*200;spd=Math.max(300,p.spd);if(ds>1500)p.gone=true}
   else if(p.toll&&p.ts!=='fight'){p.ga+=dt*.35;const back=Math.hypot(p.px-p.x,p.py-p.y)>60;tx=p.px+(back?0:Math.cos(p.ga)*40);ty=p.py+(back?0:Math.sin(p.ga)*40);spd=back?p.spd*1.4:28;p.lz=0}
   else if(p.t==='scout'){
