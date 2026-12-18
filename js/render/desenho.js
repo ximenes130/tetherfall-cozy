@@ -9,7 +9,6 @@ function bar(x,y,w,v,max,col,label){ctx.fillStyle='#ffffff18';ctx.fillRect(x,y,w
 const RAD={x:0,y:0,r:46};
 function drawRadar(s,d){const r=RAD.r=Math.max(36,Math.min(48,H*.12)),cx=RAD.x=W-44-24-r,cy=RAD.y=10+r,RW=2000,k=r/RW;
  ctx.save();ctx.fillStyle='#120f1da6';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.clip();
- C.Z.forEach((zr,i)=>{ctx.strokeStyle=i?'#ff5fd266':'#c3a6ff66';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx+(d.x-s.x)*k,cy+(d.y-s.y)*k,zr*k,0,7);ctx.stroke()});
  for(const b of G.bodies){const dx=(b.x-s.x)*k,dy=(b.y-s.y)*k;if(dx*dx+dy*dy>r*r)continue;const P=G.P,bx=b.mat==='box'&&P.mapB,col=P.mapO&&b.rev&&b.mat!=='box'&&b.mat!=='rock',sp=bx||col&&(b.mat==='wreck'||b.mat==='iri'||b.mat==='cry');ctx.fillStyle=b.hk?'#fff':bx?'#ffd166':col?MATS[b.mat].c:'#6e665d88';const q=bx?4:sp?2.6:Math.max(1.2,b.R*k*1.4);ctx.fillRect(cx+dx-q/2,cy+dy-q/2,q,q)}
  for(const m of G.meteors){ctx.fillStyle='#ffcf7a';ctx.fillRect(cx+(m.x-s.x)*k-1,cy+(m.y-s.y)*k-1,2,2)}
  if(G.P.mapE)for(const m of G.missiles){ctx.fillStyle='#ff3355';ctx.fillRect(cx+(m.x-s.x)*k-1.5,cy+(m.y-s.y)*k-1.5,3,3)}
@@ -19,8 +18,8 @@ function drawRadar(s,d){const r=RAD.r=Math.max(36,Math.min(48,H*.12)),cx=RAD.x=W
  ctx.restore();ctx.strokeStyle='#ffffff40';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
  if(dd>=r-4){const a=Math.atan2(ddy,ddx);ctx.save();ctx.translate(cx+Math.cos(a)*(r-6),cy+Math.sin(a)*(r-6));ctx.rotate(a);ctx.fillStyle='#22e6ff';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore()}
  ctx.save();ctx.translate(cx,cy);ctx.rotate(s.ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-4,3.5);ctx.lineTo(-4,-3.5);ctx.closePath();ctx.fill();ctx.restore();
- const sd=dockD(s.x,s.y),z=zoneOf(sd),w=matW(sd,false);ctx.textAlign='right';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.fillStyle=z===3?'#ff5fd2':z===2?'#c3a6ff':'#a199bd';ctx.fillText(`Zona ${z} · Ir ${Math.round(w[2])}% · Cr ${Math.round(w[3])}%`,cx-r-8,cy-4);
- ctx.font='600 10px "Chakra Petch",sans-serif';ctx.fillStyle='#ff5a4fcc';ctx.fillText(z===3?'piratas sempre':z===2?'piratas: carga > 30%':'piratas: carga > 60%',cx-r-8,cy+10);ctx.fillStyle='#a199bd99';ctx.fillText('toque no radar: mapa',cx-r-8,cy+23)}
+ const rg=regAt(s.x),w=matW(richD(s.x,s.y),false);ctx.textAlign='right';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.fillStyle=rg.rich===2?'#ff5fd2':rg.rich?'#c3a6ff':'#a199bd';ctx.fillText(`Trecho ${rg.i+1} · Ir ${Math.round(w[2])}% · Cr ${Math.round(w[3])}%`,cx-r-8,cy-4);
+ ctx.font='600 10px "Chakra Petch",sans-serif';ctx.fillStyle=rg.per?'#ff5a4fcc':'#7fe08acc';ctx.fillText(PERN[rg.per],cx-r-8,cy+10);ctx.fillStyle='#a199bd99';ctx.fillText('toque no radar: arredores',cx-r-8,cy+23)}
 let ATR=null;
 function drawAttract(){const now=performance.now()/1000;
  if(!ATR){ATR={t:0,last:now,rocks:Array.from({length:9},(_,i)=>({v:rockPoly(rnd(18,58)),x:Math.random(),y:Math.random(),vx:rnd(-.005,.005),vy:rnd(-.0035,.0035),a:rnd(0,6),va:rnd(-.12,.12),c:i===2?'#c3a6ff':i===6?'#7fd8ff':null})),frag:rockPoly(18),pir:[],met:[],bolts:[],nextP:now+4,nextM:now+2.5}}

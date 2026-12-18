@@ -15,5 +15,5 @@ $('parBox').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
 $('bParReset').addEventListener('click',()=>{S.f={...DEF_F};S.r={...DEF_R};saveS();paintFlags()});
 paintFlags();$('repTxt').textContent=String(S.r.repair).replace('.',',');
 tg('tAuto',()=>S.autoBrake=!S.autoBrake);tg('tGrav',()=>S.gravity=!S.gravity);tg('tHit',()=>S.hitbox=!S.hitbox);tg('tSnd',()=>S.sound=!S.sound);tg('tShk',()=>S.shakeOn=!S.shakeOn);tg('tVib',()=>{S.vib=!S.vib;if(S.vib)buzz(60)});paintSet();
-{const n=matW(400,false),f=matW(4500,false);$('zoneTxt').textContent=`Chance de raro por peça: perto da doca, Irídio ${Math.round(n[2])}% e Cristal ${Math.round(n[3])}%; na borda, Irídio ${Math.round(f[2])}% e Cristal ${Math.round(f[3])}%.`}
+{const n=matW(700,false),f=matW(4300,false);$('zoneTxt').textContent=`Chance de raro por peça: no primeiro trecho, Irídio ${Math.round(n[2])}% e Cristal ${Math.round(n[3])}%; nos trechos mais ricos, Irídio ${Math.round(f[2])}% e Cristal ${Math.round(f[3])}%.`}
 }

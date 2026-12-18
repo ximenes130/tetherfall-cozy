@@ -1,21 +1,21 @@
 // Desenho de um quadro (render), dividido em camadas.
 // Expõe: hudTop, render, drawField, drawBodies, drawTether, drawHostiles, drawPlayer, drawEffects, drawHudTop,
 //   drawMinimap, drawTouch, syncHud
-const hudTop=()=>G.sec?G.sec.name:'';
+/* progresso no topo: trecho da nave e cinturão inteiro (com o setor fixado pelos testes, só o nome) */
+const hudTop=()=>{if(!BT||G.secLock)return G.sec?G.sec.name:'';const i=regI(G.ship.x);return`Trecho ${i+1} · ${Math.floor(regPct(i)*100)}% · Cinturão ${Math.floor(beltPct()*100)}%`};
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0a0812';ctx.fillRect(0,0,W,H);
  if(!G){drawStars();drawAttract();return}
  const s=G.ship,P=G.P;
  drawField(s,P);drawBodies(s);drawTether(s,P);drawHostiles();drawPlayer(s,P);drawEffects(s,P);drawHudTop(s,P);drawMinimap(s,P);drawTouch();syncHud(s);}
-// Câmera, cenário, borda do mapa, doca, zonas e linha de mira.
+// Câmera, cenário (com transição entre trechos), borda do mapa, postos e linha de mira.
 function drawField(s,P){
- cam.x+=(s.x+s.vx*.25-cam.x)*.12;cam.y+=(s.y+s.vy*.25-cam.y)*.12;sceneSync();if(scOn())drawScene();else drawNeb();drawStars();
+ cam.x+=(s.x+s.vx*.25-cam.x)*.12;cam.y+=(s.y+s.vy*.25-cam.y)*.12;sceneSync();if(scOn()){const q=G.secLock?null:G.secP,k=q?cl01((G.t-G.secF)/1.5):1;if(k<1){drawBG(q);ctx.globalAlpha=k}drawScene();ctx.globalAlpha=1}else drawNeb();drawStars();
  const sh=S.shakeOn&&!RM?G.shake:0,shx=rnd(-sh,sh),shy=rnd(-sh,sh);G.shake*=.88;
  ctx.setTransform(DPR*VS,0,0,DPR*VS,DPR*(W/2-cam.x*VS+shx),DPR*(H/2-cam.y*VS+shy));
- ctx.strokeStyle='#ff5a4f55';ctx.lineWidth=3;ctx.strokeRect(0,0,C.WW,C.WH);if(S.f.lowpoly&&!G.dock0)drawHangarSt(C.dock);
- const d=C.dock;ctx.fillStyle='#22e6ff14';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();ctx.strokeStyle='#22e6ffaa';ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.stroke();ctx.setLineDash([]);
- if(G.t-(G.dockWarn??-9)<1.2){const k=(G.t-G.dockWarn)/1.2;ctx.strokeStyle=`rgba(255,90,79,${1-k})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(d.x,d.y,d.r*(.85+.25*k),0,7);ctx.stroke()}if(S.f.lowpoly)drawDock(d);else{ctx.fillStyle='#1b2a3d';ctx.fillRect(d.x-26,d.y-26,52,52);ctx.strokeStyle='#22e6ff';ctx.strokeRect(d.x-26,d.y-26,52,52);ctx.fillStyle='#22e6ff';ctx.font='700 16px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('DOCA',d.x,d.y-38)}
- ctx.lineWidth=2;ctx.setLineDash([18,14]);C.Z.forEach((zr,i)=>{ctx.strokeStyle=i?'#ff5fd240':'#c3a6ff40';ctx.beginPath();ctx.arc(d.x,d.y,zr,0,7);ctx.stroke()});ctx.setLineDash([]);
- ctx.font='700 22px "Chakra Petch",sans-serif';ctx.textAlign='center';C.Z.forEach((zr,i)=>{const w=matW(zr+150,false);ctx.fillStyle=i?'#ff5fd280':'#c3a6ff80';for(const an of[-.5,.5]){ctx.fillText(`ZONA ${i+2} · raros ${Math.round(w[2]+w[3])}% · ${i?'ondas de piratas sempre':'ondas com 30% de carga'}`,d.x+Math.cos(an)*(zr+30),d.y+Math.sin(an)*(zr+30))}});
+ ctx.strokeStyle='#ff5a4f55';ctx.lineWidth=3;ctx.strokeRect(0,0,C.WW,C.WH);
+ for(const d of BT.docks){if(Math.abs(d.x-cam.x)>W/VS+300||Math.abs(d.y-cam.y)>H/VS+300)continue;if(S.f.lowpoly&&!G.dock0&&d===BT.docks[0])drawHangarSt(d);
+  ctx.fillStyle='#22e6ff14';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();ctx.strokeStyle='#22e6ffaa';ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.stroke();ctx.setLineDash([]);
+  if(d===C.dock&&G.t-(G.dockWarn??-9)<1.2){const k=(G.t-G.dockWarn)/1.2;ctx.strokeStyle=`rgba(255,90,79,${1-k})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(d.x,d.y,d.r*(.85+.25*k),0,7);ctx.stroke()}if(S.f.lowpoly)drawDock(d);else{ctx.fillStyle='#1b2a3d';ctx.fillRect(d.x-26,d.y-26,52,52);ctx.strokeStyle='#22e6ff';ctx.strokeRect(d.x-26,d.y-26,52,52);ctx.fillStyle='#22e6ff';ctx.font='700 16px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('DOCA',d.x,d.y-38)}}
  if(G.aim.on&&(inp.aim||(inp.mouse&&inp.mouse.down))&&!s.dead){ctx.strokeStyle='#22e6ff1c';ctx.lineWidth=1.5;ctx.setLineDash([6,8]);ctx.beginPath();ctx.arc(s.x,s.y,P.range,0,7);ctx.stroke();ctx.setLineDash([])}
 }
 // Asteroides visíveis, trincas, vida e peças arremessadas.
@@ -97,13 +97,15 @@ function drawHudTop(s,P){
 }
 // Minimapa e setas para doca e piratas fora da tela.
 function drawMinimap(s,P){
- const d=C.dock;
- const big=isTouch&&G.bigMap>0;if(!isTouch||big){const mw=big?Math.min(W*.5,H*.62*C.WW/C.WH):150,mh=mw*C.WH/C.WW,mx=big?(W-mw)/2-60:W-44-24-mw,my=big?10:10,k=mw/C.WW;if(big){ctx.fillStyle='#0a0812aa';ctx.fillRect(0,0,W,H)}ctx.fillStyle='#120f1dcc';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.strokeRect(mx,my,mw,mh);
- for(const b of G.bodies){const bx=b.mat==='box'&&P.mapB,col=P.mapO&&b.rev&&b.mat!=='box';ctx.fillStyle=b.hk?'#ffffff':bx?'#ffd166':col?MATS[b.mat].c:'#6e665d';const r=bx?5:Math.max(1,b.R*k);ctx.fillRect(mx+b.x*k-r/2,my+b.y*k-r/2,r,r)}
- ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();C.Z.forEach((zr,i)=>{ctx.strokeStyle=i?'#ff5fd270':'#c3a6ff70';ctx.beginPath();ctx.arc(mx+d.x*k,my+d.y*k,zr*k,0,7);ctx.stroke()});ctx.restore();
- {const sd=dockD(s.x,s.y),z=zoneOf(sd),w=matW(sd,false);ctx.textAlign='right';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillStyle=z===3?'#ff5fd2':z===2?'#c3a6ff':'#a199bd';const inT=isTouch,y1=inT?my+mh-19:my+mh+16,y2=inT?my+mh-6:my+mh+32,xr=inT?mx+mw-5:mx+mw;if(inT){ctx.font='600 10px "Chakra Petch",sans-serif';const fc=ctx.fillStyle;ctx.fillStyle='#0a0812cc';ctx.fillRect(mx+1,my+mh-30,mw-2,29);ctx.fillStyle=fc}ctx.fillText(`Zona ${z} · Irídio ${Math.round(w[2])}% · Cristal ${Math.round(w[3])}%`,xr,y1,mw-8);ctx.fillStyle='#ff5a4fcc';ctx.fillText(z===3?'Ondas de piratas sempre':z===2?'Ondas com carga > 30%':'Ondas com carga > 60%',xr,y2,mw-8)}
- ctx.fillStyle='#22e6ff';ctx.fillRect(mx+d.x*k-3,my+d.y*k-3,6,6);if(P.mapE)for(const p of G.pirates){ctx.fillStyle=PT[p.t].col;const q=p.t==='boss'?6:4;ctx.fillRect(mx+p.x*k-q/2,my+p.y*k-q/2,q,q)}
- ctx.fillStyle='#ffffff';ctx.fillRect(mx+s.x*k-2,my+s.y*k-2,4,4);ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();ctx.strokeStyle='#ffffff50';ctx.strokeRect(mx+(cam.x-W/2/VS)*k,my+(cam.y-H/2/VS)*k,W/VS*k,H/VS*k);ctx.restore();if(big){ctx.fillStyle='#a199bd';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('Mapa do setor · toque para fechar',W/2,my+mh+18)}}else drawRadar(s,d);
+ const d=C.dock,rg=regAt(s.x);
+ const big=isTouch&&G.bigMap>0;if(!isTouch||big){const VW=Math.min(C.WW,C.WH*1.45),vx=Math.max(0,Math.min(C.WW-VW,s.x-VW/2)),mw=big?Math.min(W*.5,H*.62*1.45):150,mh=mw*C.WH/VW,mx=big?(W-mw)/2-60:W-44-24-mw,my=10,k=mw/VW,X=x=>mx+(x-vx)*k,Y=y=>my+y*k;if(big){ctx.fillStyle='#0a0812aa';ctx.fillRect(0,0,W,H)}ctx.fillStyle='#120f1dcc';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.strokeRect(mx,my,mw,mh);
+ /* janela em volta da nave: blocos pelo progresso, fronteiras de trecho, corpos carregados */
+ ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();for(let cx=Math.floor(vx/BS);cx<Math.ceil((vx+VW)/BS);cx++)for(let cy=0;cy<BT.ny;cy++){const p=BT.p[cx+','+cy];if(p==null)continue;ctx.fillStyle=p>=1?'#22e6ff26':`rgba(255,255,255,${.03+.07*p})`;ctx.fillRect(X(cx*BS)+.5,Y(cy*BS)+.5,BS*k-1,BS*k-1)}
+ ctx.strokeStyle='#ffffff55';ctx.setLineDash([3,3]);for(let i=1;i<regN();i++){const x=i*BT.rw*BS;if(x>vx&&x<vx+VW){ctx.beginPath();ctx.moveTo(X(x),my);ctx.lineTo(X(x),my+mh);ctx.stroke()}}ctx.setLineDash([]);
+ for(const b of G.bodies){const bx=b.mat==='box'&&P.mapB,col=P.mapO&&b.rev&&b.mat!=='box';ctx.fillStyle=b.hk?'#ffffff':bx?'#ffd166':col?MATS[b.mat].c:'#6e665d';const r=bx?5:Math.max(1,b.R*k);ctx.fillRect(X(b.x)-r/2,Y(b.y)-r/2,r,r)}ctx.restore();
+ {const w=matW(richD(s.x,s.y),false);ctx.textAlign='right';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillStyle=rg.rich===2?'#ff5fd2':rg.rich?'#c3a6ff':'#a199bd';const inT=isTouch,y1=inT?my+mh-19:my+mh+16,y2=inT?my+mh-6:my+mh+32,xr=inT?mx+mw-5:mx+mw;if(inT){ctx.font='600 10px "Chakra Petch",sans-serif';const fc=ctx.fillStyle;ctx.fillStyle='#0a0812cc';ctx.fillRect(mx+1,my+mh-30,mw-2,29);ctx.fillStyle=fc}ctx.fillText(`Trecho ${rg.i+1} · Irídio ${Math.round(w[2])}% · Cristal ${Math.round(w[3])}%`,xr,y1,mw-8);ctx.fillStyle=rg.per?'#ff5a4fcc':'#7fe08acc';ctx.fillText(`${PERN[rg.per]} · ${METN[rg.met]}`,xr,y2,mw-8)}
+ ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();ctx.fillStyle='#22e6ff';for(const q of BT.docks)ctx.fillRect(X(q.x)-3,Y(q.y)-3,6,6);if(P.mapE)for(const p of G.pirates){ctx.fillStyle=PT[p.t].col;const q=p.t==='boss'?6:4;ctx.fillRect(X(p.x)-q/2,Y(p.y)-q/2,q,q)}
+ ctx.fillStyle='#ffffff';ctx.fillRect(X(s.x)-2,Y(s.y)-2,4,4);ctx.strokeStyle='#ffffff50';ctx.strokeRect(X(cam.x-W/2/VS),Y(cam.y-H/2/VS),W/VS*k,H/VS*k);ctx.restore();if(big){ctx.fillStyle='#a199bd';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('Arredores · mapa completo na doca ou na pausa · toque para fechar',W/2,my+mh+18)}}else drawRadar(s,d);
  if(!s.dead&&!G.inDock){const lowF=s.fuel/P.fuelMax<.25;edgeArrow(d.x,d.y,lowF?((G.t*4|0)%2?'#ff8a3d':'#ffb000'):'#22e6ff','DOCA')}for(const b of G.bodies)if(b.lucky&&!b.hk)edgeArrow(b.x,b.y,'#ffd166','BAÚ');for(const p of G.pirates)if(!p.flee&&!p.gone)edgeArrow(p.x,p.y,PT[p.t].col,PT[p.t].n.toUpperCase());for(const m of G.missiles)if(Math.hypot(m.x-s.x,m.y-s.y)<900)edgeArrow(m.x,m.y,'#ff3355','MÍSSIL');
 }
 // Joystick e botão de mira no toque.

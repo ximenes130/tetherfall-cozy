@@ -3,7 +3,7 @@
 //   stepMeteors, fx
 function step(dt,I){const s=G.ship,P=G.P,B=G.bodies;G.t+=dt;G.dtL=dt;s.touch=false;s.thr=0;s.brk=false;
  if(s.dead>0){s.dead-=dt;if(s.dead<=0)Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:P.fuelMax,hull:Math.round(P.hullMax*.4),dead:0})}
- stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B)}
+ stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
 // Nave: propulsão, freio, gravidade, limites do mapa e tração do cabo.
 function stepShip(dt,I,s,P,B){
  const cm=cargoM();
@@ -21,9 +21,9 @@ function stepShip(dt,I,s,P,B){
    const nx=dx/d,ny=dy/d,rel=(h.vx-A.vx)*nx+(h.vy-A.vy)*ny,f=18*ext+5*rel;if(f<=0)continue;const tot=am+h.m;
    h.vx-=nx*f*(am/tot)*dt;h.vy-=ny*f*(am/tot)*dt;A.vx+=nx*f*(h.m/tot)*dt;A.vy+=ny*f*(h.m/tot)*dt}}
 }
-// Asteroides: movimento, bordas, afastamento da doca e colisões entre eles.
-function stepBodies(dt,P,B){
- for(const b of B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.cc>0)b.cc-=dt;
+// Asteroides: movimento, deriva amortecida, bordas, afastamento da doca e colisões entre eles.
+function stepBodies(dt,P,B){const dk=1-S.r.drift/100*dt;
+ for(const b of B){if(!b.hk&&!(b.thrown>0)){b.vx*=dk;b.vy*=dk}b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.cc>0)b.cc-=dt;
   if(b.x<b.cr||b.x>C.WW-b.cr){b.vx*=-.6;b.x=Math.max(b.cr,Math.min(C.WW-b.cr,b.x))}if(b.y<b.cr||b.y>C.WH-b.cr){b.vy*=-.6;b.y=Math.max(b.cr,Math.min(C.WH-b.cr,b.y))}
   if(!b.hk&&!(b.thrown>0&&S.f.throw)){const dx=b.x-C.dock.x,dy=b.y-C.dock.y,d=Math.hypot(dx,dy)||1,lim=C.dock.r+b.cr+20;if(d<lim){b.x=C.dock.x+dx/d*lim;b.y=C.dock.y+dy/d*lim;b.vx+=dx/d*10;b.vy+=dy/d*10}}}
  B.sort((u,w)=>u.x-w.x);let mcr=0;for(const b of B)if(b.cr>mcr)mcr=b.cr;
@@ -74,13 +74,13 @@ function stepShots(dt,I,s,P,B){
   if(S.f.throw&&dockD(b.x,b.y)<C.dock.r+b.cr*.5){throwDeliver(b);continue}
   if(S.f.kin)for(const pq of G.pirates){if(pq.gone||Math.hypot(pq.x-b.x,pq.y-b.y)>pq.r+b.cr)continue;const rv=Math.hypot(b.vx-pq.vx,b.vy-pq.vy),dm=kinetic(b,rv)/G.P.dmg;const was=pq.hp;hitPirate(pq,dm);b.vx*=.4;b.vy*=.4;b.thrown=0;floatT(pq.x,pq.y-pq.r-10,`Impacto −${Math.round(dm*G.P.dmg)}`,'#9ff6ff');if(pq.gone&&was>0){G.stats.kinKills++;const T=PT[pq.t],extra=Math.round(T.bounty*(1+.1*(pq.n-1)));G.credits+=extra;G.stats.bounty+=extra;floatT(pq.x,pq.y-pq.r-30,`ABATE CINÉTICO +${extra} cr`,'#9ff6ff')}break}}
 }
-// Ondas e comportamento dos piratas (perseguição, laser, mísseis, corte do cabo).
+// Ondas (só em trecho com perigo) e comportamento dos piratas (perseguição, laser, mísseis, corte do cabo).
 function stepPirates(dt,s,P){
- const cm2=cargoM(),sd=dockD(s.x,s.y),z=zoneOf(sd),safe=sd<C.dock.r*4;
- const pirOk=(zz,cc)=>zz===3||(zz===2&&cc>.3*P.cap)||cc>.6*P.cap;
+ const cm2=cargoM(),sd=dockD(s.x,s.y),rg=regAt(s.x),z=1+rg.per,safe=sd<C.dock.r*4||!rg.per;
+ const pirOk=(pp,cc)=>pp===2||(pp===1&&cc>.3*P.cap);
  if(G.waveCd>0)G.waveCd-=dt;
  const active=G.pirates.filter(q=>!q.flee&&!q.gone&&!q.toll).length;
- if(!s.dead&&!safe&&!G.pending&&G.waveCd<=0&&active===0&&pirOk(z,cm2)){const n=G.wave+1;G.pending=waveComp(n,z);G.pendingN=n;G.waveWarn=5;buzz(40);snd(880,.15,'square',.05);setTimeout(()=>snd(880,.15,'square',.05),220);setTimeout(()=>snd(660,.25,'square',.05),440)}
+ if(!s.dead&&!safe&&!G.pending&&G.waveCd<=0&&active===0&&pirOk(rg.per,cm2)){const n=Math.min(G.wave+1,2+rg.i+2*rg.per);G.pending=waveComp(n,z);G.pendingN=n;G.waveWarn=5;buzz(40);snd(880,.15,'square',.05);setTimeout(()=>snd(880,.15,'square',.05),220);setTimeout(()=>snd(660,.25,'square',.05),440)}
  if(G.pending){G.waveWarn-=dt;if(G.waveWarn<=0){if(!s.dead&&!safe){spawnWave();G.wave++;G.waveCd=z===3?8:12}else{G.pending=null;G.waveCd=3}}}
  for(const p of G.pirates){if(p.gone)continue;const T=PT[p.t];p.life+=dt;if(p.hcd>0)p.hcd-=dt;p.gcd-=dt;p.mcd-=dt;
   if(!p.flee&&!p.toll&&(s.dead||safe||p.life>50||(p.t==='scout'&&p.hits>=3))){p.flee=true;p.lz=0}

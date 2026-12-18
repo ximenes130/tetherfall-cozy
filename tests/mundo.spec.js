@@ -1,0 +1,112 @@
+const { test, expect } = require('@playwright/test');
+const { boot, startGame, toDock } = require('./helpers');
+
+// Leva a nave (e a câmera) a um ponto e roda o carregamento de blocos na hora.
+const teleport = (page, x, y) => page.evaluate(([x, y]) => {
+  const s = TF.G.ship; s.x = x; s.y = y; s.vx = s.vy = 0; TF.G.wT = 0; TF.stepWorld(0);
+}, [x, y]);
+
+test('bloco: a mesma semente gera os mesmos corpos', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(() => {
+    const sig = L => L.map(b => [b.mat, Math.round(b.x), Math.round(b.y), b.v.length].join(':')).join('|');
+    return { a: sig(TF.chGen(3, 1)), b: sig(TF.chGen(3, 1)), c: sig(TF.chGen(4, 1)) };
+  });
+  expect(r.a.length).toBeGreaterThan(0);
+  expect(r.a).toBe(r.b);
+  expect(r.a).not.toBe(r.c);
+});
+
+test('minerar, sair e voltar: o bloco fica como foi deixado', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await teleport(page, 4000, 2400);
+  const r0 = await page.evaluate(() => {
+    const G = TF.G, k = TF.chK(2, 1), inK = b => TF.chK(Math.floor(b.x / TF.BS), Math.floor(b.y / TF.BS)) === k;
+    const L = G.bodies.filter(b => inK(b) && b.mat !== 'box');
+    G.bodies.splice(G.bodies.indexOf(L[0]), 1);
+    const c = L[1]; c.cracks = 2; c.ca = [0.5, 1.5]; c.rev = true;
+    return { n: G.bodies.filter(inK).length, x: c.x, y: c.y, mat: c.mat };
+  });
+  await teleport(page, 4000 + 6 * 1600, 2400);
+  const away = await page.evaluate(() => ({ saved: !!TF.BT.ch[TF.chK(2, 1)], loaded: TF.G.bodies.some(b => Math.floor(b.x / TF.BS) === 2) }));
+  expect(away.saved).toBe(true);
+  expect(away.loaded).toBe(false);
+  await teleport(page, 4000, 2400);
+  const back = await page.evaluate(r0 => {
+    const k = TF.chK(2, 1), L = TF.G.bodies.filter(b => TF.chK(Math.floor(b.x / TF.BS), Math.floor(b.y / TF.BS)) === k);
+    const c = L.find(b => Math.hypot(b.x - r0.x, b.y - r0.y) < 15);
+    return { n: L.length, cracks: c && c.cracks, rev: c && c.rev, mat: c && c.mat };
+  }, r0);
+  expect(back.n).toBe(r0.n);
+  expect(back.cracks).toBe(2);
+  expect(back.rev).toBe(true);
+  expect(back.mat).toBe(r0.mat);
+});
+
+test('bloco sem minério conta como limpo no progresso', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(() => {
+    const G = TF.G, k = TF.chK(1, 1);
+    for (let i = G.bodies.length - 1; i >= 0; i--) {
+      const b = G.bodies[i];
+      if (TF.chK(Math.floor(b.x / TF.BS), Math.floor(b.y / TF.BS)) === k && b.mat !== 'box') G.bodies.splice(i, 1);
+    }
+    G.wT = 0; TF.stepWorld(0);
+    return { p: TF.BT.p[k], m0: TF.BT.m0[k] };
+  });
+  expect(r.m0).toBeGreaterThan(0);
+  expect(r.p).toBe(1);
+});
+
+test('recarregar retoma o cinturão e a posição da nave', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await teleport(page, 5200, 3100);
+  const seed = await page.evaluate(() => { TF.saveBT(); return TF.BT.seed; });
+  await page.reload();
+  await page.waitForFunction(() => window.TF && window.TF.GEN);
+  await expect(page.locator('#bPlay')).toHaveText('Continuar');
+  await startGame(page);
+  const r = await page.evaluate(() => ({ seed: TF.BT.seed, x: TF.G.ship.x, y: TF.G.ship.y }));
+  expect(r.seed).toBe(seed);
+  expect(Math.abs(r.x - 5200)).toBeLessThan(2);
+  expect(Math.abs(r.y - 3100)).toBeLessThan(2);
+});
+
+test('trechos: o primeiro é calmo e cruzar a fronteira troca o setor', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r0 = await page.evaluate(() => ({ i: TF.G.sec.i, per: TF.G.sec.per, x1: TF.G.sec.x1 }));
+  expect(r0.i).toBe(0);
+  expect(r0.per).toBe(0);
+  await page.evaluate(x => { TF.G.ship.x = x + 1500; }, r0.x1);
+  await page.waitForFunction(() => TF.G.sec.i === 1, null, { timeout: 8000 });
+  const r1 = await page.evaluate(() => ({ prev: TF.G.secP && TF.G.secP.i, name: TF.G.sec.name }));
+  expect(r1.prev).toBe(0);
+  expect(r1.name.length).toBeGreaterThan(0);
+});
+
+test('trecho calmo não chama piratas, mesmo com carga', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await teleport(page, 6000, 3200);
+  await page.evaluate(() => { const G = TF.G; G.waveCd = 0; const b = G.bodies.find(b => b.mat !== 'box'); b.m = 9999; b.hk = true; G.hooked = [b]; });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => !TF.G.pending && TF.G.pirates.length === 0)).toBe(true);
+});
+
+test('mapa: abre da doca, lista os trechos e volta', async ({ page }) => {
+  const errors = await boot(page);
+  await startGame(page);
+  await toDock(page);
+  await page.click('#bDkMap');
+  await page.waitForFunction(() => TF.mode === 'map');
+  const n = await page.evaluate(() => Math.ceil(TF.BT.nx / TF.BT.rw));
+  await expect(page.locator('#mpLeg .mpr')).toHaveCount(n);
+  await page.click('#bMapBack');
+  await page.waitForFunction(() => TF.mode === 'dock');
+  expect(errors).toEqual([]);
+});

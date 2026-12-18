@@ -9,14 +9,14 @@ const PT={
 };
 function waveComp(n,z){const cnt=Math.min(7,1+Math.floor(n/2)+(z-1)),t=[];if(n>=6)t.push('boss');while(t.length<cnt){const r=Math.random();t.push(n>=4&&r<.22+.03*n?'missile':n>=2&&r<.62?'laser':'scout')}return t}
 function waveDesc(t){const c={};for(const k of t)c[k]=(c[k]||0)+1;return['boss','missile','laser','scout'].filter(k=>c[k]).map(k=>`${c[k]} ${c[k]>1?PT[k].pl:PT[k].n}`).join(', ')}
-function spawnWave(){const s=G.ship,n=G.pendingN,k=1+.15*(n-1),z=zoneOf(dockD(s.x,s.y));G.pending.forEach((t,i)=>{const T=PT[t],an=rnd(0,6.28),d=rnd(650,850);const hp=Math.ceil(T.hp*k);
+function spawnWave(){const s=G.ship,n=G.pendingN,k=1+.15*(n-1),z=1+regAt(s.x).per;G.pending.forEach((t,i)=>{const T=PT[t],an=rnd(0,6.28),d=rnd(650,850);const hp=Math.ceil(T.hp*k);
   G.pirates.push({t,x:Math.max(30,Math.min(C.WW-30,s.x+Math.cos(an)*d)),y:Math.max(30,Math.min(C.WH-30,s.y+Math.sin(an)*d)),vx:0,vy:0,hp,hpMax:hp,r:T.r*Math.min(1.5,1+.05*(n-1)),spd:T.spd*(z===3?1.1:1),dmgK:Math.min(2,1+.08*(n-1)),cut:0,flee:false,life:0,hits:0,hcd:0,gcd:rnd(1,2.5),mcd:rnd(1.5,3),lz:0,lt:0,lcd:rnd(1,2.5),side:Math.random()<.5?-1:1,n})});
  if(G.pending.includes('boss'))bossIntro(n);G.curN=n;G.stats.waves++;G.pending=null}
 function boom(x,y,dmg,rad,safe){const s=G.ship;burst(x,y,22,'#ff9a3c',180,.6,3);snd(80,.25,'sawtooth',.06,-30);if(safe)return;
  if(!s.dead){const d=Math.hypot(s.x-x,s.y-y);if(d<rad){const v=Math.round(dmg*(1-d/(rad*1.3)));hurt(v);G.shake=Math.min(14,G.shake+8);floatT(s.x,s.y-20,`−${v} casco`,'#ff5a4f');buzz(60)}}
  if(G.fluxT<=0)for(const h of G.hooked.slice())if(Math.hypot(h.x-x,h.y-y)<rad+h.cr)crack(h)}
 function metBreak(m,shot){burst(m.x,m.y,16,'#ff9a3c',170,.6,3);G.stats.metBroken+=shot?1:0;
- const n=2+(Math.random()<.4?1:0),total=rnd(14,30),d=dockD(m.x,m.y)+1500,got={},sp=Math.hypot(m.vx,m.vy)||1;
+ const n=2+(Math.random()<.4?1:0),total=rnd(14,30),d=richD(m.x,m.y)+1500,got={},sp=Math.hypot(m.vx,m.vy)||1;
  for(let i=0;i<n;i++){const mi=total/n*rnd(.7,1.3),mat=pickMat(false,d),r=Math.sqrt(mi*100/(Math.PI*.82)),an=Math.atan2(m.vy,m.vx)+rnd(-1.2,1.2),v=rnd(30,70);
   const nb=mkBody(rockPoly(r),m.x+Math.cos(an)*r,m.y+Math.sin(an)*r,m.vx*.18+Math.cos(an)*v,m.vy*.18+Math.sin(an)*v,rnd(0,6.28),rnd(-1.2,1.2),mat,true);nb.fm=G.fluxT>0?C.fluxMult:1;nb.met=true;G.bodies.push(nb);got[mat]=(got[mat]||0)+1}
  const parts=['cry','iri','ice','rock'].filter(k=>got[k]).map(k=>`${got[k]} ${MATS[k].n}`);floatT(m.x,m.y-14,'Meteorito: '+parts.join(' · '),got.cry?'#ff5fd2':got.iri?'#c3a6ff':'#ffcf7a');if(got.cry)luckFx(m.x,m.y,got.cry>=2?2:1,got.cry>=2?'METEORITO DE CRISTAL':'Meteorito de cristal!',got.cry>=2?`${got.cry} cristais caíram do céu`:'','#ff5fd2');else if(shot)snd(820,.15,'triangle',.05,300)}

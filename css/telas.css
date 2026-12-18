@@ -63,3 +63,11 @@
 .logo{text-shadow:0 0 26px #22e6ff44}.logo span{color:var(--mag);text-shadow:0 0 22px #ff2bd6aa}
 /* Instalado como app (PWA): já abre sem a interface do navegador, o botão de tela cheia sobra. */
 @media (display-mode:fullscreen),(display-mode:standalone){.fsb{display:none}}
+/* mapa do cinturão */
+#mpCv{position:static;display:block;margin:6px auto;max-width:100%}
+.mpleg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin:8px 0;text-align:left}
+.mpr{background:#ffffff0a;border:1px solid #ffffff18;border-radius:8px;padding:5px 8px;font-size:13px}
+.mpr.on{border-color:#22e6ff}
+.mpr small{display:block;color:#a199bd}
+.mpr .dng{color:#ff5a4f}
+.mpr .ok{color:#7fe08a}

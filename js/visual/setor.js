@@ -13,7 +13,7 @@ function pirSpec(t,v,n){const[tipo,lv]=PIR3D[t]||PIR3D.scout,sec=G&&G.sec;return
 const specKey=o=>[o.tipo,o.nivel,o.faccao,o.pers,o.det,o.des,o.seed,o.drill?1:0].join('|');
 const GV=new Map();function genV(sp){const k=specKey(sp);let V=GV.get(k);if(!V){V=GEN.generate(sp);GV.set(k,V);if(GV.size>90)GV.delete(GV.keys().next().value)}return V}
 
-/* setores: semente por contrato */
+/* setores: um por trecho do cinturão, pela semente do cinturão */
 const SECN=['Vesta Baixa','Hígia','Anel de Ceres','Cinturão Externo','Palas Sul','Themis','Eunomia','Juno Alta','Psique','Cibele','Interamnia','Davida'];
 const NEB=[['#ff2bd6','#22e6ff'],['#7b2cff','#ff2bd6'],['#22e6ff','#2b8bff'],['#ffb000','#ff2bd6'],['#5ef0d0','#7b2cff'],['#ff5f3d','#7b2cff']];
 const ROCKP=[['#6e665c','#34302c'],['#5d6570','#2c3036'],['#6e5c68','#332a31'],['#5f6a58','#2c3129'],['#74624c','#382f26'],['#5a5f78','#2a2c38']];
@@ -22,7 +22,7 @@ function mkSector(seed){const r=GEN.mkRng(seed+'|sec'),cl=r.p(GEN.CORPS)+' '+r.p
  return{seed,on,vis:mkVis(seed),name:r.p(SECN)+' '+r.i(2,98),neb:on?r.p(NEB):null,rock:on?r.p(ROCKP):ROCKP[0],fac:on?fac:'neon',facN:on?F.nome:GEN.FAC.neon.nome,client:cl,brief:r.p(BRIEF),code:'KDN-'+r.i(1000,9999),
   ads:[...F.ads.map(a=>a.replace('{CORP}',cl.toUpperCase())),'KAIDEN ORBITAL ◆ O CINTURÃO TRABALHA PARA VOCÊ','SEU ANÚNCIO AQUI ◆ ASSISTA E GANHE'],vr:[0,1,2].map(i=>seed+'|v'+i)}}
 const nextSec=()=>{if(!M.nx){M.nx=GEN.randSeed();saveM()}return mkSector(M.nx)};
-function briefShow(){const s=G.sec,el=$('brief');if(!el||!s)return;el.innerHTML=`<small>${s.client}${S.f.scene&&s.vis?` · ${s.vis.B.n}`:''}</small><b>${s.name}</b><span>“${s.brief}”</span><em>piratas da região: ${s.facN}</em>`;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),7000)}
+function briefShow(){const s=G.sec,el=$('brief');if(!el||!s)return;const rg=s.i!=null;el.innerHTML=`<small>${rg?`Trecho ${s.i+1}`:s.client}${S.f.scene&&s.vis?` · ${s.vis.B.n}`:''}</small><b>${s.name}</b><span>“${s.brief}”</span><em>${rg?`${PERN[s.per]} · ${METN[s.met]}${s.per?` · ${s.facN}`:''}`:`piratas da região: ${s.facN}`}</em>`;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),7000)}
 function bossIntro(n){if(!S.f.sector||!G.sec)return;const V=genV(pirSpec('boss',0,n)),bty=V.lore.find(l=>/Recompensa|Prêmio|Custo|Valor|Dívida/.test(l[0]));G.boss={name:V.name};const el=$('bossT');if(!el)return;$('brief').classList.remove('show');
  el.innerHTML=`<small>Transmissão interceptada</small><b>${V.name}</b><span>${V.F.nome} · ${V.reg}${bty?` · ${bty[0]} ${bty[1]}`:''}</span><q>${V.quote}</q>`;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),6500)}
 

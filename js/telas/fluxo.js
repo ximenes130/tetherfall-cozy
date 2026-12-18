@@ -1,14 +1,14 @@
-// Fluxo de telas (show, setMode), pausa, início e menu da doca (reparo, Hangar, Oficina, partir).
+// Fluxo de telas (show, setMode), pausa, início e menu da doca (reparo, Hangar, Oficina, mapa, partir).
 // Expõe: ovs, show, setMode, pause, resume, paintStart, playGame, newBelt, openDock, paintDock, initFluxo
-const ovs=['ovStart','ovHelp','ovDock','ovOf','ovBox','ovTree','ovPause','ovSet','ovRot','ovAd','ovHangar'];
+const ovs=['ovStart','ovHelp','ovDock','ovOf','ovBox','ovTree','ovPause','ovSet','ovRot','ovAd','ovHangar','ovMap'];
 function show(id){for(const o of ovs)$(o).classList.toggle('show',o===id);const play=!id;$('ctl').style.display=play?'grid':'none';$('bPause').style.display=play?'block':'none'}
-function setMode(m){mode=m;show({start:'ovStart',help:'ovHelp',dock:'ovDock',of:'ovOf',box:'ovBox',tree:'ovTree',pause:'ovPause',set:'ovSet',ad:'ovAd',hangar:'ovHangar'}[m]||null);if(m==='set')paintAdTel();if(m==='start')paintStart();inp.joy=null;inp.aim=null;if(inp.mouse)inp.mouse.down=false;inp.brakeBtn=false;checkRot()}
+function setMode(m){mode=m;show({start:'ovStart',help:'ovHelp',dock:'ovDock',of:'ovOf',box:'ovBox',tree:'ovTree',pause:'ovPause',set:'ovSet',ad:'ovAd',hangar:'ovHangar',map:'ovMap'}[m]||null);if(m==='set')paintAdTel();if(m==='start')paintStart();inp.joy=null;inp.aim=null;if(inp.mouse)inp.mouse.down=false;inp.brakeBtn=false;checkRot()}
 function pause(){if(mode==='play')setMode('pause')}
 function resume(){setMode('play')}
-function paintStart(){$('bPlay').textContent=G?'Voltar ao cinturão':(M.n||0)>0?'Continuar':'Começar'}
-/* retoma o jogo salvo (ou começa um), sempre a partir da doca */
+function paintStart(){$('bPlay').textContent=G?'Voltar ao cinturão':(M.n||0)>0||BT||ldJ('tf_belt',null)?'Continuar':'Começar'}
+/* retoma o jogo salvo (ou começa um) de onde a nave parou */
 function playGame(){const fresh=!G;if(fresh)startWorld();setMode('play');if(fresh)briefShow();snd(440,.1,'triangle',.04,200)}
-function newBelt(){M=M0();saveM();G=null;toast('Novo cinturão: progresso apagado');paintStart()}
+function newBelt(){M=M0();saveM();G=null;dropBT();toast('Novo cinturão: progresso apagado');paintStart()}
 function openDock(){paintDock();setMode('dock')}
 function paintDock(){const g=G.lastTrip||{},sec=G.sec||{};$('dkTitle').textContent=`Doca · ${sec.name||'Kaiden'}`;
  $('dkTrip').innerHTML=gVal(g)>0?`Última viagem: <b>${gTxt(g)}</b>`:'Nada entregue nesta viagem.';$('dkWallet').innerHTML=walletHtml();
@@ -21,5 +21,5 @@ $('bSkip').addEventListener('click',()=>{snd(300,.06,'triangle',.03);setMode('pl
 $('bDkHangar').addEventListener('click',()=>openHangar());
 $('bDkOf').addEventListener('click',()=>openOf());
 $('bPause').addEventListener('click',pause);$('bResume').addEventListener('click',resume);
-$('bQuit').addEventListener('click',()=>{saveM();setMode('start')});
+$('bQuit').addEventListener('click',()=>{saveM();saveBT();setMode('start')});
 }

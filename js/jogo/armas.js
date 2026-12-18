@@ -55,7 +55,7 @@ function shatter(b,crit){const P=G.P,clean=G.missSince===0&&!G.ship.touch;G.miss
  else if(G.fluxT<=0&&clean)G.flux=Math.min(P.fluxN,G.flux+1);
  G.stats.breaks++;if(clean)G.stats.clean++;
  removeBody(b);burst(b.x,b.y,18,b.rev?MATS[b.mat].c:'#8a8178',150,.7,3);
- let d=dockD(b.x,b.y),total=b.m*rnd(.75,.9),maxN=Math.min(6,2+Math.floor(b.m/35));
+ let d=richD(b.x,b.y),total=b.m*rnd(.75,.9),maxN=Math.min(6,2+Math.floor(b.m/35));
  let n=b.m<8?0:2+Math.floor(Math.random()*(maxN-1));
  const vt=Math.max(0,Math.min(1,(d-500)/3800)),vein=S.f.vein&&!b.rev&&b.m>=15&&Math.random()<(S.r.veinBase+S.r.veinFar*vt)/100*(1+SORTE()/100)*(1+(G.cutN?P.veinB:0));
  if(vein){n=8+(Math.random()*5|0);total=b.m*1.2+30;d+=3000;G.stats.veins++;burst(b.x,b.y,30,'#ff5fd2',120,.6,3);luckyStart(b.x,b.y,0,0,false,'VEIO-MÃE!','Um asteroide cheio de minério raro','#ff5fd2')}

@@ -6,7 +6,8 @@ function facetPoly(o,base,ore,seed){const v=o.v,n=v.length,c=Math.cos(o.a||0),s=
   const l=nx*SL.x+ny*SL.y,f=.58+.5*Math.max(-.3,l),isO=oc&&(i+seed)%3===0;ctx.fillStyle=shc(isO?oc:bc,isO?f*.9:f);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(I[(i+1)%n][0],I[(i+1)%n][1]);ctx.lineTo(I[i][0],I[i][1]);ctx.closePath();ctx.fill()}
  ctx.fillStyle=shc(bc,1.12);ctx.beginPath();I.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();
  if(oc&&n>4){const j=seed%n;ctx.fillStyle=shc(oc,1.05);ctx.beginPath();ctx.moveTo(I[j][0],I[j][1]);ctx.lineTo(I[(j+1)%n][0],I[(j+1)%n][1]);ctx.lineTo(o.x+o.R*SL.x*.1,o.y+o.R*SL.y*.1);ctx.closePath();ctx.fill()}}
-function facetBody(b){const M=MATS[b.mat],sec=G.sec,so=scOn(),rk=so?sec.vis.B.rock:sec.rock;let base,ore=null;if(!b.rev)base=rk[1];else if(b.mat==='rock')base=rk[0];else{base=M.f;if(b.mat!=='wreck')ore=M.c}
+/* cor da rocha vem do trecho onde ela está (na fronteira, cada lado com a sua) */
+function facetBody(b){const M=MATS[b.mat],sec=G.secLock||!BT?G.sec:regAt(b.x),so=scOn(),rk=so?sec.vis.B.rock:sec.rock;let base,ore=null;if(!b.rev)base=rk[1];else if(b.mat==='rock')base=rk[0];else{base=M.f;if(b.mat!=='wreck')ore=M.c}
  facetPoly(b,base,ore,b.fs??(b.fs=Math.random()*9|0));if(so)bodyDet(b,sec.vis)}
 function drawDock(d){const t=G.t,R=46;ctx.save();ctx.translate(d.x,d.y);ctx.beginPath();for(let i=0;i<12;i++){const a=i/12*6.283+.26;ctx.lineTo(Math.cos(a)*R,Math.sin(a)*R)}ctx.closePath();ctx.fillStyle='#17121f';ctx.fill();
  ctx.save();ctx.clip();ctx.strokeStyle='#ff2bd64d';ctx.lineWidth=1;ctx.beginPath();for(let g=-R;g<=R;g+=11.5){ctx.moveTo(g,-R);ctx.lineTo(g,R);ctx.moveTo(-R,g);ctx.lineTo(R,g)}ctx.stroke();ctx.restore();

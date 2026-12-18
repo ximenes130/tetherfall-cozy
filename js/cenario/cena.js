@@ -1,13 +1,15 @@
 // Cena do setor a cada quadro: fundo, eventos, partículas de ambiente, detalhes das rochas e cartões-postais.
-// Expõe: SCN, scRel, drawScene, drawAurora, scEvents, scFG, bodyDet, PCD, w, h, c
+// Expõe: SCN, scRel, drawBG, drawScene, drawAurora, scEvents, scFG, bodyDet, PCD, w, h, c
 const SCN={nx:{},ev:[],pk:'',parts:[],lt:0,spr:null};
-function scRel(){const kx=cam.x/C.WW-.5,ky=cam.y/C.WH-.5;return[kx<-.5?-.5:kx>.5?.5:kx,ky<-.5?-.5:ky>.5?.5:ky]}
-function drawScene(){const sec=G.sec,V=sec.vis,B=V.B,bg=scBG(sec),[kx,ky]=scRel(),t=G.t,amb=S.f.ambient&&!RM;
- ctx.drawImage(bg.c,-bg.PX-kx*bg.PX*1.6,-bg.PX-ky*bg.PX*1.6,bg.cw,bg.ch);
+/* posição da câmera dentro do trecho (de -0,5 a 0,5) para a paralaxe do fundo */
+function scRel(sec){const x0=sec&&sec.x1?sec.x0:0,x1=sec&&sec.x1?sec.x1:C.WW,kx=(cam.x-x0)/(x1-x0)-.5,ky=cam.y/C.WH-.5;return[kx<-.5?-.5:kx>.5?.5:kx,ky<-.5?-.5:ky>.5?.5:ky]}
+function drawBG(sec){const bg=scBG(sec),[kx,ky]=scRel(sec);ctx.drawImage(bg.c,-bg.PX-kx*bg.PX*1.6,-bg.PX-ky*bg.PX*1.6,bg.cw,bg.ch)}
+function drawScene(){const sec=G.sec,V=sec.vis,B=V.B,[kx,ky]=scRel(sec),t=G.t,amb=S.f.ambient&&!RM,A=ctx.globalAlpha;
+ drawBG(sec);
  if(amb){if(B.ev.includes('aurora'))drawAurora(V,t);scEvents(V,t)}
  /* estruturas: paralaxe 0,05 do mundo, limitadas à faixa da tela */
  if(!sec._st){sec._st=V.st.map(s=>{const sz=Math.min(W,H)*.22*s.s;let c=null;if(s.k!=='elevator')try{c=structPaint(s,V,sz)}catch(e){c=null}return{...s,c}})}
- const SP=150;ctx.save();ctx.globalAlpha=.72;for(const s of sec._st){const X=s.u*W-kx*SP*2,Y=s.v*H-ky*SP*2,rot=s.a+(amb?t*s.va:0);
+ const SP=150;ctx.save();ctx.globalAlpha=.72*A;for(const s of sec._st){const X=s.u*W-kx*SP*2,Y=s.v*H-ky*SP*2,rot=s.a+(amb?t*s.va:0);
   if(s.k==='elevator'){const lc=rgbOf(B.lc);ctx.save();ctx.translate(X,Y);ctx.rotate(s.a*.25);ctx.strokeStyle=`rgba(${lc},.16)`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-H*2);ctx.lineTo(0,H*2);ctx.stroke();ctx.strokeStyle='#ffffff10';ctx.lineWidth=6;ctx.stroke();
    ctx.fillStyle=`rgb(${B.bg[0]*2+18},${B.bg[1]*2+16},${B.bg[2]*2+22})`;ctx.fillRect(-14,-10,28,20);ctx.strokeStyle=`rgba(${lc},.35)`;ctx.lineWidth=1;ctx.strokeRect(-14,-10,28,20);
    for(let i=0;i<3;i++){const yy=((t*(18+i*7)+i*H*.7)%(H*2.4))-H*1.2;ctx.fillStyle='#ffffff20';ctx.fillRect(-4,yy-3,8,6);if(amb&&(t*2+i)%1<.5){ctx.fillStyle='#ff5a4f';ctx.fillRect(-1,yy-1,2,2)}}ctx.restore();continue}
