@@ -7,7 +7,7 @@ function pause(){if(mode==='play')setMode('pause')}
 function resume(){setMode('play')}
 function paintStart(){$('bPlay').textContent=G?'Voltar ao cinturão':(M.n||0)>0||BT||ldJ('tf_belt',null)?'Continuar':'Começar'}
 /* retoma o jogo salvo (ou começa um) de onde a nave parou */
-function playGame(){const fresh=!G;if(fresh)startWorld();setMode('play');if(fresh)briefShow();sfx('ui_abre')||snd(440,.1,'triangle',.04,200)}
+function playGame(){const fresh=!G;if(fresh){startWorld();if(S.f.intro&&!RM)G.intro={t0:G.t,d:S.r.introT,dy:H/VS*.9}}setMode('play');if(fresh)briefShow();sfx('ui_abre')||snd(440,.1,'triangle',.04,200)}
 function newBelt(){M=M0();saveM();G=null;dropBT();toast('Novo cinturão: progresso apagado');paintStart()}
 function openDock(){paintDock();setMode('dock')}
 function paintDock(){const g=G.lastTrip||{},sec=G.sec||{};$('dkTitle').textContent=`${C.dock.n||'Doca 7'} · ${sec.name||'Kaiden'}`;

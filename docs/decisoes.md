@@ -54,6 +54,16 @@ Melhorias para aumentar a capacidade de coletar recursos. Decisões do Luiz:
 - **Tonalidades compatíveis com a pentatônica de Dó** em todas as faixas, para os efeitos tonais nunca desafinarem contra a música.
 - **Bipe sintetizado como reserva**: toda chamada é `sfx('id')||snd(...)`, e a flag `sfxWav` volta aos bipes.
 
+## Abertura cozy (2026-12-18)
+
+A tela inicial ainda era a do roguelike (neon, piratas atirando, meteoros em chamas). Decisões do Luiz:
+
+- **Nome**: continua só "Tetherfall"; o tom cozy vem da letra, das cores e da cena.
+- **Estilo**: noite estrelada aconchegante. Fundo escuro mantido, neon trocado por âmbar e creme, letra arredondada (Fredoka).
+- **Cena**: doca e reboque calmo, sem combate; meteoros viraram estrelas cadentes.
+- **Junto**: ícone do app, textos da abertura e transição ao começar (a câmera desce até a nave).
+- Fora desta etapa: levar a paleta para doca, Hangar e Oficina, e música de menu.
+
 ## Cenário
 
 - Bioma é **só visual**.

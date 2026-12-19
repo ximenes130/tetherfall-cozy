@@ -1,5 +1,5 @@
 // R3: naves 3D renderizadas em WebGL offscreen e coladas no canvas 2D.
-// Expõe: R3, r3Load, r3Ready, r3Tex, r3Init, r3FitText, r3Decal, r3Mesh, r3Tpl, r3Q, shipDraw, pir3, atrPir,
+// Expõe: R3, r3Load, r3Ready, r3Tex, r3Init, r3FitText, r3Decal, r3Mesh, r3Tpl, r3Q, shipDraw, pir3,
 //   r3Flush
 const R3={ok:false,fail:false,loading:false,q:[],tpl:new Map(),last:new Map(),made:0};
 function r3Load(){if(R3.ok||R3.loading||R3.fail)return;R3.loading=true;if(window.THREE){r3Init();return}const s=document.createElement('script');s.src='vendor/three.min.js';s.onload=r3Init;s.onerror=()=>{const c=document.createElement('script');c.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';c.onload=r3Init;c.onerror=()=>{R3.fail=true;R3.loading=false};document.head.appendChild(c)};document.head.appendChild(s)}
@@ -32,7 +32,6 @@ function r3Q(c,key,spec,len,o={}){if(c!==ctx||!S.f.n3d||!r3Ready())return false;
  R3.q.push({T,x:m.e,y:m.f,a:Math.atan2(m.b,m.a),L:len*s,thr:o.thr?1:0,uid:o.uid,glow:o.glow||'#22e6ff'});return true}
 function shipDraw(c,id,lv,o={}){if(!o.sil){const sp=shipSpec(id,lv,G&&G.fleet&&c===ctx&&mode!=='start'?'corp':undefined);if(r3Q(c,specKey(sp),sp,lv>=5?50:45,{thr:o.thr,uid:o.uid,glow:o.flux?'#bffcff':'#22e6ff'}))return}drawShip(c,id,lv,o)}
 function pir3(p){if(!G.sec)return false;const v=p.v??(p.v=Math.random()*3|0),sp=pirSpec(p.t,v,p.n);return r3Q(ctx,specKey(sp),sp,p.r*2.9,{thr:1,uid:p,glow:p.flee?'#ff335555':'#ff3355'})}
-function atrPir(q,y,a){if(!R3.ok||!S.f.n3d)return false;ctx.save();ctx.translate(q.x,y);ctx.rotate(a);const v=q.v??(q.v=Math.random()*3|0),sp={tipo:'batedor',nivel:2,faccao:'neon',asa:'auto',pers:70,det:30,des:35,seed:'atr'+v};const ok=r3Q(ctx,specKey(sp),sp,32,{thr:1,uid:q,glow:'#ff3355'});ctx.restore();return ok}
 function r3Flush(c){const q=R3.q;R3.made=0;if(!q.length)return;R3.q=[];if(!R3.ok)return;if(R3.dl&&R3.slk!==SL.k){R3.slk=SL.k;R3.dl.position.set(SL.x,1,SL.y*.69);R3.rim.position.set(-SL.x*1.33,.25,-SL.y*.875);R3.dl.color.set(SL.k==='0'?0xfff4f0:SL.c);R3.rim.color.set(SL.rim)}
  const cw=c.canvas.width,ch=c.canvas.height,k=(S.r.r3q||1)*(DPR>1.5?.75:1),w=Math.max(1,Math.round(cw*k)),h=Math.max(1,Math.round(ch*k)),cam=R3.cam,now=performance.now()/1000;
  if(R3.w!==w||R3.h!==h){R3.ren.setSize(w,h,false);R3.w=w;R3.h=h}

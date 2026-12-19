@@ -71,4 +71,4 @@
 @media(prefers-reduced-motion:reduce){.slot{transition:none}}
 @media(max-width:600px){.tree{grid-template-columns:1fr}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-h1,h2,.logo,.hgrep,.tsuc,#hgInfo h3,.gchip{font-family:"Pixelify Sans","Chakra Petch",monospace}
+h1,h2,.hgrep,.tsuc,#hgInfo h3,.gchip{font-family:"Pixelify Sans","Chakra Petch",monospace}

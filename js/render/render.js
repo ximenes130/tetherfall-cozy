@@ -1,15 +1,15 @@
 // Desenho de um quadro (render), dividido em camadas.
-// Expõe: hudTop, render, drawField, drawBodies, drawTether, drawHostiles, drawPlayer, drawEffects, drawHudTop,
-//   drawMinimap, drawTouch, syncHud
+// Expõe: hudTop, render, drawField, drawBodies, drawTether, drawHostiles, drawPlayer, drawEffects, drawIntro,
+//   drawHudTop, drawMinimap, drawTouch, syncHud
 /* progresso no topo: trecho da nave e cinturão inteiro (com o setor fixado pelos testes, só o nome) */
 const hudTop=()=>{if(!BT||G.secLock)return G.sec?G.sec.name:'';const i=regI(G.ship.x);return`Trecho ${i+1} · ${Math.floor(regPct(i)*100)}% · Cinturão ${Math.floor(beltPct()*100)}%`};
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0a0812';ctx.fillRect(0,0,W,H);
- if(!G){drawStars();drawAttract();return}
+ if(!G){drawAttract();return}
  const s=G.ship,P=G.P;
- drawField(s,P);drawBodies(s);drawTether(s,P);drawHostiles();drawPlayer(s,P);drawEffects(s,P);drawHudTop(s,P);drawMinimap(s,P);drawTouch();syncHud(s);}
+ drawField(s,P);drawBodies(s);drawTether(s,P);drawHostiles();drawPlayer(s,P);drawEffects(s,P);drawIntro();drawHudTop(s,P);drawMinimap(s,P);drawTouch();syncHud(s);}
 // Câmera, cenário (com transição entre trechos), borda do mapa, postos e linha de mira.
 function drawField(s,P){
- cam.x+=(s.x+s.vx*.25-cam.x)*.12;cam.y+=(s.y+s.vy*.25-cam.y)*.12;sceneSync();if(scOn()){const q=G.secLock?null:G.secP,k=q?cl01((G.t-G.secF)/1.5):1;if(k<1){drawBG(q);ctx.globalAlpha=k}drawScene();ctx.globalAlpha=1}else drawNeb();drawStars();
+ const I=G.intro;if(I){const k=cl01((G.t-I.t0)/I.d);cam.x=s.x;cam.y=s.y-I.dy*(1-k)**3;if(k>=1)G.intro=null}else{cam.x+=(s.x+s.vx*.25-cam.x)*.12;cam.y+=(s.y+s.vy*.25-cam.y)*.12}sceneSync();if(scOn()){const q=G.secLock?null:G.secP,k=q?cl01((G.t-G.secF)/1.5):1;if(k<1){drawBG(q);ctx.globalAlpha=k}drawScene();ctx.globalAlpha=1}else drawNeb();drawStars();
  const sh=S.shakeOn&&!RM?G.shake:0,shx=rnd(-sh,sh),shy=rnd(-sh,sh);G.shake*=.88;
  ctx.setTransform(DPR*VS,0,0,DPR*VS,DPR*(W/2-cam.x*VS+shx),DPR*(H/2-cam.y*VS+shy));
  ctx.strokeStyle='#ff5a4f55';ctx.lineWidth=3;ctx.strokeRect(0,0,C.WW,C.WH);
@@ -81,6 +81,8 @@ function drawEffects(s,P){
  if(G.aim.on&&!s.dead){ctx.strokeStyle='#ffe9a855';ctx.lineWidth=1.5;ctx.setLineDash([4,10]);ctx.beginPath();ctx.moveTo(s.x+G.aim.x*18,s.y+G.aim.y*18);ctx.lineTo(s.x+G.aim.x*P.range,s.y+G.aim.y*P.range);ctx.stroke();ctx.setLineDash([])}
  ctx.lineJoin='round';for(const t of G.texts){ctx.globalAlpha=Math.min(1,t.life);ctx.font='700 14px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=3.5;ctx.strokeStyle='#0a0812d0';ctx.strokeText(t.txt,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.txt,t.x,t.y)}ctx.globalAlpha=1;
 }
+// Abertura: véu ameixa que clareia enquanto a câmera desce até a nave (G.intro, criado em playGame).
+function drawIntro(){const I=G.intro;if(!I)return;const k=cl01((G.t-I.t0)/I.d);r3Flush(ctx);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(13,10,20,${.85*(1-k)*(1-k)})`;ctx.fillRect(0,0,W,H)}
 // HUD: bordas de alerta, sorte, cartão, tempo, Fluxo, faixas e ondas.
 function drawHudTop(s,P){
  r3Flush(ctx);ctx.setTransform(DPR,0,0,DPR,0,0);scFG();
