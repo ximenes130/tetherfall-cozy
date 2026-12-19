@@ -315,7 +315,7 @@ const FAC={
  cinturao:{nome:'Cinturão',sigla:'CI',tag:'Mineiros de rocha e gelo. Ferrugem, remendos, broca no nariz e drive de chama longa.',dish:.5,plume:2.2,bounty:'Dívida no sindicato',
   pal:{hull:0xa85d2c,hull2:0xc9a46e,dark:0x2a221d,accent:0xe8b23a,accent2:0x3d4248,metal:0x6e6963,glass:0x62d4e8,glassHi:0xd2f6fb,glow:0xa6dcff,lL:0xff3b30,lR:0x3b8bff,neon:0xffb000,neon2:0x5ef0d0,hz:0xf2c12e,patch:[0x8c8e87,0x6a3a22,0x4f6d7a,0xd6cdbd,0x7a7f4e],paint:[0xf2f2f2,0x5ef0d0,0xff5c8a,0xf2c12e],kill:0xf2f2f2,stencil:0xf2f2f2},
   w:{remendos:.9,listras:.9,grafite:.5,numerada:.4,assimetrica:.5,tunada:.3,abates:.1,neon:.2,holo:.1},
-  hw(g,ctx,r){if(['batedor','cargueiro','cacador','bombardeiro','interceptador'].includes(ctx.tipo)&&r.c(.75))drill(g,ctx)},
+  hw(g,ctx,r){if(!ctx.noDrill&&['batedor','cargueiro','cacador','bombardeiro','interceptador'].includes(ctx.tipo)&&r.c(.75))drill(g,ctx)},
   naming:r=>({nome:r.p(['Pedra','Velha','Mula','Picareta','Rocha','Sopa','Lata','Baleia'])+' '+r.p(['Teimosa','Enferrujada','de Vesta','Doida','Sem Nome','de Gelo','Valente','Rabugenta'])}),
   status:['Respeitada nas docas','Licença de mineração vencida','Conhecida em todo o setor 12','Cooperativa do gelo'],
   quirks:['O filtro de CO₂ foi trocado por um de geladeira.','Tem mais remendo que casco original.','A tripulação mede a gravidade em canecas de café.'],
@@ -376,10 +376,10 @@ function wear(g,w,r){if(w<=0)return;const S=g.F.filter(f=>!f.e);if(!S.length)ret
  for(const f of S)if(r()<w*.3)f.c=shade(f.c,r.f(.74,.92));
  const ns=Math.round(w*w*7),H=S.filter(f=>f.tag==='hull'&&f.n[1]>-.2);for(let i=0;i<ns&&H.length;i++){const f=r.p(H);putDecal(g,{p:f.ctr,f},{kind:'scorch',seed:r.i(1,1e6)},1,r.f(1,2.6),.6)}}
 
-/* o.drill força a broca do Cinturão em qualquer pintura (Broca e Aríete) */
+/* o.drill: 1 força a broca do Cinturão em qualquer pintura (Aríete); 0 tira a broca que a pintura Cinturão sortearia (demais naves do jogador) */
 function generate(o){const T=TYPES[o.tipo],F=FAC[o.faccao],pal=F.pal,fk=o.faccao;
  const r=mkRng(o.tipo+'|'+o.nivel+'|'+o.asa+'|'+o.seed),g=Mesh(pal);
- const ctx=T.build(g,o.nivel,r,o.asa==='auto'?null:o.asa,o.det/100);ctx.lv=o.nivel;ctx.tipo=o.tipo;
+ const ctx=T.build(g,o.nivel,r,o.asa==='auto'?null:o.asa,o.det/100);ctx.lv=o.nivel;ctx.tipo=o.tipo;ctx.noDrill=o.drill===0;
  if(o.drill)drill(g,ctx);else F.hw(g,ctx,mkRng(o.seed+'|hw'+fk));
  detail(g,o.det/100,mkRng(o.seed+'|d'),ctx);
  jitter(g,o.des/100,xmur3(o.seed+'|j')()%9973);

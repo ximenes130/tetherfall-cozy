@@ -16,7 +16,7 @@ Tom de noite estrelada aconchegante, para combinar com o jogo cozy. Só a tela i
 
 - Cascos gerados por `GEN.generate` a partir de uma semente própria de cada nave em cada save (`M.s[id].seed`).
 - Renderização: `R3` desenha cada nave num WebGL offscreen com câmera ortográfica vista de cima e cola o recorte no canvas 2D, com brilho ciano (jogador) ou vermelho (piratas). Modelos ficam em cache e são clonados. Resolução reduzida em telas densas (`r3q`).
-- Mapeamento: Pardal → caçador, Mula → cargueiro leve, Vespa → interceptador, Aríete → bombardeiro com broca, Broca → batedor com broca, Cargueiro → cargueiro.
+- Mapeamento: Pardal → caçador, Mula → cargueiro leve, Vespa → interceptador, Aríete → bombardeiro com broca, Broca → batedor, Cargueiro → cargueiro. Só o Aríete leva a broca no nariz; nas outras naves do jogador ela é tirada mesmo na pintura Cinturão (piratas continuam sorteando).
 - Piratas: Batedor → batedor, Caçador → interceptador, Fragata → bombardeiro, Couraçado → nave de guerra, sempre na facção do setor.
 - **Pinturas**: facções compradas no Hangar com créditos e cristal (Cinturão grátis; Rebeldes, Caçadores, Coalizão, Neon e Corp em preço crescente).
 

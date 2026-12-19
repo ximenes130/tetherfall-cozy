@@ -3,12 +3,12 @@
 //   BRIEF, mkSector, nextSec, briefShow, bossIntro
 const KAI='Kaiden Orbital';
 const LIV=[['cinturao',0],['rebeldes',50],['cacadores',80],['coalizao',120],['neon',160],['corp',220]];
-const SHIP3D={pardal:{tipo:'cacador'},mula:{tipo:'cargueiro',k:.5},vespa:{tipo:'interceptador'},ariete:{tipo:'bombardeiro',drill:1},broca:{tipo:'batedor',drill:1},cargueiro:{tipo:'cargueiro'}};
+const SHIP3D={pardal:{tipo:'cacador'},mula:{tipo:'cargueiro',k:.5},vespa:{tipo:'interceptador'},ariete:{tipo:'bombardeiro',drill:1},broca:{tipo:'batedor'},cargueiro:{tipo:'cargueiro'}};
 const PIR3D={scout:['batedor',2],laser:['interceptador',4],missile:['bombardeiro',5],boss:['guerra',5]};
 const PIRF=['neon','cacadores','rebeldes'];
 const hullSeed=id=>{const st=M.s[id];if(!st.seed){st.seed=GEN.randSeed();saveM()}return st.seed};
 const livOf=id=>{const p=M.s[id]&&M.s[id].pin;return p&&(M.liv||[]).includes(p)?p:'cinturao'};
-function shipSpec(id,lv,fac){const m=SHIP3D[id]||SHIP3D.pardal;return{tipo:m.tipo,nivel:Math.max(1,Math.round(lv*(m.k||1))),faccao:fac||livOf(id),asa:'auto',pers:Math.min(95,25+lv*7),det:Math.min(60,15+lv*4),des:Math.max(4,Math.round(38-lv*3.5)),seed:hullSeed(id),drill:m.drill}}
+function shipSpec(id,lv,fac){const m=SHIP3D[id]||SHIP3D.pardal;return{tipo:m.tipo,nivel:Math.max(1,Math.round(lv*(m.k||1))),faccao:fac||livOf(id),asa:'auto',pers:Math.min(95,25+lv*7),det:Math.min(60,15+lv*4),des:Math.max(4,Math.round(38-lv*3.5)),seed:hullSeed(id),drill:m.drill?1:0}}
 function pirSpec(t,v,n){const[tipo,lv]=PIR3D[t]||PIR3D.scout,sec=G&&G.sec;return{tipo,nivel:Math.min(10,lv+(t==='boss'?Math.floor((n||6)/4):0)),faccao:sec?sec.fac:'neon',asa:'auto',pers:70,det:30,des:35,seed:t==='boss'?(sec?sec.seed:'x')+'|boss'+(n||0):(sec?sec.vr[v]:'pv'+v)}}
 const specKey=o=>[o.tipo,o.nivel,o.faccao,o.pers,o.det,o.des,o.seed,o.drill?1:0].join('|');
 const GV=new Map();function genV(sp){const k=specKey(sp);let V=GV.get(k);if(!V){V=GEN.generate(sp);GV.set(k,V);if(GV.size>90)GV.delete(GV.keys().next().value)}return V}
