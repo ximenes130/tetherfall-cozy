@@ -53,7 +53,7 @@ function drawHostiles(){
  ctx.fillStyle='#ff6b5e';for(const e of G.eshots){ctx.beginPath();ctx.arc(e.x,e.y,3.2,0,7);ctx.fill()}
  for(const m of G.missiles){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.a);ctx.fillStyle=(G.t*8|0)%2?'#ff3355':'#ffd0c8';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-4);ctx.lineTo(-6,4);ctx.closePath();ctx.fill();ctx.restore()}
 }
-// Nave do jogador, arcos de casco e combustível, drones, escudo e ímã.
+// Nave do jogador, arcos de casco e combustível, drones (escolta e coletores), escudo, ímã e raio trator.
 function drawPlayer(s,P){
  if(!s.dead){ctx.strokeStyle='#ffffff30';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+s.vx*.4,s.y+s.vy*.4);ctx.stroke();
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.ang);shipDraw(ctx,S.f.hangar?G.shipId:'pardal',S.f.hangar?G.shipLv:1,{flux:G.fluxT>0,thr:s.thr,t:G.t,uid:'me'});ctx.restore();
@@ -62,11 +62,13 @@ function drawPlayer(s,P){
  r3Flush(ctx);if(!s.dead)lowArcs(s,P);
  if(P.ms&&!s.dead&&mode==='play'){const lk=msLock();if(lk){const r=lk.r+10,a0=G.t*2.5;ctx.strokeStyle='#ff2bd6';ctx.lineWidth=2;for(let i=0;i<4;i++){const a=a0+i*1.5708;ctx.beginPath();ctx.arc(lk.x,lk.y,r,a-.35,a+.35);ctx.stroke()}ctx.fillStyle='#ff2bd6';ctx.beginPath();ctx.arc(lk.x,lk.y,2.5,0,7);ctx.fill()}}
  if(!s.dead)for(let i=0;i<G.drones;i++){const dp=dronePos(i);ctx.fillStyle='#120f1d';ctx.strokeStyle='#22e6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(dp[0],dp[1],5,0,7);ctx.fill();ctx.stroke()}
+ if(!s.dead)for(const d of G.cd){if(d.b){ctx.strokeStyle='#b8ffcf88';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.b.x,d.b.y);ctx.stroke()}ctx.fillStyle='#120f1d';ctx.strokeStyle='#b8ffcf';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(d.x,d.y-6);ctx.lineTo(d.x+6,d.y);ctx.lineTo(d.x,d.y+6);ctx.lineTo(d.x-6,d.y);ctx.closePath();ctx.fill();ctx.stroke()}
  if(!s.dead){const fr=s.fuel/P.fuelMax;if(fr<.3&&!G.inDock){const pu=.5+.5*Math.sin(G.t*(fr<.1?10:5));ctx.strokeStyle='#ffffff22';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,28,-1.57,4.71);ctx.stroke();ctx.strokeStyle=fr<.1?`rgba(255,90,79,${.5+.5*pu})`:`rgba(255,160,60,${.5+.5*pu})`;ctx.beginPath();ctx.arc(s.x,s.y,28,-1.57,-1.57+6.283*Math.max(.02,fr));ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(s.fuel<=0?'SEM COMBUSTÍVEL':fr<.1?'COMBUSTÍVEL CRÍTICO':'COMBUSTÍVEL BAIXO',s.x,s.y+44)}
   if(G.refuelT>0&&Math.random()<.5)G.parts.push({x:C.dock.x+rnd(-20,20),y:C.dock.y+rnd(-20,20),vx:0,vy:0,life:.8,max:.8,c:'#ffb000',s:2.4,home:true,sp:120})}
  if(!s.dead&&G.inDock&&G.binT>0){const cap=Math.max(1,G.binT+((G.unAcc||0)>0?1:0));ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';if(G.unloading){ctx.strokeStyle='#7fd8ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(s.x,s.y,24,-1.57,-1.57+6.283*((G.t*1.5)%1));ctx.stroke();ctx.fillStyle='#7fd8ff';ctx.fillText(`Descarregando nano: ${Math.ceil(G.binT)} t restantes`,s.x,s.y+46)}else{ctx.fillStyle=(G.t*3|0)%2?'#7fd8ff':'#f1ecff';ctx.fillText('Pare a nave para descarregar o nano',s.x,s.y+46)}}
  if(G.shield>0&&!s.dead){ctx.strokeStyle=`rgba(159,246,255,${.25+.35*G.shield/Math.max(1,G.shieldMax)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,22,0,7);ctx.stroke()}
  if(!s.dead&&G.P.magnet){ctx.strokeStyle='#7fd8ff55';ctx.lineWidth=1;for(const b of G.bodies)if(b.mg&&G.t-b.mg<.1){ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+ if(P.trat){ctx.strokeStyle='#9ff6ff66';ctx.lineWidth=1.5;ctx.setLineDash([4,6]);for(const b of G.bodies)if(G.t-(b.trk||-9)<.1){ctx.beginPath();ctx.moveTo(C.dock.x,C.dock.y);ctx.lineTo(b.x,b.y);ctx.stroke()}ctx.setLineDash([])}
 }
 // Anéis, feixes de sorte, partículas, tiros e textos flutuantes.
 function drawEffects(s,P){

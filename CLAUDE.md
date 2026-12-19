@@ -35,7 +35,7 @@ Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js
 
 ## Arquitetura
 
-`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 51 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans).
+`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 52 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans).
 
 Onde está cada coisa (ordem de carga):
 
@@ -45,7 +45,7 @@ Onde está cada coisa (ordem de carga):
 | `js/nucleo/persistencia.js` | `KP` e `ldJ`/`svJ`: único acesso ao `localStorage` |
 | `js/nucleo/config.js` | `$`, canvas, `C`, `MATS`, flags e parâmetros (`DEF_F`, `DEF_R`, `S`, `FLAGS`, `PARS`) |
 | `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
-| `js/dados/oficina.js` | melhorias globais da Oficina (`OF`, `ofLv`, `ofC`, `ofApply`) |
+| `js/dados/oficina.js` | melhorias globais da Oficina (`OF`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`), com flag por item |
 | `js/dados/naves.js` | árvores de módulos (`TREE_*`), as 6 naves (`SHIPS`) |
 | `js/nucleo/meta.js` | progresso do jogador `M` (`M0`, créditos, estoque, naves, Oficina) e `saveM` |
 | `js/nucleo/economia.js` | moedas (`ORE`), ganho por corpo (`gainOf`), `canPay`/`pay`/`spend`, custos (`lvC`, `unlockC`, `livC`, `nodeC`), `walletHtml`, `costHtml` |
@@ -58,13 +58,14 @@ Onde está cada coisa (ordem de carga):
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
 | `js/jogo/efeitos.js` | som, vibração, `toast`, partículas |
-| `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit`, `deliver`, `anchor` |
+| `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit` (com a origem do ganho), `deliver`, `anchor` |
+| `js/jogo/coleta.js` | coleta automática comprada: cápsula do nano (`nanoSend`, `binCap`), drones coletores (`stepCD`), raio trator da doca (`stepTrator`), rota comercial (`rotaTr`, `stepRota`); etapa `stepCollect` |
 | `js/jogo/armas.js` | tiro, feixe, pulso, investida, mísseis, `shatter` |
 | `js/jogo/piratas.js` | tipos (`PT`), ondas (`spawnWave`), `hitPirate`, destroços, `boom` |
 | `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina) |
 | `js/jogo/socorro.js` | morte e socorro (grátis por padrão, a carga fica no espaço), reparo |
 | `js/jogo/entrada.js` | toque, teclado e mouse (`inp`, `readInput`, mira assistida) |
-| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
+| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepCollect`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
 | `js/telas/fluxo.js` | `show`, `setMode`, início (`playGame`, `newBelt`), menu da doca (`openDock`) |
 | `js/telas/arvore.js` | árvore de módulos |
 | `js/telas/config.js` | ajuda e tela de configurações |

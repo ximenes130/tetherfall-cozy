@@ -10,9 +10,9 @@ function initConfig(){
 $('bHelp1').addEventListener('click',()=>{helpFrom='start';setMode('help')});$('bHelp2').addEventListener('click',()=>{helpFrom='pause';setMode('help')});$('hgHelp').addEventListener('click',()=>{helpFrom='hangar';setMode('help')});$('bHelpBack').addEventListener('click',()=>setMode(helpFrom));
 $('bSet1').addEventListener('click',()=>{setFrom='start';setMode('set')});$('bSet2').addEventListener('click',()=>{setFrom='pause';setMode('set')});
 $('bSetBack').addEventListener('click',()=>setMode(setFrom));
-$('flagBox').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.f[b.dataset.f]=!S.f[b.dataset.f];saveS();paintFlags()});
+$('flagBox').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.f[b.dataset.f]=!S.f[b.dataset.f];saveS();if(G)rebuildShip();paintFlags()});
 $('parBox').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const P=PARS.find(x=>x[0]===b.dataset.p);S.r[P[0]]=Math.round(Math.max(P[2],Math.min(P[3],S.r[P[0]]+P[4]*b.dataset.d))*100)/100;saveS();paintFlags()});
-$('bParReset').addEventListener('click',()=>{S.f={...DEF_F};S.r={...DEF_R};saveS();paintFlags()});
+$('bParReset').addEventListener('click',()=>{S.f={...DEF_F};S.r={...DEF_R};saveS();if(G)rebuildShip();paintFlags()});
 paintFlags();$('repTxt').textContent=String(S.r.repair).replace('.',',');$('ckL').textContent=S.r.crackLoss;$('ckM').textContent=S.r.crackMax;
 tg('tAuto',()=>S.autoBrake=!S.autoBrake);tg('tGrav',()=>S.gravity=!S.gravity);tg('tHit',()=>S.hitbox=!S.hitbox);tg('tSnd',()=>S.sound=!S.sound);tg('tShk',()=>S.shakeOn=!S.shakeOn);tg('tVib',()=>{S.vib=!S.vib;if(S.vib)buzz(60)});paintSet();
 {const n=matW(700,false),f=matW(4300,false);$('zoneTxt').textContent=`Chance de raro por peça: no primeiro trecho, Irídio ${Math.round(n[2])}% e Cristal ${Math.round(n[3])}%; nos trechos mais ricos, Irídio ${Math.round(f[2])}% e Cristal ${Math.round(f[3])}%.`}

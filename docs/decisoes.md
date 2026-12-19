@@ -34,6 +34,17 @@ Detalhes que vieram junto:
 - O primeiro trecho é sempre calmo, para o começo ser tranquilo.
 - Só a doca inicial abre clareira na geração; posto construído depois não muda os blocos.
 
+## Coleta (2026-12-18)
+
+Melhorias para aumentar a capacidade de coletar recursos. Decisões do Luiz:
+
+- **Frentes:** mais carga por viagem, viagens mais curtas e coleta automática. "Mais valor por tonelada" (refinaria, beneficiamento) ficou para depois.
+- **Onde:** Oficina (global) e árvore, com nós novos na Mula e no Cargueiro, as naves de carga.
+- **Tudo depende de compra:** nenhuma facilidade vem por padrão. A flag só libera o item para compra; sem comprar, a nave e a doca ficam como antes.
+- **Rota comercial no lugar do salto pago a partir do espaço:** em vez de viagem rápida fora da doca, um drone cargueiro por trecho, em sequência a partir da doca (nível 1 no trecho 2, nível 2 no trecho 3...).
+- **A rota só trabalha com o jogo aberto e só recolhe peças soltas** que o jogador quebrou e deixou. Asteroide intacto continua sendo trabalho do jogador, e não há renda offline.
+- **Raio trator** só pega peça já quebrada e só nos blocos carregados: é "solte perto da doca e siga", não coleta passiva.
+
 ## Cenário
 
 - Bioma é **só visual**.

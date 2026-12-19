@@ -48,7 +48,28 @@ Custos (todos multiplicados por `costK`; a árvore também por `treeK`):
 
 ## Oficina
 
-Melhorias globais (`js/dados/oficina.js`), valem para toda nave e entram em `rebuildShip()` depois da árvore: tanque, blindagem, turbo, seguro de carga, compartimento nano, escudo, sonda de prospecção, radar de minério e drone de escolta.
+Melhorias globais (`js/dados/oficina.js`), valem para toda nave e entram em `rebuildShip()` depois da árvore: tanque, blindagem, turbo, seguro de carga, compartimento nano, escudo, sonda de prospecção, radar de minério e drone de escolta, mais as de coleta (abaixo). Item com `flag` desligada some da Oficina e perde o efeito; o nível comprado fica guardado.
+
+## Coleta
+
+Melhorias para coletar mais, todas pagas: nada disso vem por padrão. Sem a compra, a nave e a doca se comportam como antes. Cada uma tem flag no grupo "Coleta" das configurações.
+
+| Melhoria | Onde | Efeito |
+|---|---|---|
+| Porão ampliado | Oficina, 4 níveis | capacidade +30 t por nível |
+| Guincho pesado | Oficina, 3 níveis | fragmento máximo +12 t por nível |
+| Gancho da frota | Oficina, 2 níveis | +1 fragmento no cabo por nível |
+| Estabilizador de carga | Oficina, 3 níveis | a carga pesa 20% menos na aceleração por nível (`cargoK`, mínimo 0,25) |
+| Cápsula do nano | Oficina, 3 níveis | compartimento cheio vai sozinho à doca, perdendo `capsLoss`% (30) menos 10 por nível; uma cápsula a cada `capsCd` s (20) |
+| Drone coletor | Oficina, 3 níveis | um drone por nível busca peças soltas pequenas (até 8 + 4 × nível t) a até 420 da nave e põe no compartimento; sem nanorrobôs, o compartimento é o menor (30 t) |
+| Raio trator da doca | Oficina, 3 níveis | a doca ou posto mais próximo puxa e entrega peças soltas já quebradas (alcance 260/360/460 além da borda, até 15/25/40 t). Só nos blocos carregados, perto da nave |
+| Rota comercial | Oficina, 4 níveis | um drone cargueiro por nível, nos trechos 2, 3, 4 e 5, em sequência. A cada `rotaCd` s (45) de jogo, recolhe até `rotaT` t (60) de peças soltas (reveladas, sem contêiner) dos blocos salvos e não carregados do trecho, da menor para a maior, e envia à doca. Não minera asteroide intacto, não mexe perto da nave e não trabalha com o jogo fechado |
+| Porão de rebocador | árvore da Mula, nível 6 | capacidade +60 t |
+| Lastro inteligente | árvore da Mula, nível 8 | a carga pesa 30% menos na aceleração |
+| Porão expandido | árvore do Cargueiro, nível 5 | capacidade +80 t |
+| Drone coletor de bordo | árvore do Cargueiro, nível 7 | +1 drone coletor, peças até 12 t |
+
+O mapa mostra um losango verde nos trechos com rota comercial, as toneladas enviadas e, no próximo trecho da sequência, que a rota está disponível na Oficina.
 
 ## Doca e postos
 
@@ -67,4 +88,4 @@ O perigo é opcional e paga melhor: trecho com piratas tem `rich` maior (mais ir
 
 ## Telemetria
 
-`BT.st` guarda tempo por trecho, ganho total e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`). Aparece em Ajustes, na tela final e no CSV.
+`BT.st` guarda tempo por trecho, ganho total, ganho por origem (`o`: `cabo`, `arremesso`, `nano`, `capsula`, `trator`, `rota`, `anuncio`, `outro`), toneladas da rota comercial por trecho (`rt`) e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`). Aparece em Ajustes (com ganho por hora por origem), na tela final e no CSV.

@@ -15,7 +15,7 @@ Camadas, na ordem de carga:
 | Pasta | Papel |
 |---|---|
 | `nucleo/`, `dados/` | configuração, tabelas (módulos, naves, Oficina), progresso e economia |
-| `jogo/` | estado do jogo, física, cabo, armas, piratas, entrada, `step` |
+| `jogo/` | estado do jogo, física, cabo, coleta automática (drones coletores, raio trator, cápsula, rota comercial), armas, piratas, entrada, `step` |
 | `mundo/` | cinturão contínuo: save do mundo, trechos, blocos e postos |
 | `telas/` | telas em HTML: fluxo e doca, árvore, configurações, Hangar, Oficina, mapa, fim, anúncios |
 | `render/`, `hud/` | desenho no canvas 2D e HUD |
@@ -37,7 +37,7 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 |---|---|---|
 | `S` | configurações: `S.f` (flags), `S.r` (parâmetros) | `localStorage[KP+'tf_s']` |
 | `M` | progresso do jogador: créditos (`cr`), estoque (`inv`: gelo, irídio, cristal, sucata), naves (`M.s[id]`: nível, árvore, semente, pintura), nave escolhida (`sel`), Oficina (`up`), pinturas | `localStorage[KP+'tf_meta']` |
-| `BT` | o cinturão: semente, tamanho, blocos mexidos, progresso, massa inicial, postos, nave (posição, combustível, casco e compartimento dos nanorrobôs) e telemetria (`st`) | `localStorage[KP+'tf_belt']` |
+| `BT` | o cinturão: semente, tamanho, blocos mexidos, progresso, massa inicial, postos, nave (posição, combustível, casco e compartimento dos nanorrobôs) e telemetria (`st`: tempo por trecho, ganho total e por origem `o`, toneladas da rota comercial `rt`, gasto por categoria) | `localStorage[KP+'tf_belt']` |
 | `T` | telemetria de anúncios (exportável em CSV, junto com a do cinturão) | `localStorage[KP+'tf_ads']` |
 | `G` | jogo em andamento: nave, corpos carregados, piratas, cabo, viagem atual, trecho da câmera (`G.sec`) | só memória (recriado de `M` e `BT`) |
 | `C` | constantes; `C.WW`/`C.WH` recebem o tamanho do cinturão e `C.dock` aponta para o posto mais próximo | |
@@ -47,7 +47,7 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 ## Ciclo do jogo
 
 1. Início: "Começar" ou "Continuar" chama `startWorld()`, que lê `BT` (ou cria um cinturão), monta a nave com `rebuildShip()` e põe a nave onde ela parou.
-2. Loop: `step(dt)` simula (nave, corpos, contato, doca, tiros, piratas, meteoros) e termina em `stepWorld`, que carrega e descarrega blocos, atualiza progresso, posto mais próximo e trecho. `render()` desenha.
+2. Loop: `step(dt)` simula (nave, corpos, contato, doca, coleta automática em `stepCollect`, tiros, piratas, meteoros) e termina em `stepWorld`, que carrega e descarrega blocos, atualiza progresso, posto mais próximo e trecho. `render()` desenha.
 3. Ancorar (`anchor`): entrega, reabastece, grava `M` e `BT`, abre a doca (ou o contêiner).
 4. Doca: Hangar (níveis, naves, árvore, pinturas), Oficina, mapa (postos e viagem rápida) e partir. Cada compra chama `rebuildShip()` se mexe na nave em uso.
 5. Cinturão 100%: tela final; "Novo cinturão" apaga só `BT`.

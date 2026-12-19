@@ -4,6 +4,17 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Coleta
+
+Melhorias para coletar mais recursos, todas compradas na Oficina ou na árvore; sem a compra, nada muda. Regras em `docs/cinturao.md`.
+
+- **Mais carga por viagem:** Oficina ganha Porão ampliado, Guincho pesado e Gancho da frota; a Mula ganha Porão de rebocador e o Cargueiro, Porão expandido.
+- **Viagens mais curtas:** Estabilizador de carga na Oficina e Lastro inteligente na Mula (o peso da carga atrapalha menos a aceleração); Cápsula do nano manda o compartimento cheio à doca, com perda.
+- **Coleta automática:** Drone coletor (Oficina e Cargueiro) busca peças pequenas soltas; Raio trator da doca puxa e entrega peças quebradas perto dela; Rota comercial põe um drone cargueiro por trecho, em sequência a partir da doca, que recolhe as peças soltas deixadas lá e envia à doca, com o jogo aberto. O mapa mostra a rota.
+- **Configurações:** grupo "Coleta" com uma flag por mecânica e parâmetros da cápsula e da rota. Trocar uma flag remonta a nave na hora.
+- **Telemetria:** ganho por origem (cabo, arremesso, nano, cápsula, trator, rota, anúncio) com valor por hora, e toneladas da rota por trecho, no painel e no CSV.
+- **Testes:** `coleta.spec.js` novo, incluindo que nada muda sem a compra.
+
 ### Tetherfall Cozy
 
 O projeto virou um cozy game de upgrades, separado do Tetherfall original (save `tfc_`, nome próprio). Regras em `docs/cinturao.md`.

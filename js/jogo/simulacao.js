@@ -3,12 +3,12 @@
 //   stepMeteors, fx
 function step(dt,I){const s=G.ship,P=G.P,B=G.bodies;G.t+=dt;G.dtL=dt;s.touch=false;s.thr=0;s.brk=false;
  if(s.dead>0){s.dead-=dt;if(s.dead<=0)Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:P.fuelMax,hull:Math.round(P.hullMax*.4),dead:0})}
- stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
+ stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepCollect(dt,s,P,B);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
 // Nave: propulsão, freio, gravidade, limites do mapa e tração do cabo.
 function stepShip(dt,I,s,P,B){
  const cm=cargoM();
  if(!s.dead){
-  if(I.m>.05&&s.fuel>0){const acc=P.thrust*100/(100+cm);s.vx+=I.x*acc*dt;s.vy+=I.y*acc*dt;s.fuel=Math.max(0,s.fuel-C.thrustCost*I.m*dt*(G.fuelK||1));s.thr=I.m;G.moveT+=dt;
+  if(I.m>.05&&s.fuel>0){const acc=P.thrust*100/(100+cm*P.cargoK);s.vx+=I.x*acc*dt;s.vy+=I.y*acc*dt;s.fuel=Math.max(0,s.fuel-C.thrustCost*I.m*dt*(G.fuelK||1));s.thr=I.m;G.moveT+=dt;
    const ta=Math.atan2(I.y,I.x);let da=ta-s.ang;da=Math.atan2(Math.sin(da),Math.cos(da));s.ang+=da*Math.min(1,dt*12)}
   const sp=Math.hypot(s.vx,s.vy);
   if((I.brake||(S.autoBrake&&I.m<=.05&&sp>5))&&s.fuel>0&&sp>1){const dv=Math.min(sp,C.brakeDec*dt);s.vx-=s.vx/sp*dv;s.vy-=s.vy/sp*dv;s.fuel=Math.max(0,s.fuel-P.brakeCost*dt*(G.fuelK||1));s.brk=true}
@@ -25,7 +25,7 @@ function stepShip(dt,I,s,P,B){
 function stepBodies(dt,P,B){const dk=1-S.r.drift/100*dt;
  for(const b of B){if(!b.hk&&!(b.thrown>0)){b.vx*=dk;b.vy*=dk}b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.cc>0)b.cc-=dt;
   if(b.x<b.cr||b.x>C.WW-b.cr){b.vx*=-.6;b.x=Math.max(b.cr,Math.min(C.WW-b.cr,b.x))}if(b.y<b.cr||b.y>C.WH-b.cr){b.vy*=-.6;b.y=Math.max(b.cr,Math.min(C.WH-b.cr,b.y))}
-  if(!b.hk&&!(b.thrown>0&&S.f.throw)){const dx=b.x-C.dock.x,dy=b.y-C.dock.y,d=Math.hypot(dx,dy)||1,lim=C.dock.r+b.cr+20;if(d<lim){b.x=C.dock.x+dx/d*lim;b.y=C.dock.y+dy/d*lim;b.vx+=dx/d*10;b.vy+=dy/d*10}}}
+  if(!b.hk&&!(b.thrown>0&&S.f.throw)&&!(G.t-(b.trk||-9)<.2)){const dx=b.x-C.dock.x,dy=b.y-C.dock.y,d=Math.hypot(dx,dy)||1,lim=C.dock.r+b.cr+20;if(d<lim){b.x=C.dock.x+dx/d*lim;b.y=C.dock.y+dy/d*lim;b.vx+=dx/d*10;b.vy+=dy/d*10}}}
  B.sort((u,w)=>u.x-w.x);let mcr=0;for(const b of B)if(b.cr>mcr)mcr=b.cr;
  for(let i=0;i<B.length;i++){const a=B[i];for(let j=i+1;j<B.length;j++){const b=B[j],rr=a.cr+b.cr,dx=b.x-a.x;if(dx>a.cr+mcr)break;if(dx>rr||dx<-rr)continue;const dy=b.y-a.y;if(dy>rr||dy<-rr)continue;const d2=dx*dx+dy*dy;if(d2>=rr*rr)continue;
   const d=Math.sqrt(d2)||1,nx=dx/d,ny=dy/d,pen=rr-d,im=1/a.m+1/b.m;a.x-=nx*pen*(1/a.m)/im;a.y-=ny*pen*(1/a.m)/im;b.x+=nx*pen*(1/b.m)/im;b.y+=ny*pen*(1/b.m)/im;
@@ -40,14 +40,14 @@ function stepContact(dt,s,P,B){
   const vn=(b.vx-s.vx)*nx+(b.vy-s.vy)*ny;if(vn<0){const im=1/C.shipM+1/b.m,jj=-1.4*vn/im,svx=s.vx,svy=s.vy;s.vx-=jj*nx/C.shipM;s.vy-=jj*ny/C.shipM;b.vx+=jj*nx/b.m;b.vy+=jj*ny/b.m;
    const front=P.ram&&(Math.cos(s.ang)*nx+Math.sin(s.ang)*ny)>=Math.cos(P.prowA);
    if(front&&!b.hk){if(b.mat!=='box'&&-vn>P.ramMin)ram(b,-vn,svx,svy)}else if(!b.hk&&-vn>110){hurt((-vn-110)*.15);G.shake=Math.min(12,G.shake+(-vn-110)*.05);snd(120,.1,'square',.05,-50);buzz(40)}}}
- if(P.magnet&&!s.dead){const mth=magM(P.magnet),mr=magR(P.magnet),acc=140+50*P.magnet;for(const b of B.slice()){if(b.hk||b.m>mth||b.mat==='box'||b.thrown>0)continue;if(G.binT+b.m>nanoCap(P.magnet)){if((G.nanoFull||0)<G.t&&Math.hypot(s.x-b.x,s.y-b.y)<mr){G.nanoFull=G.t+4;floatT(s.x,s.y-36,'Compartimento dos nanorrobôs cheio: descarregue na doca','#7fd8ff')}continue}const dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy);if(d>mr)continue;b.mg=G.t;b.vx+=dx/d*acc*dt;b.vy+=dy/d*acc*dt;if(d<C.shipR+b.cr+4){b.rev=true;gAdd(G.bin,gainOf(b),1-S.r.nanoPen/100);G.binT+=b.m;floatT(b.x,b.y,'+nano','#7fd8ff');G.bodies.splice(G.bodies.indexOf(b),1);magCollect(b)}}}
+ if(P.magnet&&!s.dead){const mth=magM(P.magnet),mr=magR(P.magnet),acc=140+50*P.magnet;for(const b of B.slice()){if(b.hk||b.m>mth||b.mat==='box'||b.thrown>0)continue;if(G.binT+b.m>binCap()&&!nanoSend()){if((G.nanoFull||0)<G.t&&Math.hypot(s.x-b.x,s.y-b.y)<mr){G.nanoFull=G.t+4;floatT(s.x,s.y-36,'Compartimento dos nanorrobôs cheio: descarregue na doca','#7fd8ff')}continue}const dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy);if(d>mr)continue;b.mg=G.t;b.vx+=dx/d*acc*dt;b.vy+=dy/d*acc*dt;if(d<C.shipR+b.cr+4){b.rev=true;gAdd(G.bin,gainOf(b),1-S.r.nanoPen/100);G.binT+=b.m;floatT(b.x,b.y,'+nano','#7fd8ff');G.bodies.splice(G.bodies.indexOf(b),1);magCollect(b)}}}
  if(!s.dead&&s.hull<=0)killShip();
 }
 // Doca: reabastecimento, entrega, descarga dos nanorrobôs e alerta de combustível.
 function stepDock(dt,s,P){
  G.inDock=!s.dead&&Math.hypot(s.x-C.dock.x,s.y-C.dock.y)<C.dock.r;
  if(G.inDock){if(s.fuel<P.fuelMax){s.fuel=Math.min(P.fuelMax,s.fuel+90*dt);G.refuelT=.3}if(G.hooked.length){const hadBox=G.hooked.some(h=>h.mat==='box');deliver();if(hadBox)feedP('Contêiner na doca: ancore para abrir','#ffd166')}}
- G.unloading=false;if(G.inDock&&G.binT>0){if(Math.hypot(s.vx,s.vy)<40){G.unloading=true;const t=Math.min(G.binT,S.r.nanoRate*dt),g=gAdd({},G.bin,t/G.binT);gAdd(G.bin,g,-1);G.binT-=t;credit(g);gAdd(G.unAcc,g);if(Math.random()<.4){const a=rnd(0,6.28);G.parts.push({x:s.x+Math.cos(a)*12,y:s.y+Math.sin(a)*12,vx:Math.cos(a)*rnd(60,120),vy:Math.sin(a)*rnd(60,120),life:.6,max:.6,c:'#7fd8ff',s:2.6})}
+ G.unloading=false;if(G.inDock&&G.binT>0){if(Math.hypot(s.vx,s.vy)<40){G.unloading=true;const t=Math.min(G.binT,S.r.nanoRate*dt),g=gAdd({},G.bin,t/G.binT);gAdd(G.bin,g,-1);G.binT-=t;credit(g,'nano');gAdd(G.unAcc,g);if(Math.random()<.4){const a=rnd(0,6.28);G.parts.push({x:s.x+Math.cos(a)*12,y:s.y+Math.sin(a)*12,vx:Math.cos(a)*rnd(60,120),vy:Math.sin(a)*rnd(60,120),life:.6,max:.6,c:'#7fd8ff',s:2.6})}
    if(G.binT<=.001){G.bin={};G.binT=0;floatT(s.x,s.y-40,`Nano descarregado: ${gTxt(G.unAcc)}`,'#7fd8ff');snd(880,.12,'triangle',.05,300);buzz(20);G.unAcc={}}}}
  {const fr=s.fuel/P.fuelMax,lv=s.dead||G.inDock?0:fr<=0?3:fr<.1?2:fr<.25?1:0;if(lv>(G.fuelLv||0)){if(lv===1){feedP('Combustível baixo: volte à doca','#ffb000');buzz([60,60,60])}else if(lv===2){band('COMBUSTÍVEL CRÍTICO','#ff5a4f',2,true);buzz([90,50,90,50,90])}else{buzz(250)}}G.fuelLv=lv;
   if(lv&&lv<3){G.fuelBeep=(G.fuelBeep||0)-dt;if(G.fuelBeep<=0){G.fuelBeep=lv===2?1.1:2.4;snd(lv===2?660:520,.09,'square',.035);setTimeout(()=>snd(lv===2?440:390,.09,'square',.035),110)}}}

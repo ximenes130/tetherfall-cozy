@@ -27,20 +27,21 @@ function paintDkAds(){const el=$('dkAds'),g=G.lastTrip||{},b=[];
 function paintAdTel(){const d=tD(),days=Object.values(T.days).filter(x=>x.v>0||x.sess>0).length||1,tr=T.rev||0;
  const rows=Object.keys(ADP).map(p=>{const t=tP(p);return`<tr><td>${ADP[p]}</td><td>${t.o}</td><td>${t.v}</td><td>${t.o?Math.round(t.v/t.o*100)+'%':'–'}</td><td>${t.a}</td><td>${t.f}</td></tr>`}).join('');
  $('adTel').innerHTML=`<p class="note">Hoje: ${d.v} de ${S.r.adDay} anúncios · ${usd(d.rev)} · ${d.sess} sess${d.sess===1?'ão':'ões'} (${d.sess?(d.v/d.sess).toFixed(1).replace('.',','):'0'} por sessão). Acumulado: ${usd(tr)} em ${days} dia${days>1?'s':''} · ARPDAU estimado ${usd(tr/days)} (um jogador).</p><div class="telw"><table class="tel"><tr><th>Placement</th><th>Ofertas</th><th>Vistos</th><th>Opt-in</th><th>Abandonos</th><th>Falhas</th></tr>${rows}</table></div>`+beltTel()}
-/* telemetria do cinturão: tempo por trecho, ganho por hora e gasto por categoria */
-function beltTel(){if(!BT)return'<p class="note">Cinturão: sem dados nesta sessão.</p>';const st=BT.st,t=Object.values(st.t).reduce((a,b)=>a+b,0),ph={};gAdd(ph,st.g,3600/Math.max(t,60));
+/* telemetria do cinturão: tempo por trecho, ganho por hora (total e por origem), rota comercial por trecho e gasto por categoria */
+function beltTel(){if(!BT)return'<p class="note">Cinturão: sem dados nesta sessão.</p>';const st=BT.st,t=Object.values(st.t).reduce((a,b)=>a+b,0),k=3600/Math.max(t,60),ph={};gAdd(ph,st.g,k);
  const rt=Object.keys(st.t).sort((a,b)=>a-b).map(i=>`Trecho ${+i+1}: ${hms(st.t[i])}`).join(' · ')||'nenhum',sp=Object.keys(st.s).map(k=>`<tr><td>${k}</td><td>${gTxt(st.s[k],'')}</td></tr>`).join('');
- return`<p class="note">Cinturão: ${hms(t)} jogados · ${rt}. Ganho por hora: ${gTxt(ph)||'nada'}.</p><div class="telw"><table class="tel"><tr><th>Gasto</th><th>Total</th></tr>${sp||'<tr><td colspan="2">nenhum</td></tr>'}</table></div>`}
+ const og=st.o||{},oh=Object.keys(og).sort((a,b)=>gVal(og[b])-gVal(og[a])).map(o=>`<tr><td>${o}</td><td>${gTxt(gAdd({},og[o],k))||'nada'}</td><td>${fmt(Math.round(gVal(og[o])*k))}</td></tr>`).join(''),ro=Object.keys(st.rt||{}).map(i=>`Trecho ${+i+1}: ${fmt(Math.round(st.rt[i]))} t`).join(' · ');
+ return`<p class="note">Cinturão: ${hms(t)} jogados · ${rt}. Ganho por hora: ${gTxt(ph)||'nada'}.${ro?` Rota comercial: ${ro}.`:''}</p><div class="telw"><table class="tel"><tr><th>Origem</th><th>Por hora</th><th>Valor/h</th></tr>${oh||'<tr><td colspan="3">nenhuma</td></tr>'}</table></div><div class="telw"><table class="tel"><tr><th>Gasto</th><th>Total</th></tr>${sp||'<tr><td colspan="2">nenhum</td></tr>'}</table></div>`}
 let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 let sessOn=false;
 // Botões de anúncio e telemetria. Chamada por main.js.
 function initAnuncios(){
 $('bAdOk').addEventListener('click',()=>adClose(true));$('bAdX').addEventListener('click',()=>adClose(false));
 $('dkAds').addEventListener('click',e=>{const bt=e.target.closest('[data-ad]');if(!bt)return;const p=bt.dataset.ad;
- if(p==='p1'){const g={...(G.lastTrip||{})};showAd(p,gTxt(g),()=>{G.dbl=G.stats.anchors;credit(g);saveM();G.stats.adCr+=g.cr||0;toast(`Viagem dobrada: ${gTxt(g)}`);paintDock()},'dock')}
+ if(p==='p1'){const g={...(G.lastTrip||{})};showAd(p,gTxt(g),()=>{G.dbl=G.stats.anchors;credit(g,'anuncio');saveM();G.stats.adCr+=g.cr||0;toast(`Viagem dobrada: ${gTxt(g)}`);paintDock()},'dock')}
  else if(p==='p3')showAd(p,'reparo completo',()=>{const pts=repCost().miss;G.ship.hull=G.P.hullMax;toast(`Casco reparado de graça (+${pts})`);paintDock()},'dock')});
 $('bAdCsv').addEventListener('click',()=>{const L=[['placement','ofertas','vistos','optin_pct','abandonos','falhas'].join(',')];for(const p in ADP){const t=tP(p);L.push([ADP[p],t.o,t.v,t.o?Math.round(t.v/t.o*100):0,t.a,t.f].join(','))}L.push('','dia,vistos,receita_usd,sessoes');for(const k of Object.keys(T.days).sort()){const x=T.days[k];L.push([k,x.v,x.rev.toFixed(4),x.sess].join(','))}
- if(BT){const st=BT.st;L.push('','trecho,segundos');for(const i of Object.keys(st.t).sort((a,b)=>a-b))L.push([+i+1,Math.round(st.t[i])].join(','));L.push('','categoria,'+ORK.join(','));L.push(['ganho',...ORK.map(o=>Math.round(st.g[o]||0))].join(','));for(const k in st.s)L.push(['gasto_'+k,...ORK.map(o=>Math.round(st.s[k][o]||0))].join(','))}
+ if(BT){const st=BT.st;L.push('','trecho,segundos');for(const i of Object.keys(st.t).sort((a,b)=>a-b))L.push([+i+1,Math.round(st.t[i])].join(','));L.push('','categoria,'+ORK.join(','));L.push(['ganho',...ORK.map(o=>Math.round(st.g[o]||0))].join(','));for(const k in st.s)L.push(['gasto_'+k,...ORK.map(o=>Math.round(st.s[k][o]||0))].join(','));for(const k in st.o||{})L.push(['origem_'+k,...ORK.map(o=>Math.round(st.o[k][o]||0))].join(','));L.push('','rota_trecho,toneladas');for(const i in st.rt||{})L.push([+i+1,Math.round(st.rt[i])].join(','))}
  const csv=L.join('\n'),fn='tetherfall_cozy_telemetria.csv';
  if(DL){DL.save({filename:fn,data:csv}).then(()=>toast('CSV salvo')).catch(()=>toast('Download cancelado',1));return}
  if(window.claude){toast('Download indisponível nesta visualização',1);return}

@@ -5,7 +5,7 @@ function hudIc(k,col){const key=k+col;let im=HUDI[key];if(!im){im=new Image();im
 const icD=(k,col,x,y,sz=14)=>{const im=hudIc(k,col);if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,sz,sz)};
 function hudCard(x0,y0,s,P){const HW=180,t=G.t,dt=Math.min(.05,Math.max(0,t-(G.hudT??t)));G.hudT=t;
  const cm=cargoM(),eg={};let unk=false;for(const h of G.hooked){if(h.rev)gAdd(eg,gainOf(h));else unk=true}const carry=G.hooked.length>0;
- const lk=S.f.hudLuck&&SORTE()>0,hs=S.f.hudShip,hc=S.f.hudCargo,h=(hs?12:0)+22+16+16+16+(hc?18:0)+(carry&&hc?14:0)+(P.magnet?16:0)+(lk?16:0)+4;
+ const lk=S.f.hudLuck&&SORTE()>0,hs=S.f.hudShip,hc=S.f.hudCargo,h=(hs?12:0)+22+16+16+16+(hc?18:0)+(carry&&hc?14:0)+(P.magnet||P.cdN?16:0)+(lk?16:0)+4;
  ctx.fillStyle='#0a0812b3';ctx.fillRect(x0-6,y0-4,HW+12,h);ctx.fillStyle='#22e6ff';ctx.fillRect(x0-6,y0-4,2,h);
  ctx.textAlign='left';if(hs){ctx.font='700 11px "Pixelify Sans","Chakra Petch",sans-serif';ctx.fillStyle='#a199bd';ctx.fillText(`${SHIPS[G.shipId].n.toUpperCase()} · NV ${G.shipLv}`,x0,y0+8)}
  let y=y0+(hs?13:1);const BX=x0+19,BW=HW-19-40;
@@ -29,7 +29,7 @@ function hudCard(x0,y0,s,P){const HW=180,t=G.t,dt=Math.min(.05,Math.max(0,t-(G.h
   ctx.font='600 11px "Chakra Petch",sans-serif';ctx.textAlign='right';ctx.fillStyle=heavy?'#ffb000':'#a199bd';ctx.fillText(`${cm|0}/${P.cap} t`,x0+HW,y+11);ctx.textAlign='left';
   ctx.fillStyle='#ffffff14';ctx.fillRect(px+4,y+6,Math.max(0,x0+HW-48-px),2);ctx.fillStyle=heavy?'#ffb000':'#a199bd';ctx.fillRect(px+4,y+6,Math.max(0,x0+HW-48-px)*Math.min(1,cm/P.cap),2);y+=18}
  if(carry&&hc){ctx.font='700 12px "Chakra Petch",sans-serif';ctx.fillStyle='#ffd166';ctx.fillText(`≈ ${gTxt(eg)||'?'}${unk?' + ?':''}`,BX,y+8,HW-19);y+=14}
- if(P.magnet){const cap=nanoCap(P.magnet),full=G.binT>=cap*.95,c=full?'#ffb000':'#7fd8ff';icD('nano',c,x0,y-1,14);ctx.fillStyle='#ffffff16';ctx.fillRect(BX,y+3,BW,5);ctx.fillStyle=c;ctx.fillRect(BX,y+3,BW*Math.min(1,G.binT/cap),5);ctx.font='600 11px "Chakra Petch",sans-serif';ctx.textAlign='right';ctx.fillStyle=c;ctx.fillText(full?'CHEIO':`${Math.round(G.binT)}/${cap} t`,x0+HW,y+10);ctx.textAlign='left';y+=16}
+ if(P.magnet||P.cdN){const cap=binCap(),full=G.binT>=cap*.95,c=full?'#ffb000':'#7fd8ff';icD('nano',c,x0,y-1,14);ctx.fillStyle='#ffffff16';ctx.fillRect(BX,y+3,BW,5);ctx.fillStyle=c;ctx.fillRect(BX,y+3,BW*Math.min(1,G.binT/cap),5);ctx.font='600 11px "Chakra Petch",sans-serif';ctx.textAlign='right';ctx.fillStyle=c;ctx.fillText(full?'CHEIO':`${Math.round(G.binT)}/${cap} t`,x0+HW,y+10);ctx.textAlign='left';y+=16}
  if(lk){let lx=x0;ctx.font='700 11px "Chakra Petch",sans-serif';icD('sorte','#7fe08a',lx,y,13);ctx.fillStyle='#7fe08a';const tx=String(Math.round(SORTE()));ctx.fillText(tx,lx+16,y+10);lx+=24+ctx.measureText(tx).width}return y0-4+h}
 /* alerta junto à nave: arcos de casco e combustível só quando estão baixos */
 function lowArcs(s,P){const hr=s.hull/P.hullMax,fr=s.fuel/P.fuelMax,R=C.shipR+12,t=G.t;if(hr>=.3&&(fr>=.25||G.inDock))return;ctx.lineWidth=3;ctx.lineCap='round';

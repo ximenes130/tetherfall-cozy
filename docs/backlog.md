@@ -22,7 +22,10 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [ ] **Traços de trecho** vindos das cláusulas antigas: correnteza (deriva forte), campo minado, tempestade solar, gelo que não reabastece. Um traço por trecho, mostrado no mapa.
 - [ ] **Novo cinturão com variação** (NG+): cinturão mais longo, trechos mais perigosos ou traços novos a cada volta.
 - [ ] Mapa: cartão-postal do trecho (`postcard`) ao tocar no cartão; tocar no mapa para marcar destino com seta no HUD.
-- [ ] Viagem rápida também a partir do espaço (com custo em gelo), não só da doca.
+- [x] ~~Viagem rápida também a partir do espaço~~: substituída pela Rota comercial da Oficina (ver `docs/decisoes.md`).
+- [ ] **Balancear a coleta** com a telemetria por origem: custo e força de porão, drones, trator, cápsula e rota comercial; conferir se a rota não substitui o jogador.
+- [ ] **Valor por tonelada**: refinaria (rocha paga mais créditos), beneficiamento (+% de minério entregue), recuperação de peça partida.
+- [ ] Rota comercial offline, com teto de horas (hoje só com o jogo aberto).
 - [ ] Contêiner de trecho perigoso com prêmio melhor.
 - [ ] Rever a frequência de planetas rochosos muito escuros (fase com luz por trás).
 - [ ] Medir desempenho do cenário, do 3D e da carga de blocos em aparelhos reais (o teste usa WebGL por software).
