@@ -111,6 +111,43 @@ test('raio trator: puxa e entrega peça solta quebrada, deixa a intacta', async 
   expect(await page.evaluate(() => TF.BT.st.o.trator.ice)).toBeGreaterThan(8);
 });
 
+test('raio trator: puxa só as N mais próximas do nível e entrega sem orbitar', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const d0 = await page.evaluate(() => TF.BT.docks[0]);
+  await teleport(page, d0.x, d0.y);
+  const r = await page.evaluate(sq => {
+    const G = TF.G, d = TF.C.dock; TF.M.up.trator = 1; TF.rebuildShip();
+    // 4 peças no alcance; as 2 mais próximas com velocidade lateral forte (antes, isso as fazia orbitar a doca)
+    const L = [0, 1, 2, 3].map(i => { const a = i * Math.PI / 2, q = d.r + 100 + 40 * i, b = TF.chUnpack({ v: sq, x: d.x + Math.cos(a) * q, y: d.y + Math.sin(a) * q, a: 0, m: 'ice', r: 1 }); if (i < 2) { b.vx = -Math.sin(a) * 200; b.vy = Math.cos(a) * 200; } G.bodies.push(b); return b; });
+    TF.stepCollect(1 / 60, G.ship, G.P, G.bodies);
+    return { ids: L.map(b => b.id), pulled: L.map(b => b.trk === G.t), n: TF.TRN[1] };
+  }, SQ(30));
+  expect(r.n).toBe(2);
+  expect(r.pulled).toEqual([true, true, false, false]);
+  // as 2 primeiras chegam logo; as outras 2 entram no raio quando as primeiras são entregues
+  await page.waitForFunction(ids => ids.slice(0, 2).every(id => !TF.G.bodies.some(b => b.id === id)), r.ids, { timeout: 5000 });
+  await page.waitForFunction(ids => ids.every(id => !TF.G.bodies.some(b => b.id === id)), r.ids, { timeout: 8000 });
+});
+
+test('raio trator nível 1: pega a carga solta em movimento; a pesada demais fica e avisa', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const d0 = await page.evaluate(() => TF.BT.docks[0]);
+  await teleport(page, d0.x, d0.y);
+  const r = await page.evaluate(([a, b]) => {
+    const G = TF.G, d = TF.C.dock; TF.M.up.trator = 1; TF.rebuildShip();
+    // solta como o release faz: andando de lado, sem rumo à doca, marcada como arremessada
+    const p = TF.chUnpack({ v: a, x: d.x, y: d.y - d.r - 150, a: 0, m: 'ice', r: 1 }); p.vx = 150; p.vy = 0; p.thrown = 4;
+    const h = TF.chUnpack({ v: b, x: d.x, y: d.y + d.r + 150, a: 0, m: 'ice', r: 1 });
+    G.bodies.push(p, h); return { p: p.id, h: h.id, mp: p.m, mh: h.m };
+  }, [SQ(50), SQ(64)]);
+  expect(r.mp).toBeGreaterThan(20);
+  expect(r.mh).toBeGreaterThan(30);
+  await page.waitForFunction(id => !TF.G.bodies.some(b => b.id === id), r.p, { timeout: 6000 });
+  expect(await page.evaluate(id => { const b = TF.G.bodies.find(b => b.id === id); return !!(b && b.trw); }, r.h)).toBe(true);
+});
+
 test('rota comercial: recolhe peças soltas do trecho comprado e só dele', async ({ page }) => {
   await boot(page);
   await startGame(page);

@@ -10,7 +10,7 @@ const MATS={rock:{n:'Rocha',p:1,c:'#c9bfb0',f:'#6e665c'},ice:{n:'Gelo',p:3,c:'#7
 const wSuc=b=>Math.floor(b.m/5*crackK(b));
 const DEF_F={hudShip:false,hudCargo:false,hudLuck:false,n3d:true,lowpoly:true,sector:true,scene:true,ambient:true,box:true,vein:true,crit:true,crackSplit:true,sorte:true,throw:true,kin:true,shieldc:true,cover:true,damp:true,ads:true,ad1:true,ad3:true,hangar:true,excl:true,colCarga:true,colEstab:true,colCaps:true,colRota:true,colDrone:true,colTrator:true,sfxWav:true,musPerigo:true,musDuck:true,intro:true};
 const FORCE_HANGAR=true;
-const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:3,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,capsLoss:30,capsCd:20,rotaCd:45,rotaT:60,musVol:55,sfxVol:80,introT:2.2};
+const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:3,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,capsLoss:30,capsCd:20,rotaCd:45,rotaT:60,tratV:240,musVol:55,sfxVol:80,introT:2.2};
 const S={autoBrake:false,gravity:true,hitbox:false,sound:true,music:true,shakeOn:true,vib:true,f:{...DEF_F},r:{...DEF_R}};
 try{const sv=ldJ('tf_s',{});Object.assign(S,sv,{f:{...DEF_F,...(sv.f||{})},r:{...DEF_R,...(sv.r||{})}});if((sv.v||0)<2){S.r.dropP=DEF_R.dropP;S.r.dropCd=DEF_R.dropCd}if((sv.v||0)<3){S.r.nanoRate=DEF_R.nanoRate;S.r.nanoCapK=DEF_R.nanoCapK}if((sv.v||0)<4)S.r.nanoPen=DEF_R.nanoPen;if((sv.v||0)<6){S.r.towBase=DEF_R.towBase;S.r.towK=DEF_R.towK;S.r.treeK=DEF_R.treeK}for(const k in S.r)if(!(k in DEF_R))delete S.r[k];for(const k in S.f)if(!(k in DEF_F))delete S.f[k];delete S.turnDur;S.v=7}catch(e){}S.f.hangar=true;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,6 +94,7 @@ const PARS=[
   ['capsCd','Cápsula do nano: intervalo entre envios (s)',0,120,5,'colCaps'],
   ['rotaCd','Rota comercial: intervalo entre remessas (s)',10,300,5,'colRota'],
   ['rotaT','Rota comercial: toneladas por drone a cada remessa',10,300,10,'colRota'],
+  ['tratV','Raio trator: velocidade da peça puxada',60,600,20,'colTrator'],
   ['adDur','Duração do anúncio (s)',3,30,1,'ads','Anúncios simulados'],
   ['adFail','Falha ao carregar o anúncio (%)',0,60,5,'ads'],
   ['adDay','Limite diário de anúncios',0,60,1,'ads'],

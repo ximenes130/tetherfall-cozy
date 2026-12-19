@@ -68,7 +68,10 @@ function drawPlayer(s,P){
  if(!s.dead&&G.inDock&&G.binT>0){const cap=Math.max(1,G.binT+((G.unAcc||0)>0?1:0));ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';if(G.unloading){ctx.strokeStyle='#7fd8ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(s.x,s.y,24,-1.57,-1.57+6.283*((G.t*1.5)%1));ctx.stroke();ctx.fillStyle='#7fd8ff';ctx.fillText(`Descarregando nano: ${Math.ceil(G.binT)} t restantes`,s.x,s.y+46)}else{ctx.fillStyle=(G.t*3|0)%2?'#7fd8ff':'#f1ecff';ctx.fillText('Pare a nave para descarregar o nano',s.x,s.y+46)}}
  if(G.shield>0&&!s.dead){ctx.strokeStyle=`rgba(159,246,255,${.25+.35*G.shield/Math.max(1,G.shieldMax)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,22,0,7);ctx.stroke()}
  if(!s.dead&&G.P.magnet){ctx.strokeStyle='#7fd8ff55';ctx.lineWidth=1;for(const b of G.bodies)if(b.mg&&G.t-b.mg<.1){ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
- if(P.trat){ctx.strokeStyle='#9ff6ff66';ctx.lineWidth=1.5;ctx.setLineDash([4,6]);for(const b of G.bodies)if(G.t-(b.trk||-9)<.1){ctx.beginPath();ctx.moveTo(C.dock.x,C.dock.y);ctx.lineTo(b.x,b.y);ctx.stroke()}ctx.setLineDash([])}
+ if(P.trat){const dk=C.dock;ctx.lineCap='round';for(const b of G.bodies){if(!(G.t-(b.trk||-9)<.1))continue;const dx=b.x-dk.x,dy=b.y-dk.y,d=Math.hypot(dx,dy)||1,pu=.75+.25*Math.sin(G.t*9+(b.id|0));
+   ctx.beginPath();ctx.moveTo(dk.x+dx/d*24,dk.y+dy/d*24);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(159,246,255,${.16*pu})`;ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle=`rgba(159,246,255,${.6*pu})`;ctx.lineWidth=3;ctx.stroke();
+   ctx.strokeStyle='#effeff';ctx.lineWidth=1.2;ctx.setLineDash([6,10]);ctx.lineDashOffset=G.t*90;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+   ctx.strokeStyle=`rgba(159,246,255,${.5*pu})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,b.y,b.cr+5,0,7);ctx.stroke()}ctx.lineCap='butt'}
 }
 // Anéis, feixes de sorte, partículas, tiros e textos flutuantes.
 function drawEffects(s,P){

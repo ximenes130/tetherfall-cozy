@@ -22,10 +22,17 @@ function stepCD(dt,s,P,B){const n=G.cd.length;if(!n)return;const cap=binCap();le
   else if(d.st===2){const b=d.b;b.x=d.x;b.y=d.y;b.vx=s.vx;b.vy=s.vy;
    if(q<C.shipR+b.cr+6){if(G.binT+b.m>cap&&!nanoSend()){if((G.nanoFull||0)<G.t){G.nanoFull=G.t+4;floatT(s.x,s.y-36,'Compartimento cheio: descarregue na doca','#7fd8ff')}continue}
     b.rev=true;gAdd(G.bin,gainOf(b),1-S.r.nanoPen/100);G.binT+=b.m;floatT(b.x,b.y,'+drone','#b8ffcf');magCollect(b);B.splice(B.indexOf(b),1);res-=b.m;d.b=null;d.st=0;G.stats.cdGet=(G.stats.cdGet||0)+1}}}}
-/* raio trator: a doca mais próxima puxa peças soltas já quebradas (reveladas) e entrega ao tocar nela. Só nos blocos carregados, isto é, perto da nave */
-function stepTrator(dt,s,P,B){if(!P.trat)return;const dk=C.dock,R=dk.r+TRR[P.trat],mm=TRM[P.trat];
- for(const b of B.slice()){if(b.hk||!b.rev||b.m>mm||b.thrown>0||b.cdR)continue;const dx=dk.x-b.x,dy=dk.y-b.y,d=Math.hypot(dx,dy)||1;if(d>R+b.cr)continue;
-  b.trk=G.t;b.vx+=dx/d*160*dt;b.vy+=dy/d*160*dt;const sp=Math.hypot(b.vx,b.vy);if(sp>220){b.vx*=220/sp;b.vy*=220/sp}
+/* raio trator: a doca mais próxima puxa até TRN peças soltas já quebradas (reveladas), as que já puxava e depois as mais próximas, e entrega ao tocar nela.
+   Peça solta em movimento (arremessada) também entra, menos a que já vai acertar a doca, que fica com a entrega do arremesso. Peça pesada demais avisa uma vez.
+   A velocidade é guiada rumo ao centro (a lateral some em ~0,25 s), sem órbita. Só nos blocos carregados, isto é, perto da nave */
+function stepTrator(dt,s,P,B){if(!P.trat)return;const dk=C.dock,R=dk.r+TRR[P.trat],mm=TRM[P.trat],v=S.r.tratV,k=Math.min(1,dt*4),L=[];
+ for(const b of B){if(b.hk||!b.rev||b.cdR)continue;const d=Math.hypot(dk.x-b.x,dk.y-b.y),th=b.thrown>0;if(d>R+b.cr)continue;
+  if(th&&distSeg(dk.x,dk.y,[b.x,b.y],[b.x+b.vx*1.6,b.y+b.vy*1.6])<dk.r)continue;
+  if(b.m>mm){if(!b.trw&&!th){b.trw=1;floatT(b.x,b.y-b.R-6,`${b.m|0} t: pesada para o raio trator`,'#ffb000')}continue}
+  L.push([b,d-(G.t-(b.trk||-9)<.1?1e5:0)])}
+ L.sort((a,c)=>a[1]-c[1]);
+ for(const[b]of L.slice(0,TRN[P.trat])){const dx=dk.x-b.x,dy=dk.y-b.y,d=Math.hypot(dx,dy)||1;
+  b.trk=G.t;b.thrown=0;b.vx+=(dx/d*v-b.vx)*k;b.vy+=(dy/d*v-b.vy)*k;
   if(d<dk.r*.6){if(b.mat==='box'){G.boxQ++;G.stats.boxes++;feedP('Contêiner na doca: ancore para abrir','#ffd166')}else{const g=gainOf(b);credit(g,'trator');feedP(`Raio trator: ${gTxt(g)||'entregue'}`,'#9ff6ff','trator')}
    burst(b.x,b.y,10,'#9ff6ff',120,.4,2);removeBody(b);G.stats.trat=(G.stats.trat||0)+1}}}
 /* trechos da rota comercial: do 2º em diante, um por nível comprado */

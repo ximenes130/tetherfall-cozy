@@ -1,5 +1,5 @@
 // Oficina: upgrades permanentes que valem para todas as naves, com níveis e custo crescente.
-// Expõe: OF, TRR, TRM, ofLv, ofOn, ofMax, capsK, ofC, ofApply
+// Expõe: OF, TRR, TRM, TRN, ofLv, ofOn, ofMax, capsK, ofC, ofApply
 const OF=[
  {id:'tanque',n:'Tanque extra',d:'Combustível máximo +25 por nível.',max:4,c:{cr:100,ice:20},f:(P,L)=>{P.fuelMax+=25*L},ic:'<rect x="5" y="6" width="14" height="16" rx="2"/><path d="M9 6V2h6v4M8 13h8"/>'},
  {id:'blind',n:'Blindagem da frota',d:'Casco máximo +15 por nível.',max:4,c:{cr:120,iri:6},f:(P,L)=>{P.hullMax+=15*L},ic:'<path d="M12 2l8 3v7c0 5-4 8.5-8 10-4-1.5-8-5-8-10V5z"/>'},
@@ -16,11 +16,11 @@ const OF=[
  {id:'estab',flag:'colEstab',n:'Estabilizador de carga',d:'A carga pesa 20% menos na aceleração por nível: viagens cheias mais rápidas.',max:3,c:{cr:150,ice:30},f:(P,L)=>{P.cargoK=Math.max(.25,P.cargoK*(1-.2*L))},ic:'<path d="M12 3v18M5 8h14M5 8l-3 7h6zM19 8l-3 7h6z"/>'},
  {id:'capsula',flag:'colCaps',n:'Cápsula do nano',d:'Quando o compartimento dos nanorrobôs enche, uma cápsula leva tudo para a doca. Cada nível perde 10% a menos no envio.',nx:L=>`Nível ${L}: perde ${capsK(L)}%.`,max:3,c:{cr:200,ice:20,iri:10},f:(P,L)=>{P.caps=L},ic:'<path d="M12 2c3 2 5 6 5 10v6H7v-6c0-4 2-8 5-10z"/><path d="M7 15l-3 4h3M17 15l3 4h-3M10 21h4"/><circle cx="12" cy="10" r="2"/>'},
  {id:'dcol',flag:'colDrone',n:'Drone coletor',d:'Um drone por nível busca peças pequenas soltas perto da nave e as põe no compartimento dos nanorrobôs.',nx:L=>`Nível ${L}: ${L} drone${L>1?'s':''}, peças até ${8+4*L} t.`,max:3,c:{cr:250,ice:20,suc:15},f:(P,L)=>{P.cdN+=L;P.cdM=Math.max(P.cdM,8+4*L)},ic:'<path d="M12 5l5 5-5 5-5-5z"/><path d="M3 5h4M17 5h4M12 15v3"/><rect x="9" y="18" width="6" height="4" rx="1"/>'},
- {id:'trator',flag:'colTrator',n:'Raio trator da doca',d:'Docas e postos puxam e entregam peças soltas já quebradas que estejam perto. Solte a carga perto da doca e siga.',nx:L=>`Nível ${L}: alcance ${TRR[L]}, peças até ${TRM[L]} t.`,max:3,c:{cr:300,iri:20,cry:3},f:(P,L)=>{P.trat=L},ic:'<path d="M4 20l6-6M8 20l4-4M4 16l4-4"/><circle cx="16" cy="8" r="5"/><path d="M14 8h4M16 6v4"/>'},
+ {id:'trator',flag:'colTrator',n:'Raio trator da doca',d:'Docas e postos puxam e entregam peças soltas já quebradas que estejam perto, as mais próximas primeiro. Solte a carga perto da doca e siga.',nx:L=>`Nível ${L}: ${TRN[L]} peças por vez, alcance ${TRR[L]}, peças até ${TRM[L]} t.`,max:3,c:{cr:300,iri:20,cry:3},f:(P,L)=>{P.trat=L},ic:'<path d="M4 20l6-6M8 20l4-4M4 16l4-4"/><circle cx="16" cy="8" r="5"/><path d="M14 8h4M16 6v4"/>'},
  {id:'rota',flag:'colRota',n:'Rota comercial',d:'Um drone cargueiro por nível trabalha num trecho, em sequência a partir da doca: recolhe as peças soltas que você deixou lá e as envia à doca de tempos em tempos, com o jogo aberto.',nx:L=>`Nível ${L}: drone cargueiro no trecho ${L+1}.`,max:4,c:{cr:400,ice:30,suc:20},f:()=>{},ic:'<path d="M3 17h18M3 17l2-6h14l2 6"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/><path d="M12 11V4M9 6l3-2 3 2"/>'}
 ];
-/* raio trator: alcance além da borda da doca e peça máxima, por nível */
-const TRR=[0,260,360,460],TRM=[0,15,25,40];
+/* raio trator: alcance além da borda da doca, peça máxima e peças puxadas ao mesmo tempo, por nível */
+const TRR=[0,260,360,460],TRM=[0,35,55,80],TRN=[0,2,4,6];
 const ofLv=id=>(M.up&&M.up[id])||0;
 const ofOn=o=>!o.flag||S.f[o.flag];
 /* a rota comercial não passa do último trecho */

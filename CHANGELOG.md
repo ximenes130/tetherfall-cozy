@@ -11,6 +11,7 @@ Melhorias para coletar mais recursos, todas compradas na Oficina ou na árvore; 
 - **Mais carga por viagem:** Oficina ganha Porão ampliado, Guincho pesado e Gancho da frota; a Mula ganha Porão de rebocador e o Cargueiro, Porão expandido.
 - **Viagens mais curtas:** Estabilizador de carga na Oficina e Lastro inteligente na Mula (o peso da carga atrapalha menos a aceleração); Cápsula do nano manda o compartimento cheio à doca, com perda.
 - **Coleta automática:** Drone coletor (Oficina e Cargueiro) busca peças pequenas soltas; Raio trator da doca puxa e entrega peças quebradas perto dela; Rota comercial põe um drone cargueiro por trecho, em sequência a partir da doca, que recolhe as peças soltas deixadas lá e envia à doca, com o jogo aberto. O mapa mostra a rota.
+- **Raio trator:** puxa 2, 4 ou 6 peças por vez conforme o nível, as mais próximas primeiro; a peça vai direto à doca em vez de orbitar; feixe de laser animado liga a doca a cada peça puxada. Peça máxima sobe para 35/55/80 t; pega também a carga solta em movimento perto da doca (antes ela saía do alcance) e avisa quando a peça é pesada demais. Parâmetro novo de velocidade da peça puxada.
 - **Configurações:** grupo "Coleta" com uma flag por mecânica e parâmetros da cápsula e da rota. Trocar uma flag remonta a nave na hora.
 - **Telemetria:** ganho por origem (cabo, arremesso, nano, cápsula, trator, rota, anúncio) com valor por hora, e toneladas da rota por trecho, no painel e no CSV.
 - **Testes:** `coleta.spec.js` novo, incluindo que nada muda sem a compra.
