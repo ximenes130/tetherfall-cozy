@@ -45,6 +45,15 @@ Melhorias para aumentar a capacidade de coletar recursos. Decisões do Luiz:
 - **A rota só trabalha com o jogo aberto e só recolhe peças soltas** que o jogador quebrou e deixou. Asteroide intacto continua sendo trabalho do jogador, e não há renda offline.
 - **Raio trator** só pega peça já quebrada e só nos blocos carregados: é "solte perto da doca e siga", não coleta passiva.
 
+## Áudio (2026-12-18)
+
+- **Trilha lo-fi** no espírito da Lofi Girl: uma faixa por bioma, uma para a doca e menus, e duas de perigo (ataque pirata e chuva de meteoros) que entram por cima do bioma e devolvem a vez na posição em que ele parou.
+- **Síntese procedural** em vez de gravação: um script Node gera tudo, determinístico e ajustável por parâmetro, sem dependências (roda até no Electron do VS Code).
+- **WAV 22.050 Hz mono 16 bit**: o lo-fi não precisa dos agudos, e o arquivo fica a um quarto do estéreo 44,1 kHz. Mesmo assim são cerca de 40 MB de música, então cada faixa é baixada só quando vai tocar.
+- **`audio/` fora do git**: é saída do gerador; o workflow gera antes dos testes e do deploy.
+- **Tonalidades compatíveis com a pentatônica de Dó** em todas as faixas, para os efeitos tonais nunca desafinarem contra a música.
+- **Bipe sintetizado como reserva**: toda chamada é `sfx('id')||snd(...)`, e a flag `sfxWav` volta aos bipes.
+
 ## Cenário
 
 - Bioma é **só visual**.

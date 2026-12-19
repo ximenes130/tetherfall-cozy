@@ -29,6 +29,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Gerar áudio
+        run: npm run audio
       - name: Sintaxe
         run: npm run check
       - name: Instalar Chromium
@@ -63,6 +65,14 @@ jobs:
           ref: develop
           path: hml
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gerar áudio (só nas branches que já têm o gerador)
+        run: |
+          for d in prod hml; do
+            if [ -f "$d/scripts/gerar-audio.mjs" ]; then (cd "$d" && node scripts/gerar-audio.mjs); fi
+          done
       - name: Montar site
         run: bash prod/scripts/build-site.sh prod hml
       - uses: actions/configure-pages@v5

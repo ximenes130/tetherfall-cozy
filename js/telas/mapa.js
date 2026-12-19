@@ -26,8 +26,8 @@ function mapAct(i){const d=postHas(i);if(d)return d===C.dock&&G&&G.inDock?`<smal
 // Voltar, construir posto e viajar. Chamada por main.js.
 function initMapa(){
 $('mpLeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.b!=null){const i=+b.dataset.b;if(buildPost(i)){toast(`Posto ${i+1} construído: reabastece, entrega e abre Hangar e Oficina`);snd(700,.2,'triangle',.05,300);paintMap()}return}
- const d=postHas(+b.dataset.t);if(d){travelTo(d);toast(`Viagem até ${d.n}`);snd(520,.25,'triangle',.05,400);openDock()}});
+ if(b.dataset.b!=null){const i=+b.dataset.b;if(buildPost(i)){toast(`Posto ${i+1} construído: reabastece, entrega e abre Hangar e Oficina`);sfx('posto')||snd(700,.2,'triangle',.05,300);paintMap()}return}
+ const d=postHas(+b.dataset.t);if(d){travelTo(d);toast(`Viagem até ${d.n}`);sfx('viagem')||snd(520,.25,'triangle',.05,400);openDock()}});
 $('bMapBack').addEventListener('click',()=>{if(mapFrom==='dock')openDock();else setMode(mapFrom||'pause')});
 $('bDkMap').addEventListener('click',openMap);$('bMap').addEventListener('click',openMap);
 }

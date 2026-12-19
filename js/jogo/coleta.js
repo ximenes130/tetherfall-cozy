@@ -5,7 +5,7 @@ const binCap=()=>nanoCap(Math.max(G.P.magnet,G.P.cdN?1:0));
 /* cápsula: com o compartimento cheio, manda tudo à doca com perda. false sem a compra, vazio ou em espera */
 function nanoSend(){const P=G.P,s=G.ship;if(!P.caps||G.binT<=0||G.t<G.capsT||s.dead)return false;const g=gAdd({},G.bin,1-capsK(P.caps)/100);G.bin={};G.binT=0;G.unAcc={};G.capsT=G.t+S.r.capsCd;credit(g,'capsula');G.stats.caps=(G.stats.caps||0)+1;
  const a=Math.atan2(C.dock.y-s.y,C.dock.x-s.x);for(let i=0;i<18;i++){const v=rnd(260,420);G.parts.push({x:s.x,y:s.y,vx:Math.cos(a)*v+rnd(-30,30),vy:Math.sin(a)*v+rnd(-30,30),life:.9,max:.9,c:'#7fd8ff',s:3})}
- floatT(s.x,s.y-40,`Cápsula enviada: ${gTxt(g)||'vazia'}`,'#7fd8ff');snd(980,.12,'triangle',.05,-300);buzz(20);return true}
+ floatT(s.x,s.y-40,`Cápsula enviada: ${gTxt(g)||'vazia'}`,'#7fd8ff');sfx('capsula')||snd(980,.12,'triangle',.05,-300);buzz(20);return true}
 /* posição de descanso do drone coletor: em volta da nave, mais longe que os drones de escolta */
 function cdPos(i,n){const s=G.ship,a=G.t*1.3+i*6.283/Math.max(1,n)+Math.PI;return[s.x+Math.cos(a)*50,s.y+Math.sin(a)*50]}
 /* um drone por P.cdN; recriados quando o número muda (compra, troca de nave, flag) */

@@ -16,9 +16,9 @@ function showAd(p,label,onReward,back,onCancel){if(!adOk(p))return;const fail=Ma
  const ok=$('bAdOk');ok.disabled=!fail;ok.textContent=fail?'Voltar':`Receber: ${label}`;
  if(fail){tP(p).f++;saveT()}else adRun.iv=setInterval(adTick,100);setMode('ad')}
 function adTick(){const a=adRun;if(!a)return;a.t+=.1;const k=Math.min(1,a.t/S.r.adDur);$('adBar').style.width=(k*100)+'%';$('adSub').textContent=k<1?`${Math.ceil(S.r.adDur-a.t)} s`:'Concluído';
- if(k>=1&&!a.done){a.done=true;clearInterval(a.iv);$('bAdOk').disabled=false;$('bAdX').style.display='none';snd(880,.12,'triangle',.05);buzz(20)}}
+ if(k>=1&&!a.done){a.done=true;clearInterval(a.iv);$('bAdOk').disabled=false;$('bAdX').style.display='none';sfx('anuncio_pronto')||snd(880,.12,'triangle',.05);buzz(20)}}
 function adClose(grant){const a=adRun;if(!a)return;clearInterval(a.iv);adRun=null;
- if(grant&&a.done){const rev=S.r.eCPMr/1000,d=tD();d.v++;d.rev+=rev;tP(a.p).v++;T.rev=(T.rev||0)+rev;saveT();G.adUse[a.p]=(G.adUse[a.p]||0)+1;G.stats.adV++;G.stats.adRev+=rev;setMode(a.back);a.onReward();snd(990,.15,'triangle',.05,300)}
+ if(grant&&a.done){const rev=S.r.eCPMr/1000,d=tD();d.v++;d.rev+=rev;tP(a.p).v++;T.rev=(T.rev||0)+rev;saveT();G.adUse[a.p]=(G.adUse[a.p]||0)+1;G.stats.adV++;G.stats.adRev+=rev;setMode(a.back);a.onReward();sfx('anuncio_ok')||snd(990,.15,'triangle',.05,300)}
  else{if(!a.fail){tP(a.p).a++;saveT();G.stats.adAb++}setMode(a.back);if(a.onCancel)a.onCancel()}}
 function paintDkAds(){const el=$('dkAds'),g=G.lastTrip||{},b=[];
  if(gVal(g)>=S.r.ad1Min&&G.dbl!==G.stats.anchors&&adOk('p1')){adOffer('p1',G.stats.anchors);b.push(`<button class="b ad" data-ad="p1">Dobrar esta viagem: ${gTxt(g)}</button>`)}

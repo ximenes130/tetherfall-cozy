@@ -22,7 +22,7 @@ function regPct(i){let s=0;for(let cx=i*BT.rw;cx<Math.min(BT.nx,(i+1)*BT.rw);cx+
 const beltPct=()=>{let s=0;for(const k in BT.p)s+=BT.p[k];return s/(BT.nx*BT.ny)};
 /* trecho da câmera vira o setor atual (G.sec), com folga de 300 na fronteira e transição suave no cenário */
 function regSync(){if(!G||G.secLock||!BT)return;const i=regI(cam.x),c=G.sec;if(c&&c.i===i)return;if(c&&c.i!=null&&Math.abs(cam.x-(c.i<i?c.x1:c.x0))<300)return;
- G.secP=c&&c.vis?c:null;G.secF=G.t;G.sec=regAt(cam.x);regTrim();if(c){briefShow();snd(520,.2,'triangle',.04,200)}}
+ G.secP=c&&c.vis?c:null;G.secF=G.t;G.sec=regAt(cam.x);regTrim();if(c){briefShow();sfx('trecho_novo')||snd(520,.2,'triangle',.04,200)}}
 /* só o trecho atual e o anterior guardam fundo em cache */
 function regTrim(){for(const r of REG)if(r&&r!==G.sec&&r!==G.secP){delete r._bg;delete r._sky;delete r._st;delete r._hg;delete r._neb}}
 function nearDock(x,y){let best=BT.docks[0],bd=1e18;for(const d of BT.docks){const q=(d.x-x)**2+(d.y-y)**2;if(q<bd){bd=q;best=d}}return best}

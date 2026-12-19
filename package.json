@@ -9,7 +9,9 @@
     "test": "playwright test",
     "test:mobile": "playwright test --project=mobile",
     "test:desktop": "playwright test --project=desktop",
-    "build:site": "bash scripts/build-site.sh . ."
+    "build:site": "bash scripts/build-site.sh . .",
+    "audio": "node scripts/gerar-audio.mjs",
+    "audio:verificar": "node scripts/gerar-audio.mjs --verificar"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"

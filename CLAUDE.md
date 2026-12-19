@@ -13,6 +13,8 @@ npm run check                      # sintaxe do script embutido
 npm test                           # Playwright, perfis mobile (844x390) e desktop (1280x720)
 CHROME_PATH=/usr/bin/google-chrome npm test   # usa um Chrome já instalado
 npm run build:site                 # gera _site/ como o deploy faria
+npm run audio                      # gera audio/ (trilha e efeitos em WAV); sem ele, o jogo usa os bipes
+npm run audio:verificar            # confere formato, nível e emenda do loop
 ```
 
 Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js/` por `<script>`, em ordem. Abrir o arquivo direto (`file://`) funciona, mas o Three.js local só carrega via servidor; sem ele, o jogo tenta o CDN.
@@ -35,7 +37,7 @@ Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js
 
 ## Arquitetura
 
-`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 52 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans).
+`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 54 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans).
 
 Onde está cada coisa (ordem de carga):
 
@@ -47,6 +49,7 @@ Onde está cada coisa (ordem de carga):
 | `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
 | `js/dados/oficina.js` | melhorias globais da Oficina (`OF`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`), com flag por item |
 | `js/dados/naves.js` | árvores de módulos (`TREE_*`), as 6 naves (`SHIPS`) |
+| `js/dados/audio.js` | faixas da trilha (`MUS`, biomas `MUSB`, perigo `MUSP`) e efeitos (`SFXL`: ganho, vozes, variação, abaixa a música) |
 | `js/nucleo/meta.js` | progresso do jogador `M` (`M0`, créditos, estoque, naves, Oficina) e `saveM` |
 | `js/nucleo/economia.js` | moedas (`ORE`), ganho por corpo (`gainOf`), `canPay`/`pay`/`spend`, custos (`lvC`, `unlockC`, `livC`, `nodeC`), `walletHtml`, `costHtml` |
 | `js/render/nave2d.js` | nave em 2D (`SHP`, `drawShip`) |
@@ -57,7 +60,8 @@ Onde está cada coisa (ordem de carga):
 | `js/mundo/cinturao.js` | save do mundo (`BT`, `loadBT`, `saveBT`, `dropBT`), trechos (`regAt`, `mkRegion`, `regSync`), riqueza (`richD`), progresso (`regPct`, `beltPct`), `nearDock` |
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
-| `js/jogo/efeitos.js` | som, vibração, `toast`, partículas |
+| `js/jogo/efeitos.js` | bipe sintetizado (`snd`, reserva dos WAV), vibração, `toast`, partículas |
+| `js/jogo/audio.js` | áudio em arquivo (`AUD`): `sfx`, trilha por bioma e perigo (`musWant`, `musSync`), carga sob demanda, `initAudio` |
 | `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit` (com a origem do ganho), `deliver`, `anchor` |
 | `js/jogo/coleta.js` | coleta automática comprada: cápsula do nano (`nanoSend`, `binCap`), drones coletores (`stepCD`), raio trator da doca (`stepTrator`), rota comercial (`rotaTr`, `stepRota`); etapa `stepCollect` |
 | `js/jogo/armas.js` | tiro, feixe, pulso, investida, mísseis, `shatter` |
@@ -115,6 +119,7 @@ Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/cinturao.md` e `docs/
 - **Mudanças grandes**: edite por substituição exata de trechos únicos e confira a contagem de ocorrências. Depois rode `npm run check` e os testes.
 - **Ganchos de teste**: exponha em `window.TF` o que os testes precisarem.
 - Textos do jogo em português, sem travessão.
+- **Som**: efeito novo é `sfx('id')||snd(...)`, com receita em `scripts/audio/efeitos.mjs` e linha em `SFXL`. A pasta `audio/` é gerada (`npm run audio`) e fica fora do git; regras em `docs/audio.md`.
 
 ## Armadilhas conhecidas
 
@@ -136,5 +141,6 @@ Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/cinturao.md` e `docs/
 - `docs/arquitetura.md`: módulos e fluxo de dados.
 - `docs/cinturao.md`: mundo, blocos, trechos, economia, Oficina, postos, perigo e telemetria.
 - `docs/identidade-visual.md`: 3D, naves, pinturas, hangar, biomas e astros.
+- `docs/audio.md`: trilha lo-fi, efeitos, gerador procedural e comportamento da música no jogo.
 - `docs/decisoes.md`: decisões tomadas e o motivo.
 - `docs/backlog.md`: pendências e próximas ideias.

@@ -15,6 +15,14 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [ ] Limpar constantes de `C` que eram dos contratos (`turns`, `maxFail`, `taxBase`, `taxG`, `rerollBase`, `repairCost`), sem uso hoje, e o `nextSec` dos outdoors do Hangar.
 - [ ] Medir o tamanho do `tf_belt` com o cinturão inteiro mexido (estimativa: até 500 KB) e comprimir os vértices se passar disso.
 
+## Áudio
+
+- [ ] Ouvir as faixas e efeitos no celular (`audio/index.html` na homologação) e ajustar mixagem (`MIX`), andamento e timbres pelo ouvido.
+- [ ] Camadas dinâmicas (stems): bateria e melodia que entram e saem conforme a ação, sem trocar de faixa.
+- [ ] Converter para Opus ou AAC se o peso incomodar (40 MB em WAV); o gerador continua produzindo WAV como master.
+- [ ] Faixa própria para o Hangar e variações por trecho do mesmo bioma (outra semente, mesma tonalidade).
+- [ ] Som ambiente por bioma (vento solar, estática, zumbido do gigante) em camada separada da música.
+
 ## Jogo
 
 - [ ] **Balancear** com a telemetria do cinturão: minério por hora, tempo por trecho e gasto por categoria. Rocha rende pouco (1 cr/t); conferir se níveis, árvore e Oficina têm ritmo bom do trecho 1 ao 8.

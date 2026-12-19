@@ -15,7 +15,7 @@ Camadas, na ordem de carga:
 | Pasta | Papel |
 |---|---|
 | `nucleo/`, `dados/` | configuração, tabelas (módulos, naves, Oficina), progresso e economia |
-| `jogo/` | estado do jogo, física, cabo, coleta automática (drones coletores, raio trator, cápsula, rota comercial), armas, piratas, entrada, `step` |
+| `jogo/` | estado do jogo, física, cabo, coleta automática (drones coletores, raio trator, cápsula, rota comercial), armas, piratas, entrada, áudio, `step` |
 | `mundo/` | cinturão contínuo: save do mundo, trechos, blocos e postos |
 | `telas/` | telas em HTML: fluxo e doca, árvore, configurações, Hangar, Oficina, mapa, fim, anúncios |
 | `render/`, `hud/` | desenho no canvas 2D e HUD |
@@ -28,6 +28,8 @@ Ouvintes de eventos ficam em funções `init*()` de cada tela, chamadas por `mai
 Cada arquivo de `js/` abre com uma linha de propósito e `// Expõe:` com seus nomes de topo, conferida pelo `npm run check`. `step()` e `render()` são sequências de etapas nomeadas (`stepShip`, `drawField` etc.), cada uma recebendo só o que usa.
 
 O mapa arquivo por arquivo está no `CLAUDE.md`. `npm run check` confere a sintaxe de cada arquivo, acusa arquivo de `js/` que o `index.html` não carrega e nome global declarado em dois arquivos (`scripts/check-globals.mjs`).
+
+O áudio (`audio/`, WAV) é gerado por `scripts/gerar-audio.mjs` e não vai para o git; o workflow gera antes dos testes e do deploy. `js/jogo/audio.js` baixa sob demanda, e `musSync` roda a cada quadro no `frame`. Detalhes em `docs/audio.md`.
 
 No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `js/` e `css/`, para o cache do GitHub Pages não misturar arquivos de versões diferentes.
 
@@ -66,7 +68,7 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 
 ## Ganchos de teste (`window.TF`)
 
-Getters para `G`, `M`, `S`, `BT`, `SL`, `mode`; constantes `C` e `BS`; funções de mundo (`chGen`, `chK`, `stepWorld`, `regAt`, `nearDock`, `saveBT`, `buildPost`, `travelTo`), de economia (`gainOf`, `canPay`, `pay`, `lvC`, `nodeC`, `ofC`, `postC`), de telas (`openDock`, `openHangar`, `openOf`, `openMap`, `openEnd`, `playGame`, `newBelt`) e de jogo (`anchor`, `deliver`, `hook`, `crack`, `shatter`, `spawnWave`). Use nos testes e na depuração pelo console.
+Getters para `G`, `M`, `S`, `BT`, `SL`, `mode`; constantes `C` e `BS`; funções de mundo (`chGen`, `chK`, `stepWorld`, `regAt`, `nearDock`, `saveBT`, `buildPost`, `travelTo`), de economia (`gainOf`, `canPay`, `pay`, `lvC`, `nodeC`, `ofC`, `postC`), de telas (`openDock`, `openHangar`, `openOf`, `openMap`, `openEnd`, `playGame`, `newBelt`) de jogo (`anchor`, `deliver`, `hook`, `crack`, `shatter`, `spawnWave`) e de áudio (`AUD`, `sfx`, `musWant`, `musSync`, `MUS`, `SFXL`). Use nos testes e na depuração pelo console.
 
 ## Ambientes
 
