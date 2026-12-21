@@ -1,5 +1,5 @@
 // Áudio em arquivo: barramentos de música e efeitos, trilha por bioma e perigo com crossfade, efeitos WAV com o bipe de reserva.
-// Expõe: AUD, audCtx, audUrl, audLoad, sfx, musWant, musPlay, musStop, audSet, musSync, initAudio
+// Expõe: AUD, audCtx, audUrl, audLoad, sfx, musWant, musPlay, musStop, audSet, musSync, audUnlock, initAudio
 const AUD={ok:false,mus:null,lp:null,sfx:null,buf:{},ld:{},bad:{},cur:null,want:null,since:0,pos:{},voices:{},duckT:0,pre:false,w:null};
 // Contexto a 22.050 Hz (a taxa dos arquivos); se o navegador recusar, usa a taxa padrão.
 function audCtx(){if(AUD.ok)return AC;const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;
@@ -40,7 +40,12 @@ function musSync(dt){const w=musWant();AUD.w=w;if(w.id!==AUD.want){AUD.want=w.id
  const b=AUD.buf['m:'+w.id];if(!b){audLoad('musica',w.id);return}
  musStop(w.fade);musPlay(w.id,b,w.fade);
  const keep=['doca',w.id,w.bio,...(S.f.musPerigo?MUSP:[])];for(const k in AUD.buf)if(k.startsWith('m:')&&!keep.includes(k.slice(2)))delete AUD.buf[k]}
-// Destrava o áudio no primeiro toque ou tecla (regra dos navegadores), pré-carrega os efeitos e pausa com a aba escondida.
-function initAudio(){const go=()=>{const c=audCtx();if(!c)return;if(c.state==='suspended')c.resume();if(!AUD.pre){AUD.pre=true;for(const id in SFXL)audLoad('sfx',id)}};
- for(const e of['pointerdown','keydown','touchend'])addEventListener(e,go,true);
- document.addEventListener('visibilitychange',()=>{if(!AC||!AUD.pre)return;if(document.hidden)AC.suspend();else AC.resume()})}
+// Destrava o áudio a cada gesto enquanto o contexto não roda: o toque só vale como gesto no pointerup/touchend/click,
+// o iOS suspende ('interrupted') em ligação ou bloqueio e o iOS antigo exige tocar um buffer dentro do gesto.
+// Sessão 'playback' (iOS 17+): o som sai mesmo com a chave de silencioso ligada.
+function audUnlock(){const c=audCtx();if(!c)return;const as=navigator.audioSession;if(as)try{as.type=S.f.audPlay?'playback':'auto'}catch(e){}
+ if(c.state!=='running'){try{c.resume().catch(()=>{})}catch(e){}try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,c.sampleRate);s.connect(c.destination);s.start()}catch(e){}}
+ if(!AUD.pre){AUD.pre=true;for(const id in SFXL)audLoad('sfx',id)}}
+// Ouve os gestos, pré-carrega os efeitos e pausa com a aba escondida.
+function initAudio(){for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,audUnlock,true);
+ document.addEventListener('visibilitychange',()=>{if(!AC||!AUD.pre)return;try{(document.hidden?AC.suspend():AC.resume()).catch(()=>{})}catch(e){}})}

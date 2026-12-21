@@ -55,7 +55,8 @@ Total de cerca de 40 MB, mas o jogo só baixa a faixa que vai tocar (2 a 5,4 MB 
 - Pausa (flag `musDuck`): passa-baixas em 600 Hz e 40% do volume. `sorte3`, `nave_destruida` e `cinturao_fim` abaixam a música para 60% por 1,5 s.
 - Carga: efeitos no primeiro toque (cerca de 2 MB); música sob demanda, com o bioma do trecho pré-carregado (inclusive na doca) e as faixas de perigo logo depois. Ficam decodificadas só `doca`, o bioma atual e as de perigo.
 - O contexto de áudio roda a 22.050 Hz quando o navegador aceita (metade da memória e do processamento). Destrava no primeiro toque ou tecla e suspende com a aba escondida.
-- Configurações: botão "Música", flags `sfxWav`, `musPerigo` e `musDuck`, volumes `musVol` e `sfxVol`.
+- Celular (`audUnlock`): o toque só conta como gesto no `pointerup`, `touchend` ou `click`, então todos esses tentam destravar, e qualquer gesto retoma o contexto enquanto ele não estiver rodando (o iOS fica em `interrupted` depois de ligação ou tela bloqueada). Dentro do gesto toca um buffer mudo, exigência do iOS antigo. Com a flag `audPlay` (padrão ligada), `navigator.audioSession.type='playback'` faz o som sair com a chave de silencioso do iPhone ligada (iOS 17+); o custo é pausar a música de outros apps.
+- Configurações: botão "Música", flags `sfxWav`, `musPerigo`, `musDuck` e `audPlay`, volumes `musVol` e `sfxVol`.
 
 ## Efeitos
 
