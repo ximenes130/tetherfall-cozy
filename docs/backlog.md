@@ -26,8 +26,9 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 ## Jogo
 
 - [ ] **Balancear** com a telemetria do cinturão: minério por hora, tempo por trecho e gasto por categoria. Rocha rende pouco (1 cr/t); conferir se níveis e Oficina (ramos da nave e globais) têm ritmo bom do trecho 1 ao 8.
-- [ ] **Custos dos itens fundidos**: Blindagem (7 níveis), Porão (6), Tanque (5) e os de 4 níveis seguem ×1,6 por nível, o que deixa os últimos níveis caros (Blindagem 7 passa de 2.000 cr). Ajustar com a telemetria.
-- [ ] **Ramos da nave mais magros** depois da fusão (Pardal, Mula e Cargueiro ficaram com arma, carga e Sorte; Vespa, Broca e Aríete têm Nave com 2 nós). O Hangar mostra menos "módulo novo" por nível: avaliar nós novos de identidade.
+- [ ] **Custo das peças por nave**: as peças que eram globais agora se compram em cada nave (×1,45 por nível, material pela peça). Conferir com a telemetria se trocar de nave não vira moagem e se a sucata dos drones não força combate cedo demais.
+- [x] ~~Ramos da nave mais magros~~: resolvido com as peças por nave (ver `docs/decisoes.md`, "Oficina pelo lugar da peça").
+- [ ] **Níveis por classe**: a tabela de `kit` em `js/dados/naves.js` é um primeiro chute; ajustar com o tempo de jogo de cada nave.
 - [ ] **Evoluções de módulo pela Oficina** (saíram com a loja da doca).
 - [ ] **Traços de trecho** vindos das cláusulas antigas: correnteza (deriva forte), campo minado, tempestade solar, gelo que não reabastece. Um traço por trecho, mostrado no mapa.
 - [ ] **Novo cinturão com variação** (NG+): cinturão mais longo, trechos mais perigosos ou traços novos a cada volta.

@@ -1,6 +1,6 @@
 // Cinturão contínuo: save do mundo (BT), trechos com identidade e regras, riqueza por posição, progresso e postos.
 // Expõe: BS, BT, REG, BT0, loadBT, saveBT, dropBT, regN, regI, regAt, mkRegion, richD, chCount, regPct, beltPct,
-//   regSync, regTrim, nearDock, dockSync, PERN, METN, initCinturao
+//   regSync, regTrim, nearDock, dockSync, PERN, METN, RICHN, initCinturao
 const BS=1600;
 let BT=null;
 const REG=[];
@@ -29,4 +29,5 @@ function nearDock(x,y){let best=BT.docks[0],bd=1e18;for(const d of BT.docks){con
 function dockSync(){const s=G.ship,d=nearDock(s.x,s.y);if(d!==C.dock)C.dock=d}
 const PERN=['calmo','piratas com carga','piratas sempre'];
 const METN=['sem meteoros','meteoros raros','meteoros frequentes'];
+const RICHN=['minério comum','rico em minério','muito rico'];
 function initCinturao(){addEventListener('pagehide',saveBT);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveBT()})}

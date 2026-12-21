@@ -33,24 +33,26 @@ test('sem compra, nada muda: valores de hoje e nenhuma coleta automática', asyn
   expect(errors).toEqual([]);
 });
 
-// Abre a Oficina pela doca e vai ao ramo global Coleta.
-const toColeta = async page => {
+// Abre a Oficina pela doca e vai ao ramo pelo nome (Reboque, Doca 7...).
+const toRamo = async (page, nome) => {
   await page.click('#bDkOf');
-  const t = await page.evaluate(() => [...document.querySelectorAll('#treeTabs [data-tab]')].find(b => b.textContent.includes('Coleta')).dataset.tab);
+  const t = await page.evaluate(n => [...document.querySelectorAll('#treeTabs [data-tab]')].find(b => b.textContent.includes(n)).dataset.tab, nome);
   await page.click(`#treeTabs [data-tab="${t}"]`);
 };
 
-test('Oficina, ramo Coleta: porão ampliado soma capacidade e some com a flag desligada', async ({ page }) => {
+test('Oficina, ramo Reboque: porão ampliado fica na nave, paga irídio e some com a flag desligada', async ({ page }) => {
   await boot(page);
   await startGame(page);
   await rich(page);
   await toDock(page);
-  await toColeta(page);
+  await toRamo(page, 'Reboque');
   await page.click('#treeBox [data-id="porao"]');
+  const det = await page.evaluate(() => document.querySelector('#treeDet').textContent);
+  expect(det).toContain('Capacidade 150 t → 180 t');
   await page.click('#bTreeBuy');
-  const a = await page.evaluate(() => ({ cap: TF.G.P.cap, lv: TF.M.up.porao }));
-  expect(a).toEqual({ cap: 180, lv: 1 });
-  const b = await page.evaluate(() => { TF.S.f.colCarga = false; TF.rebuildShip(); TF.openTree(TF.G.shipId, 'Coleta', 'dock'); return { cap: TF.G.P.cap, shown: !!document.querySelector('#treeBox [data-id="porao"]') }; });
+  const a = await page.evaluate(() => ({ cap: TF.G.P.cap, tree: TF.M.s.pardal.tree, up: TF.M.up.porao || 0, iri: TF.M.inv.iri, ice: TF.M.inv.ice }));
+  expect(a).toEqual({ cap: 180, tree: ['porao'], up: 0, iri: 9999 - 12, ice: 9999 });
+  const b = await page.evaluate(() => { TF.S.f.colCarga = false; TF.rebuildShip(); TF.openTree(TF.G.shipId, 'Reboque', 'dock'); return { cap: TF.G.P.cap, shown: !!document.querySelector('#treeBox [data-id="porao"]') }; });
   expect(b).toEqual({ cap: 150, shown: false });
 });
 
@@ -64,7 +66,7 @@ test('estabilizador: com carga, a nave acelera mais depois da compra', async ({ 
       for (let i = 0; i < 10; i++) TF.step(0.02, { m: 1, x: 0, y: 1, ax: 0, ay: 0 });
       const vy = s.vy; G.hooked = []; G.bodies.splice(G.bodies.indexOf(b), 1); return vy;
     };
-    const v0 = run(); TF.M.up.estab = 3; TF.rebuildShip(); const v1 = run();
+    const v0 = run(); TF.instala('estab', 3); const v1 = run();
     return { v0, v1, ck: G.P.cargoK };
   }, SQ(100));
   expect(Math.round(v.ck * 100)).toBe(40);
@@ -75,7 +77,7 @@ test('cápsula do nano: envia o compartimento com perda e respeita o intervalo',
   await boot(page);
   await startGame(page);
   const r = await page.evaluate(() => {
-    const G = TF.G, M = TF.M; M.up.capsula = 1; TF.rebuildShip();
+    const G = TF.G, M = TF.M; TF.instala('capsula');
     const cr0 = M.cr, ice0 = M.inv.ice || 0; G.bin = { cr: 100, ice: 10 }; G.binT = 40;
     const a = TF.nanoSend(), got = { cr: M.cr - cr0, ice: (M.inv.ice || 0) - ice0, binT: G.binT };
     G.bin = { cr: 100 }; G.binT = 40; const b = TF.nanoSend();
@@ -94,7 +96,7 @@ test('drone coletor: busca a peça solta e põe no compartimento', async ({ page
   await startGame(page);
   await teleport(page, 3200, 3000);
   const id = await page.evaluate(sq => {
-    const G = TF.G, s = G.ship; TF.M.up.dcol = 1; TF.rebuildShip(); G.bin = {}; G.binT = 0;
+    const G = TF.G, s = G.ship; TF.instala('dcol'); G.bin = {}; G.binT = 0;
     for (const b of G.bodies.slice()) if (Math.hypot(b.x - s.x, b.y - s.y) < 500) G.bodies.splice(G.bodies.indexOf(b), 1);
     const b = TF.chUnpack({ v: sq, x: s.x + 200, y: s.y, a: 0, m: 'ice', r: 1 }); G.bodies.push(b); return b.id;
   }, SQ(30));
@@ -191,22 +193,42 @@ test('rota comercial não mexe em bloco carregado perto da nave', async ({ page 
   expect(r).toEqual({ in: true, loaded: true });
 });
 
-test('ramo global: porão comprado com o Pardal vale para a Mula e aparece comprado na árvore dela', async ({ page }) => {
+test('Doca 7 vale para todas as naves; peça da nave fica só nela', async ({ page }) => {
   const errors = await boot(page);
   await startGame(page);
   await rich(page);
   await toDock(page);
-  await toColeta(page);
-  await page.click('#treeBox [data-id="porao"]');
+  await toRamo(page, 'Doca 7');
+  await page.click('#treeBox [data-id="radar"]');
   await page.click('#bTreeBuy');
   await page.click('#bTreeBack');
   const r = await page.evaluate(() => {
-    const M = TF.M; M.s.mula.un = 1; M.sel = 'mula'; TF.rebuildShip(); const c1 = TF.G.P.cap;
-    M.up.porao = 0; TF.rebuildShip(); const c0 = TF.G.P.cap; M.up.porao = 1; TF.rebuildShip();
-    TF.openTree('mula', 'Coleta', 'dock');
-    const el = document.querySelector('#treeBox [data-id="porao"]');
-    return { id: TF.G.shipId, d: c1 - c0, own: el.classList.contains('own'), mula: M.s.mula.tree.length };
+    const M = TF.M; TF.instala('porao'); const cp = TF.G.P.cap;
+    M.s.mula.un = 1; M.sel = 'mula'; TF.rebuildShip(); const cm = TF.G.P.cap, c0 = TF.shipP('mula', []).cap;
+    TF.openTree('mula', 'Doca 7', 'dock');
+    const el = document.querySelector('#treeBox [data-id="radar"]');
+    return { id: TF.G.shipId, map: TF.G.P.mapE, up: M.up.radar, own: el.classList.contains('own'), pardal: cp, mula: cm - c0, mt: M.s.mula.tree.length };
   });
-  expect(r).toEqual({ id: 'mula', d: 30, own: true, mula: 0 });
+  expect(r).toEqual({ id: 'mula', map: 1, up: 1, own: true, pardal: 180, mula: 0, mt: 0 });
   expect(errors).toEqual([]);
+});
+
+test('cada nave tem os 5 ramos e a Doca 7; a classe decide os níveis', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(() => {
+    const o = {};
+    for (const id of Object.keys(TF.SHIPS)) {
+      const t = TF.SHIPS[id].tree, f = k => t.flatMap(b => b.nodes).find(n => n.id === k);
+      o[id] = { br: t.map(b => b.b).join(), porao: (f('porao') || {}).max || 0, escudo: (f('escudo') || {}).max || 0, ids: new Set(t.flatMap(b => b.nodes.map(n => n.id))).size === t.flatMap(b => b.nodes).length };
+    }
+    return o;
+  });
+  for (const id in r) {
+    expect(r[id].br).toBe('Ferramenta,Reboque,Casco,Motor,Prospecção,Doca 7');
+    expect(r[id].ids).toBe(true);
+  }
+  expect(r.cargueiro.porao).toBe(6);
+  expect(r.vespa.porao).toBe(2);
+  expect(r.vespa.escudo).toBe(5);
+  expect(r.mula.escudo).toBe(1);
 });

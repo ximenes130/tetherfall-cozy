@@ -189,3 +189,22 @@ test('fim: cinturão limpo abre a tela final; o novo cinturão mantém o progres
   expect(r.cr).toBe(777);
   expect(r.p).toBe(true);
 });
+
+test('Varredura longa: contêiner previsto bate com a geração; o mapa só mostra riqueza com a peça', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(() => {
+    const BT = TF.BT; let ok = 0, n = 0, box = 0;
+    for (let cx = 3; cx < BT.nx; cx++) for (let cy = 0; cy < BT.ny; cy++) {
+      if (BT.ch[cx + ',' + cy] || TF.CHL[cx + ',' + cy]) continue;
+      const g = TF.chGen(cx, cy).some(b => b.mat === 'box'), p = TF.chBox(cx, cy); n++; if (g === p) ok++; if (g) box++;
+    }
+    TF.openMap(); const sem = document.querySelectorAll('#mpLeg .rich').length;
+    TF.M.s.vespa.un = 1; TF.M.sel = 'vespa'; TF.rebuildShip(); TF.instala('varre'); TF.openMap(); const com = document.querySelectorAll('#mpLeg .rich').length;
+    return { ok, n, box, sem, com, regs: document.querySelectorAll('#mpLeg .mpr').length };
+  });
+  expect(r.box).toBeGreaterThan(0);
+  expect(r.ok).toBeGreaterThanOrEqual(r.n - 1);
+  expect(r.sem).toBe(0);
+  expect(r.com).toBe(r.regs);
+});

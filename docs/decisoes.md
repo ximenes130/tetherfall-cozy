@@ -73,6 +73,20 @@ Havia dois sistemas de upgrade paralelos (Oficina global em lista e árvore por 
 - **Ficam como identidade de nave**: Esquiva e Pós-combustão da Vespa, Trevo e Prospector (Sorte é outro mecanismo que a Sonda).
 - **Save apagado**: o jogo não foi publicado, então não há migração; a versão do save subiu para 3.
 
+## Oficina pelo lugar da peça (2026-12-21)
+
+A fusão deixou a árvore com vocabulário de RPG (Cadência, Trevo, Contrato de caça), ramos de sobra ("Nave", "Carga" com retrofoguete), globais que eram peças físicas e custo pelo tipo do ramo, não pela peça. Decisões do Luiz:
+
+- **Peça instalada na nave é da nave**, inclusive as que eram globais: Blindagem, Escudo, Drone de escolta, Tanque, Turbo, Porão, Guincho, Gancho, Estabilizador, Compartimento nano, Drone coletor e Cápsula. A classe decide quais peças existem e quantos níveis cada uma tem; é isso que dá identidade (Cargueiro com porão 6, Vespa com escudo 5, Aríete com blindagem 7).
+- **Global só o que é da estação**, num ramo: **Doca 7**. Radar virou Rede de radar (o dado aparece no mapa), Sonda de prospecção virou Sonda de levantamento (sonda da estação, separada da Sorte), Seguro é serviço; Raio trator e Rota comercial já eram da doca.
+- **Seis abas iguais em toda nave**: Ferramenta, Reboque, Casco, Motor, Prospecção e Doca 7, cada uma presa à parte da nave onde a peça vai. Visual blueprint mantido.
+- **Custo pelo material da peça**: irídio para metal, gelo para fluido e propulsão, cristal para óptica e eletrônica, sucata para drones.
+- **Combate não é só opcional**: nos trechos distantes ele vem sem escolha. A arma vira ferramenta de mineração, mas a descrição diz o efeito na rocha e no pirata.
+- **Vespa** focada em exploração, combate e escudo: escudo até 5, Regenerador de escudo (o mecanismo existia sem compra), tanque 5, turbo 6 (absorve a Esquiva) e Varredura longa, que mostra riqueza dos trechos e contêineres no mapa.
+- **Contexto por linha de catálogo**, sem personagem: cada peça tem uma frase curta de onde vem. O detalhe mostra o valor de hoje e o do próximo nível.
+- **Sem desconto para repetir peça em outra nave** ("molde arquivado" foi proposto e recusado): cada nave paga as suas.
+- Save sobe para `v:4`, sem migração (jogo não publicado).
+
 ## Cenário
 
 - Bioma é **só visual**.

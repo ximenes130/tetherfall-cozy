@@ -1,5 +1,5 @@
 // Blocos do cinturão: geração pela semente, carga e descarga em volta da nave, save compacto e progresso de limpeza.
-// Expõe: ZT, CHL, chK, chOf, mkBox, chGen, rd2, chPack, chUnpack, chMassOf, chProg, chBodies, chKeep, chLoad, chUnload,
+// Expõe: ZT, CHL, chK, chOf, mkBox, chGen, chBox, rd2, chPack, chUnpack, chMassOf, chProg, chBodies, chKeep, chLoad, chUnload,
 //   chPut, chDrop, chFlush, chReset, stepWorld
 /* tamanhos e deriva por riqueza do trecho (0 a 2) */
 const ZT=[
@@ -18,6 +18,9 @@ function chGen(cx,cy){const k=chK(cx,cy),R=GEN.mkRng(BT.seed+'|ch'+k),rg=regAt(c
   out.push(mkBody(rockPoly(r,R,g),x,y,R.f(-T.dr,T.dr),R.f(-T.dr,T.dr),R.f(0,6.28),R.f(-T.sp,T.sp),pickMat(r>60,richD(x,y),R),false))}
  const B=GEN.mkRng(BT.seed+'|bx'+k);if(S.f.box&&B()<S.r.boxP/100*(1+rg.per))for(let t=0;t<30;t++){const x=B.f(x0+60,x0+BS-60),y=B.f(y0+60,y0+BS-60);if(Math.hypot(D0.x-x,D0.y-y)<1200||out.some(b=>Math.hypot(b.x-x,b.y-y)<b.R+60))continue;out.push(mkBox(x,y,B.f(-6,6),B.f(-6,6),B.f(0,6.28),B.f(-.3,.3)));break}
  for(const b of out){b.g=k;b.ox=b.x;b.oy=b.y}return out}
+/* o bloco guarda um contêiner fechado? Carregado: olha os corpos; salvo: o save; nunca mexido: o mesmo sorteio de chGen (a posição pode falhar em bloco muito cheio, então é estimativa) */
+function chBox(cx,cy){const k=chK(cx,cy);if(CHL[k])return G.bodies.some(b=>b.mat==='box'&&chOf(b.x,b.y)===k);if(BT.ch[k])return BT.ch[k].some(o=>o.m==='box');
+ const rg=regAt(cx*BS+BS/2),B=GEN.mkRng(BT.seed+'|bx'+k);return S.f.box&&B()<S.r.boxP/100*(1+rg.per)}
 const rd2=v=>Math.round(v*100)/100;
 /* corpo compacto: vértices inteiros, posição, ângulo, material e o que mudou (revelado, trincas, vida, Fluxo, baú) */
 const chPack=b=>{const o={v:b.v.flat().map(q=>Math.round(q)),x:Math.round(b.x),y:Math.round(b.y),a:rd2(b.a%6.2832),m:b.mat};if(b.rev)o.r=1;if(b.cracks){o.c=b.cracks;o.ca=b.ca.map(rd2)}if(b.hp<b.hpMax)o.h=rd2(b.hp);if(b.fm!==1)o.f=rd2(b.fm);if(b.lucky)o.l=1;return o};

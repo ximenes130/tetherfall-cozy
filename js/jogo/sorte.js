@@ -10,8 +10,10 @@ function domLuck(el,tier,col='#ffd166',sound=true){if(!el)return;el.classList.re
 function luckyStart(x,y,vx,vy,box=true,title='SORTE!',sub='Um pirata deixou um contêiner raro',col='#ffd166'){G.luckSeq={x,y,vx,vy,t:.45,box,title,sub,col};for(let i=0;i<36;i++){const a=i/36*6.283,r=rnd(90,130);G.parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:-Math.cos(a)*r/.45,vy:-Math.sin(a)*r/.45,life:.45,max:.45,c:'#ffe7a3',s:3})}sfx('caixa_abre')||snd(392,.45,'sine',.05,600)}
 function luckyReveal(){const q=G.luckSeq;G.luckSeq=null;if(q.box){const b=spawnBox(q.x,q.y,q.vx,q.vy);b.lucky=true}luckFx(q.x,q.y,3,q.title,q.sub,q.col)}
 function prizeCount(){const L=SORTE(),p5=(S.r.p5+.2*L)/100,p3=(S.r.p3+.5*L)/100,r=Math.random();return r<p5?5:r<p5+p3?3:1}
-function makePrize(){const r=Math.random(),k=1+SORTE()/100,of=OF.filter(o=>ofOn(o)&&ofLv(o.id)<ofMax(o));
- if(r<.08&&of.length){const o=of[Math.random()*of.length|0];return{ic:o,col:'#ffd166',t:`${o.n} ${ofLv(o.id)+1}`,sub:'Oficina grátis',big:1,go:()=>{M.up[o.id]=ofLv(o.id)+1;rebuildShip()}}}
+/* prêmio de Oficina: um nível da Doca 7 ou de uma peça que a nave em uso já pode instalar (encaixe aberto, pré-requisito pronto, sem escolha exclusiva) */
+function makePrize(){const r=Math.random(),k=1+SORTE()/100,rq=n=>!n.req||!TNODES.some(q=>q.id===n.req&&ndOn(q))||tLv(n.req)>0,
+  of=[...OF.filter(o=>ofOn(o)&&ofLv(o.id)<ofMax(o)),...TNODES.filter(n=>!n.fr&&!n.alt&&ndOn(n)&&lvReq(n)<=shipLv()&&ndLv(n)<nMax(n)&&rq(n))];
+ if(r<.08&&of.length){const o=of[Math.random()*of.length|0],L=ndLv(o)+1;return{ic:ndIc(o),col:'#ffd166',t:`${o.n} ${L}`,sub:o.fr?'Doca 7 grátis':'Peça grátis',big:1,go:()=>{if(o.fr)M.up[o.id]=L;else M.s[G.shipId].tree.push(o.id);rebuildShip()}}}
  if(r<.45){const v=r5(rnd(60,160)*k);return{ic:MI('coin'),col:'#ffd166',t:`+${fmt(v)} cr`,sub:'Créditos',go:()=>gGive({cr:v})}}
  if(r<.85){const m=r<.62?'ice':r<.77?'iri':'cry',v=Math.round({ice:rnd(20,50),iri:rnd(5,15),cry:rnd(1,4)}[m]*k);return{ic:{ic:'<path d="M6 3h12l4 6-10 12L2 9z"/>'},col:ORE[m].c,t:`+${v} t`,sub:ORE[m].n[0].toUpperCase()+ORE[m].n.slice(1),go:()=>gGive({[m]:v})}}
  const v=Math.round(rnd(5,14)*k);return{ic:MI('gear'),col:'#ffb070',t:`+${v}`,sub:'Sucata',go:()=>gGive({suc:v})}}

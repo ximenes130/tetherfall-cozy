@@ -14,20 +14,24 @@ test('entrega: rocha vira créditos, gelo vai para o estoque', async ({ page }) 
   expect(r.ice).toBeGreaterThan(0);
 });
 
-test('Oficina pela doca: abre no ramo Frota, comprar desconta o custo e melhora a nave', async ({ page }) => {
+test('Oficina pela doca: abre na Ferramenta; o tanque do Motor paga gelo e melhora a nave na hora', async ({ page }) => {
   await boot(page);
   await startGame(page);
   await rich(page);
   await toDock(page);
   const f0 = await page.evaluate(() => TF.G.P.fuelMax);
   await page.click('#bDkOf');
-  expect(await page.evaluate(() => document.querySelector('#treeTabs .pcol.on b').textContent)).toBe('Frota');
+  expect(await page.evaluate(() => document.querySelector('#treeTabs .pcol.on b').textContent)).toBe('Ferramenta');
+  const t = await page.evaluate(() => [...document.querySelectorAll('#treeTabs [data-tab]')].find(b => b.textContent.includes('Motor')).dataset.tab);
+  await page.click(`#treeTabs [data-tab="${t}"]`);
   await page.click('#treeBox [data-id="tanque"]');
   await page.click('#bTreeBuy');
-  const r = await page.evaluate(() => ({ f: TF.G.P.fuelMax, lv: TF.M.up.tanque, cr: TF.M.cr }));
+  const r = await page.evaluate(() => ({ f: TF.G.P.fuelMax, tree: TF.M.s.pardal.tree.join(), cr: TF.M.cr, ice: TF.M.inv.ice, iri: TF.M.inv.iri }));
   expect(r.f).toBe(f0 + 28);
-  expect(r.lv).toBe(1);
-  expect(r.cr).toBeLessThan(100000);
+  expect(r.tree).toBe('tanque');
+  expect(r.cr).toBe(100000 - 100);
+  expect(r.ice).toBe(9999 - 25);
+  expect(r.iri).toBe(9999);
 });
 
 test('Hangar: sobe nível, desbloqueia e troca de nave sem perder o cinturão', async ({ page }) => {
@@ -51,7 +55,7 @@ test('Hangar: sobe nível, desbloqueia e troca de nave sem perder o cinturão', 
   expect(errors).toEqual([]);
 });
 
-test('árvore: instalar paga créditos e o minério do ramo', async ({ page }) => {
+test('árvore: instalar paga créditos e o material da peça', async ({ page }) => {
   await boot(page);
   await startGame(page);
   await rich(page);
@@ -60,10 +64,11 @@ test('árvore: instalar paga créditos e o minério do ramo', async ({ page }) =
   await page.click('#hgTreeB');
   await page.click('#bTreeBuy');
   await page.click('#bTreeBack');
-  const r = await page.evaluate(() => ({ cr: TF.M.cr, tree: TF.M.s.pardal.tree.length, g: TF.G.tree.length }));
-  expect(r.tree).toBe(1);
+  const r = await page.evaluate(() => ({ cr: TF.M.cr, tree: TF.M.s.pardal.tree.join(), g: TF.G.tree.length, iri: TF.M.inv.iri }));
+  expect(r.tree).toBe('cad1');
   expect(r.g).toBe(1);
-  expect(r.cr).toBeLessThan(100000);
+  expect(r.cr).toBe(100000 - 60);
+  expect(r.iri).toBe(9999 - 6);
 });
 
 test('progresso persiste ao recarregar a página', async ({ page }) => {

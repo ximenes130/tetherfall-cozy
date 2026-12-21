@@ -1,6 +1,6 @@
 // Economia: créditos e estoque de minérios (M.cr, M.inv), ganhos de cada peça entregue e custos dos upgrades.
 // Expõe: ORE, ORK, r5, have, gainOf, gAdd, gGive, gVal, gTxt, canPay, pay, spend, costHtml, walletHtml, cK, lvC,
-//   unlockC, livC, BRM, nodeC
+//   unlockC, livC, nodeC
 const ORE={
  cr:{n:'cr',c:'#ffd166',p:1},
  ice:{n:'gelo',c:'#7fd8ff',p:3},
@@ -27,7 +27,6 @@ const cK=()=>S.r.costK;
 const lvC=lv=>({cr:r5(80*Math.pow(1.35,lv-1)*cK()),iri:Math.ceil(8*Math.pow(1.35,lv-1)*cK())});
 const unlockC=id=>{const r=SHIPS[id].req.rep;return{cr:r5(r*4*cK()),cry:Math.ceil(r/10*cK())}};
 const livC=c=>c?{cr:r5(c*4*cK()),cry:Math.ceil(c/25*cK())}:{};
-/* árvore: cada ramo da nave pede um minério (arma: irídio; carga e nave: gelo; sorte: cristal); ramos globais usam a tabela OF */
-const BRM={arma:'iri',aux:'ice',nave:'ice',sorte:'cry'};
-function nodeC(nd){if(nd.fr)return ofC(nd);const i=TREE.findIndex(t=>t.nodes.includes(nd)),br=i<0?'aux':TBR(TREE[i],i),m=BRM[br],c=(nd.cs?nd.cs[Math.min(tLv(nd.id),nd.cs.length-1)]:nd.c)*S.r.treeK;
- return{cr:r5(c*4),[m]:Math.ceil(m==='cry'?c/6:m==='iri'?c/3:c)}}
+/* peça da nave: créditos (mão de obra) e o material de que ela é feita (nd.m: irídio, gelo, cristal ou sucata), pelo preço do minério; Doca 7 usa a tabela OF */
+function nodeC(nd){if(nd.fr)return ofC(nd);const c=(nd.cs?nd.cs[Math.min(tLv(nd.id),nd.cs.length-1)]:nd.c)*S.r.treeK,m=nd.m||'iri';
+ return{cr:r5(c*4),[m]:Math.max(1,Math.ceil(c*S.r.matK*(nd.mq||1)/ORE[m].p))}}

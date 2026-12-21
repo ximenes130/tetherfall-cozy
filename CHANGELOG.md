@@ -4,6 +4,21 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Oficina pelo lugar da peça
+
+A Oficina se organiza pela parte da nave onde a peça vai. Regras em `docs/cinturao.md`; motivos em `docs/decisoes.md`.
+
+- **Seis abas em toda nave:** Ferramenta (nariz), Reboque (popa), Casco (laterais), Motor (bocais), Prospecção (dorso) e Doca 7 (global, fora da nave). Cada etiqueta do blueprint fica presa à parte certa.
+- **Peças por nave:** blindagem, escudo, drone de escolta, tanque, turbo, porão, guincho, gancho, estabilizador, compartimento nano, drone coletor e cápsula deixam de ser globais. Cada classe tem suas peças e níveis.
+- **Doca 7:** Rede de radar, Sonda de levantamento, Seguro de carga, Raio trator e Rota comercial valem para todas as naves.
+- **Nomes e textos:** a arma vira ferramenta de mineração (Gatilho leve, Projétil de tungstênio, Carga de demolição, Anel gravitacional...), Trevo vira Espectrômetro, Olho clínico vira Leitor de fendas, Contrato de caça vira Licença de patrulha. Cada peça diz o efeito na rocha e no pirata e ganha uma linha de catálogo.
+- **Antes e depois:** o detalhe mostra o valor de hoje e o do próximo nível (ex.: "Capacidade 150 t → 180 t") e em que nível da nave o próximo encaixe abre.
+- **Custo pelo material:** irídio para metal, gelo para fluido e propulsão, cristal para óptica e eletrônica, sucata para drones. Parâmetro `matK`.
+- **Vespa:** escudo até 5, Regenerador de escudo novo (parâmetro `shRegen`), tanque 5, turbo 6 e Varredura longa (flag `varre`): o mapa mostra a riqueza dos trechos e, no nível 2, os blocos com contêiner fechado.
+- **Contêiner:** o prêmio de Oficina dá um nível da Doca 7 ou de uma peça que a nave em uso já pode instalar.
+- **Save:** versão 4; o save anterior é descartado.
+- **Testes:** gancho `TF.instala`; testes novos de ramos por nave, Doca 7 global, custo por material e Varredura longa.
+
 ### Coleta
 
 Melhorias para coletar mais recursos, todas compradas na Oficina ou na árvore; sem a compra, nada muda. Regras em `docs/cinturao.md`.

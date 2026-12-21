@@ -12,14 +12,14 @@ function newBelt(){M=M0();saveM();G=null;dropBT();toast('Novo cinturão: progres
 function openDock(){paintDock();setMode('dock')}
 function paintDock(){const g=G.lastTrip||{},sec=G.sec||{};$('dkTitle').textContent=`${C.dock.n||'Doca 7'} · ${sec.name||'Kaiden'}`;
  $('dkTrip').innerHTML=gVal(g)>0?`Última viagem: <b>${gTxt(g)}</b>`:'Nada entregue nesta viagem.';$('dkWallet').innerHTML=walletHtml();
- $('dkShip').textContent=`${SHIPS[G.shipId].n} nível ${G.shipLv} · ${new Set(G.tree).size} módulos · Frota: ${OF.reduce((a,o)=>a+ofLv(o.id),0)} níveis`;paintRep();paintDkAds()}
+ $('dkShip').textContent=`${SHIPS[G.shipId].n} nível ${G.shipLv} · ${G.tree.length} níveis de peças · Doca 7: ${OF.reduce((a,o)=>a+ofLv(o.id),0)} níveis`;paintRep();paintDkAds()}
 // Início, pausa e menu da doca. Chamada por main.js.
 function initFluxo(){
 $('bPlay').addEventListener('click',playGame);
 $('bNew').addEventListener('click',()=>{const b=$('bNew');if(!b.dataset.c){b.dataset.c=1;b.textContent='Toque de novo para apagar tudo';setTimeout(()=>{delete b.dataset.c;b.textContent='Novo cinturão'},3000);return}delete b.dataset.c;b.textContent='Novo cinturão';newBelt()});
 $('bSkip').addEventListener('click',()=>{sfx('ui_volta')||snd(300,.06,'triangle',.03);setMode('play')});
 $('bDkHangar').addEventListener('click',()=>openHangar());
-$('bDkOf').addEventListener('click',()=>{openTree(G.shipId,'Frota','dock');sfx('ui_abre')||snd(440,.1,'triangle',.04,200)});
+$('bDkOf').addEventListener('click',()=>{openTree(G.shipId,0,'dock');sfx('ui_abre')||snd(440,.1,'triangle',.04,200)});
 $('bPause').addEventListener('click',pause);$('bResume').addEventListener('click',resume);
 $('bQuit').addEventListener('click',()=>{saveM();saveBT();setMode('start')});
 }

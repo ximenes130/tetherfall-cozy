@@ -12,7 +12,7 @@ Regras do jogo depois da virada para cozy game de upgrades. Uma partida só: o j
 ## Geração e save
 
 - Bloco sai de `GEN.mkRng(semente+'|ch'+cx+','+cy)`; contêiner, de `'|bx'`; notas do trecho, de `'|rgx'`; nome, de `'|nm'`. Sufixo novo para sorteio novo.
-- A sorte da nave **não** entra na geração: o mesmo bloco sai igual sempre. A sorte (árvore e Sonda da Oficina) pesa quando um asteroide ainda fechado é aberto (`shatter`).
+- A sorte da nave **não** entra na geração: o mesmo bloco sai igual sempre. A sorte (Espectrômetro da nave e Sonda de levantamento da Doca 7) pesa quando um asteroide ainda fechado é aberto (`shatter`).
 - Carga: a cada 0,5 s (`stepWorld`), blocos num raio de 1 em volta da nave entram; os que passam do raio 2 saem. Corpo que deriva para fora dos blocos carregados vai para o save do bloco onde parou.
 - Save do mundo em `tf_belt` (objeto `BT`): semente, tamanho, blocos mexidos (`ch`, corpos compactos), progresso (`p`), massa inicial (`m0`), postos (`docks`), nave (`ship`: posição, combustível, casco e o que os nanorrobôs absorveram) e telemetria (`st`). Bloco nunca mexido não é salvo: é gerado de novo. Grava a cada 30 s, ao ancorar, ao sair pelo menu e quando a página some (`pagehide`, `visibilitychange`).
 - Rochas soltas perdem velocidade aos poucos (`drift`), para o campo assentar.
@@ -21,7 +21,7 @@ Regras do jogo depois da virada para cozy game de upgrades. Uma partida só: o j
 
 - Bloco: `1 − massa restante / massa inicial`, contando só rochas e minérios. Com menos de `chClr`% (padrão 10%) da massa, o bloco conta como limpo.
 - Trecho e cinturão: média dos blocos (bloco nunca visitado vale 0). O HUD mostra `Trecho 3 · 42% · Cinturão 18%`.
-- Cinturão 100% abre a tela final. "Novo cinturão" troca a semente e mantém naves, árvore, Oficina, créditos e estoque.
+- Cinturão 100% abre a tela final. "Novo cinturão" troca a semente e mantém naves com as peças, Doca 7, créditos e estoque.
 
 ## Economia
 
@@ -34,43 +34,53 @@ Quatro moedas além dos créditos, todas persistentes em `M`:
 | Destroço de pirata | créditos e sucata |
 | Contêiner | prêmios (créditos, minérios, sucata, nível de Oficina) |
 
-Custos (todos multiplicados por `costK`; os ramos da nave também por `treeK`):
+Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 
 | Compra | Custo |
 |---|---|
 | Nível da nave | créditos e irídio, ×1,35 por nível |
 | Desbloquear nave | créditos e cristal |
-| Nó de ramo da nave | créditos e o minério do ramo (arma: irídio; carga e nave: gelo; sorte: cristal) |
-| Nó dos ramos Frota e Coleta | tabela `OF`, ×1,6 por nível |
+| Peça da nave | 4 × custo base em créditos e o material da peça: custo × `matK` (3) ÷ preço do minério (irídio 8, gelo 3, cristal 25, sucata 4), com fator `mq` nas de sucata; ×1,45 por nível |
+| Doca 7 | tabela `OF`, ×1,6 por nível |
 | Pintura | créditos e cristal |
 | Posto | 300 + 200 por trecho em créditos, gelo e irídio |
 | Reparo | créditos por ponto de casco (`repair`) |
 
 ## Oficina
 
-Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na nave em uso, aba Frota, volta à doca) ou pelo Hangar (na nave escolhida, volta ao Hangar). Tem dois tipos de ramo:
+Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na nave em uso, aba Ferramenta, volta à doca) ou pelo Hangar (na nave escolhida, volta ao Hangar). Os ramos seguem o lugar da peça: **peça instalada na nave é da nave; o que é da estação vale para todas**. Toda nave tem as mesmas seis abas, e cada etiqueta do blueprint fica presa à parte da nave onde a peça vai:
 
-- **Ramos da nave** (`SHIPS[id].tree`): arma, carga ou Nave, Sorte. Comprados por nave, guardados em `M.s[id].tree`, liberados pelo nível da nave.
-- **Ramos globais Frota e Coleta** (`FROTA`, nós = itens de `OF` em `js/dados/oficina.js`, marcados com `fr`): valem para todas as naves, níveis em `M.up`, sem exigência de nível da nave, com pré-requisitos dentro do ramo. Aparecem em verde e entram em `rebuildShip()` depois dos ramos da nave.
+| Ramo | Onde | Peças |
+|---|---|---|
+| Ferramenta | nariz | a arma própria da nave, descrita pelo efeito na rocha e no pirata; Leitor de fendas (crítico) |
+| Reboque | popa | Cabo reforçado, Amortecedor, Cabo de aço, Porão ampliado, Guincho pesado, Gancho extra, Estabilizador de carga |
+| Casco | laterais | Blindagem, Escudo de energia, Regenerador de escudo (Vespa), Drone de escolta |
+| Motor | bocais | Tanque, Turbo, Retrofoguete; Pós-combustão (Vespa); Investida (Aríete) |
+| Prospecção | dorso | Espectrômetro (Sorte), Nanorrobôs, Compartimento nano, Drone coletor, Cápsula do nano; Varredura longa (Vespa); Prospector e Sonda de veio (Broca) |
+| Doca 7 | fora da nave | Rede de radar → Sonda de levantamento; Seguro de carga; Raio trator → Rota comercial |
 
-Frota: Blindagem (7 níveis, casco +23) → Escudo → Drone de escolta; Blindagem → Seguro de carga; Tanque (5 níveis, combustível +28) → Turbo (4 níveis, propulsão +12%); Radar (3 níveis: ameaças, contêineres, minério) → Sonda de prospecção. Coleta: tabela abaixo.
+- **Peças da nave** (`js/dados/pecas.js` e `js/dados/naves.js`): compradas em cada nave, guardadas em `M.s[id].tree` (um id por nível). A classe decide quais peças existem e quantos níveis cada uma tem (`kit`); cada nível abre com o nível da nave, espaçado do nível de entrada da peça até 10 (`pLvs`). Pardal equilibrada; Mula e Cargueiro carga; Broca prospecção; Aríete casco e impacto; Vespa exploração, combate e escudo.
+- **Doca 7** (`DOCA`, nós = itens de `OF` em `js/dados/oficina.js`, marcados com `fr`): vale para todas as naves, níveis em `M.up`, sem exigência de nível da nave. Aparece em verde, com a etiqueta saindo da nave pela borda do blueprint.
+- O detalhe de cada peça mostra o efeito, o valor de hoje e o do próximo nível na nave aberta (`v` do nó, calculado por `shipP`), e uma linha de catálogo (`h`) com o contexto da peça.
 
-Casco, tanque, propulsor, guindaste, ganchos extras, porões e lastro das naves e o ramo Sensores foram fundidos nesses itens (ver `docs/decisoes.md`). Item com `flag` desligada some da Oficina e perde o efeito; o nível comprado fica guardado. Um nó cujo pré-requisito está com a flag desligada fica liberado.
+Item com `flag` desligada some da Oficina e perde o efeito; o nível comprado fica guardado. Um nó cujo pré-requisito está com a flag desligada, ou não existe naquela nave, fica liberado.
+
+**Varredura longa** (Vespa, flag `varre`): no nível 1 o mapa mostra a riqueza de cada trecho; no nível 2, também os blocos com contêiner fechado (`chBox`: corpos se o bloco está carregado, o save se foi mexido, o mesmo sorteio de `chGen` se nunca foi).
 
 ## Coleta
 
 Melhorias para coletar mais, todas pagas: nada disso vem por padrão. Sem a compra, a nave e a doca se comportam como antes. Cada uma tem flag no grupo "Coleta" das configurações.
 
-Todas ficam no ramo Coleta da Oficina. Pré-requisitos: Porão → Guincho → Gancho; Porão → Estabilizador; Compartimento nano → Drone coletor → Cápsula; Raio trator → Rota comercial.
+Porão, guincho, gancho e estabilizador ficam no ramo Reboque de cada nave; compartimento, drone coletor e cápsula, na Prospecção; raio trator e rota comercial, na Doca 7. Pré-requisitos: Porão → Guincho → Gancho; Porão → Estabilizador; Nanorrobôs → Compartimento nano → Cápsula; Nanorrobôs → Drone coletor; Raio trator → Rota comercial. Os níveis máximos abaixo são os da classe que vai mais longe; as outras têm menos (ver `kit` em `js/dados/naves.js`).
 
 | Melhoria | Níveis | Efeito |
 |---|---|---|
-| Porão ampliado | 6 | capacidade +30 t por nível |
-| Guincho pesado | 4 | fragmento máximo +16 t por nível |
-| Gancho da frota | 4 | +1 fragmento no cabo por nível |
-| Estabilizador de carga | 4 | a carga pesa 20% menos na aceleração por nível (`cargoK`, mínimo 0,25) |
-| Cápsula do nano | 3 | compartimento cheio vai sozinho à doca, perdendo `capsLoss`% (30) menos 10 por nível; uma cápsula a cada `capsCd` s (20) |
-| Drone coletor | 4 | um drone por nível busca peças soltas pequenas (até 8 + 4 × nível t) a até 420 da nave e põe no compartimento; sem nanorrobôs, o compartimento é o menor (30 t) |
+| Porão ampliado | até 6 (Cargueiro) | capacidade +30 t por nível |
+| Guincho pesado | até 4 | fragmento máximo +16 t por nível |
+| Gancho extra | até 4 (Mula) | +1 fragmento no cabo por nível |
+| Estabilizador de carga | até 4 | a carga pesa 0,2 a menos na aceleração por nível (`cargoK`, mínimo 0,25) |
+| Cápsula do nano | até 3 | compartimento cheio vai sozinho à doca, perdendo `capsLoss`% (30) menos 10 por nível; uma cápsula a cada `capsCd` s (20) |
+| Drone coletor | até 4 | um drone por nível busca peças soltas pequenas (até 8 + 4 × nível t) a até 420 da nave e põe no compartimento; sem nanorrobôs, o compartimento é o menor (30 t) |
 | Raio trator da doca | 3 | a doca ou posto mais próximo puxa e entrega peças soltas já quebradas (alcance 260/360/460 além da borda, até 35/55/80 t, 2/4/6 peças por vez: mantém as que já puxa e completa com as mais próximas). Pega também a peça solta em movimento (arremessada), menos a que já vai acertar a doca; peça pesada demais mostra um aviso. A velocidade é guiada rumo ao centro (parâmetro `tratV`), então a peça não orbita; um feixe liga a doca a cada peça puxada. Só nos blocos carregados, perto da nave |
 | Rota comercial | 4 | um drone cargueiro por nível, nos trechos 2, 3, 4 e 5, em sequência. A cada `rotaCd` s (45) de jogo, recolhe até `rotaT` t (60) de peças soltas (reveladas, sem contêiner) dos blocos salvos e não carregados do trecho, da menor para a maior, e envia à doca. Não minera asteroide intacto, não mexe perto da nave e não trabalha com o jogo fechado |
 

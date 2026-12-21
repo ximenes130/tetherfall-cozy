@@ -8,9 +8,9 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 const C={WW:5200,WH:3600,dock:{x:380,y:1800,r:120},thrust:260,maxV:430,shotV:760,fuel:100,thrustCost:4,brakeCost:6,brakeDec:340,hull:100,shipR:14,shipM:100,hookR:110,slots:3,maxFrag:70,cap:150,crackV:90,fluxN:6,fluxDur:6,fluxSlow:0.6,fluxMult:1.5,taxBase:400,taxG:1.32,turns:7,maxFail:3,repairCost:4,rerollBase:20};
 const MATS={rock:{n:'Rocha',p:1,c:'#c9bfb0',f:'#6e665c'},ice:{n:'Gelo',p:3,c:'#7fd8ff',f:'#2d5d75'},iri:{n:'Irídio',p:8,c:'#c3a6ff',f:'#4b3a75'},cry:{n:'Cristal',p:25,c:'#ff5fd2',f:'#6e2160'},wreck:{n:'Destroço',p:4,c:'#ffb070',f:'#4a3328'},box:{n:'Contêiner',p:0,c:'#ffd166',f:'#5a4614'}};
 const wSuc=b=>Math.floor(b.m/5*crackK(b));
-const DEF_F={hudShip:false,hudCargo:false,hudLuck:false,n3d:true,lowpoly:true,sector:true,scene:true,ambient:true,box:true,vein:true,crit:true,crackSplit:true,sorte:true,throw:true,kin:true,shieldc:true,cover:true,damp:true,ads:true,ad1:true,ad3:true,hangar:true,excl:true,colCarga:true,colEstab:true,colCaps:true,colRota:true,colDrone:true,colTrator:true,sfxWav:true,musPerigo:true,musDuck:true,audPlay:true,intro:true};
+const DEF_F={hudShip:false,hudCargo:false,hudLuck:false,n3d:true,lowpoly:true,sector:true,scene:true,ambient:true,box:true,vein:true,crit:true,crackSplit:true,sorte:true,throw:true,kin:true,shieldc:true,cover:true,damp:true,ads:true,ad1:true,ad3:true,hangar:true,excl:true,colCarga:true,colEstab:true,colCaps:true,colRota:true,colDrone:true,colTrator:true,varre:true,sfxWav:true,musPerigo:true,musDuck:true,audPlay:true,intro:true};
 const FORCE_HANGAR=true;
-const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:3,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,capsLoss:30,capsCd:20,rotaCd:45,rotaT:60,tratV:240,musVol:55,sfxVol:80,introT:2.2};
+const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:3,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,matK:3,shRegen:4,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,capsLoss:30,capsCd:20,rotaCd:45,rotaT:60,tratV:240,musVol:55,sfxVol:80,introT:2.2};
 const S={autoBrake:false,gravity:true,hitbox:false,sound:true,music:true,shakeOn:true,vib:true,f:{...DEF_F},r:{...DEF_R}};
 try{const sv=ldJ('tf_s',{});Object.assign(S,sv,{f:{...DEF_F,...(sv.f||{})},r:{...DEF_R,...(sv.r||{})}});if((sv.v||0)<2){S.r.dropP=DEF_R.dropP;S.r.dropCd=DEF_R.dropCd}if((sv.v||0)<3){S.r.nanoRate=DEF_R.nanoRate;S.r.nanoCapK=DEF_R.nanoCapK}if((sv.v||0)<4)S.r.nanoPen=DEF_R.nanoPen;if((sv.v||0)<6){S.r.towBase=DEF_R.towBase;S.r.towK=DEF_R.towK;S.r.treeK=DEF_R.treeK}for(const k in S.r)if(!(k in DEF_R))delete S.r[k];for(const k in S.f)if(!(k in DEF_F))delete S.f[k];delete S.turnDur;S.v=7}catch(e){}S.f.hangar=true;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +38,8 @@ const FLAGS=[
   ['ad1','1 · Dobrar créditos da viagem','a'],
   ['ad3','3 · Reparo completo grátis','a'],
   ['excl','Escolhas exclusivas na árvore (só Pardal, por enquanto)','m'],
-  ['colCarga','Oficina, ramo Coleta: porão, guincho e gancho da frota','c'],
+  ['varre','Varredura longa da Vespa: riqueza dos trechos e contêineres no mapa','m'],
+  ['colCarga','Oficina, ramo Reboque: porão, guincho e gancho extra','c'],
   ['colEstab','Estabilizador de carga: o peso atrapalha menos a aceleração','c'],
   ['colCaps','Cápsula do nano: compartimento cheio vai sozinho para a doca','c'],
   ['colRota','Rota comercial: drone cargueiro recolhe peças soltas nos trechos','c'],
@@ -54,7 +55,8 @@ const PARS=[
   ['r3q','Naves 3D: resolução da camada (fração da tela)',.5,1,.25,'n3d','Identidade visual'],
   ['introT','Abertura: duração da descida da câmera (s)',.5,5,.1,'intro'],
   ['costK','Custo de níveis, naves, Oficina e postos (×)',.25,5,.25,null,'Progressão'],
-  ['treeK','Custo da árvore de módulos (×)',.25,5,.25,null],
+  ['treeK','Custo das peças da nave (×)',.25,5,.25,null],
+  ['matK','Peças da nave: material por custo (minério = custo × fator ÷ preço do minério)',.5,10,.5,null],
   ['beltW','Comprimento do cinturão em blocos de 1.600 (vale no próximo cinturão)',10,80,5,null,'Cinturão'],
   ['beltH','Largura do cinturão em blocos (vale no próximo cinturão)',2,8,1,null],
   ['regW','Comprimento de cada trecho em blocos (vale no próximo cinturão)',2,10,1,null],
@@ -91,6 +93,7 @@ const PARS=[
   ['kinK','Força do dano cinético (×)',0,5,.25,'kin'],
   ['dampK','Amortecedor: redução do impacto (%)',0,90,5,'damp'],
   ['intact','Entrega intacta: bônus (%)',0,100,5,'damp'],
+  ['shRegen','Regenerador de escudo: recarga por nível (por segundo)',1,20,1,null,'Casco'],
   ['capsLoss','Cápsula do nano: perda no nível 1 (%; −10 por nível)',0,90,5,'colCaps','Coleta'],
   ['capsCd','Cápsula do nano: intervalo entre envios (s)',0,120,5,'colCaps'],
   ['rotaCd','Rota comercial: intervalo entre remessas (s)',10,300,5,'colRota'],
