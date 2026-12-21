@@ -34,40 +34,45 @@ Quatro moedas além dos créditos, todas persistentes em `M`:
 | Destroço de pirata | créditos e sucata |
 | Contêiner | prêmios (créditos, minérios, sucata, nível de Oficina) |
 
-Custos (todos multiplicados por `costK`; a árvore também por `treeK`):
+Custos (todos multiplicados por `costK`; os ramos da nave também por `treeK`):
 
 | Compra | Custo |
 |---|---|
 | Nível da nave | créditos e irídio, ×1,35 por nível |
 | Desbloquear nave | créditos e cristal |
-| Nó da árvore | créditos e o minério do ramo (arma: irídio; carga e nave: gelo; sorte e sensores: cristal) |
-| Oficina | tabela `OF`, ×1,6 por nível |
+| Nó de ramo da nave | créditos e o minério do ramo (arma: irídio; carga e nave: gelo; sorte: cristal) |
+| Nó dos ramos Frota e Coleta | tabela `OF`, ×1,6 por nível |
 | Pintura | créditos e cristal |
 | Posto | 300 + 200 por trecho em créditos, gelo e irídio |
 | Reparo | créditos por ponto de casco (`repair`) |
 
 ## Oficina
 
-Melhorias globais (`js/dados/oficina.js`), valem para toda nave e entram em `rebuildShip()` depois da árvore: tanque, blindagem, turbo, seguro de carga, compartimento nano, escudo, sonda de prospecção, radar de minério e drone de escolta, mais as de coleta (abaixo). Item com `flag` desligada some da Oficina e perde o efeito; o nível comprado fica guardado.
+Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na nave em uso, aba Frota, volta à doca) ou pelo Hangar (na nave escolhida, volta ao Hangar). Tem dois tipos de ramo:
+
+- **Ramos da nave** (`SHIPS[id].tree`): arma, carga ou Nave, Sorte. Comprados por nave, guardados em `M.s[id].tree`, liberados pelo nível da nave.
+- **Ramos globais Frota e Coleta** (`FROTA`, nós = itens de `OF` em `js/dados/oficina.js`, marcados com `fr`): valem para todas as naves, níveis em `M.up`, sem exigência de nível da nave, com pré-requisitos dentro do ramo. Aparecem em verde e entram em `rebuildShip()` depois dos ramos da nave.
+
+Frota: Blindagem (7 níveis, casco +23) → Escudo → Drone de escolta; Blindagem → Seguro de carga; Tanque (5 níveis, combustível +28) → Turbo (4 níveis, propulsão +12%); Radar (3 níveis: ameaças, contêineres, minério) → Sonda de prospecção. Coleta: tabela abaixo.
+
+Casco, tanque, propulsor, guindaste, ganchos extras, porões e lastro das naves e o ramo Sensores foram fundidos nesses itens (ver `docs/decisoes.md`). Item com `flag` desligada some da Oficina e perde o efeito; o nível comprado fica guardado. Um nó cujo pré-requisito está com a flag desligada fica liberado.
 
 ## Coleta
 
 Melhorias para coletar mais, todas pagas: nada disso vem por padrão. Sem a compra, a nave e a doca se comportam como antes. Cada uma tem flag no grupo "Coleta" das configurações.
 
-| Melhoria | Onde | Efeito |
+Todas ficam no ramo Coleta da Oficina. Pré-requisitos: Porão → Guincho → Gancho; Porão → Estabilizador; Compartimento nano → Drone coletor → Cápsula; Raio trator → Rota comercial.
+
+| Melhoria | Níveis | Efeito |
 |---|---|---|
-| Porão ampliado | Oficina, 4 níveis | capacidade +30 t por nível |
-| Guincho pesado | Oficina, 3 níveis | fragmento máximo +12 t por nível |
-| Gancho da frota | Oficina, 2 níveis | +1 fragmento no cabo por nível |
-| Estabilizador de carga | Oficina, 3 níveis | a carga pesa 20% menos na aceleração por nível (`cargoK`, mínimo 0,25) |
-| Cápsula do nano | Oficina, 3 níveis | compartimento cheio vai sozinho à doca, perdendo `capsLoss`% (30) menos 10 por nível; uma cápsula a cada `capsCd` s (20) |
-| Drone coletor | Oficina, 3 níveis | um drone por nível busca peças soltas pequenas (até 8 + 4 × nível t) a até 420 da nave e põe no compartimento; sem nanorrobôs, o compartimento é o menor (30 t) |
-| Raio trator da doca | Oficina, 3 níveis | a doca ou posto mais próximo puxa e entrega peças soltas já quebradas (alcance 260/360/460 além da borda, até 35/55/80 t, 2/4/6 peças por vez: mantém as que já puxa e completa com as mais próximas). Pega também a peça solta em movimento (arremessada), menos a que já vai acertar a doca; peça pesada demais mostra um aviso. A velocidade é guiada rumo ao centro (parâmetro `tratV`), então a peça não orbita; um feixe liga a doca a cada peça puxada. Só nos blocos carregados, perto da nave |
-| Rota comercial | Oficina, 4 níveis | um drone cargueiro por nível, nos trechos 2, 3, 4 e 5, em sequência. A cada `rotaCd` s (45) de jogo, recolhe até `rotaT` t (60) de peças soltas (reveladas, sem contêiner) dos blocos salvos e não carregados do trecho, da menor para a maior, e envia à doca. Não minera asteroide intacto, não mexe perto da nave e não trabalha com o jogo fechado |
-| Porão de rebocador | árvore da Mula, nível 6 | capacidade +60 t |
-| Lastro inteligente | árvore da Mula, nível 8 | a carga pesa 30% menos na aceleração |
-| Porão expandido | árvore do Cargueiro, nível 5 | capacidade +80 t |
-| Drone coletor de bordo | árvore do Cargueiro, nível 7 | +1 drone coletor, peças até 12 t |
+| Porão ampliado | 6 | capacidade +30 t por nível |
+| Guincho pesado | 4 | fragmento máximo +16 t por nível |
+| Gancho da frota | 4 | +1 fragmento no cabo por nível |
+| Estabilizador de carga | 4 | a carga pesa 20% menos na aceleração por nível (`cargoK`, mínimo 0,25) |
+| Cápsula do nano | 3 | compartimento cheio vai sozinho à doca, perdendo `capsLoss`% (30) menos 10 por nível; uma cápsula a cada `capsCd` s (20) |
+| Drone coletor | 4 | um drone por nível busca peças soltas pequenas (até 8 + 4 × nível t) a até 420 da nave e põe no compartimento; sem nanorrobôs, o compartimento é o menor (30 t) |
+| Raio trator da doca | 3 | a doca ou posto mais próximo puxa e entrega peças soltas já quebradas (alcance 260/360/460 além da borda, até 35/55/80 t, 2/4/6 peças por vez: mantém as que já puxa e completa com as mais próximas). Pega também a peça solta em movimento (arremessada), menos a que já vai acertar a doca; peça pesada demais mostra um aviso. A velocidade é guiada rumo ao centro (parâmetro `tratV`), então a peça não orbita; um feixe liga a doca a cada peça puxada. Só nos blocos carregados, perto da nave |
+| Rota comercial | 4 | um drone cargueiro por nível, nos trechos 2, 3, 4 e 5, em sequência. A cada `rotaCd` s (45) de jogo, recolhe até `rotaT` t (60) de peças soltas (reveladas, sem contêiner) dos blocos salvos e não carregados do trecho, da menor para a maior, e envia à doca. Não minera asteroide intacto, não mexe perto da nave e não trabalha com o jogo fechado |
 
 O mapa mostra um losango verde nos trechos com rota comercial, as toneladas enviadas e, no próximo trecho da sequência, que a rota está disponível na Oficina.
 

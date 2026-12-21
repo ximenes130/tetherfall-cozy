@@ -14,16 +14,18 @@ test('entrega: rocha vira créditos, gelo vai para o estoque', async ({ page }) 
   expect(r.ice).toBeGreaterThan(0);
 });
 
-test('Oficina: comprar desconta o custo e melhora a nave', async ({ page }) => {
+test('Oficina pela doca: abre no ramo Frota, comprar desconta o custo e melhora a nave', async ({ page }) => {
   await boot(page);
   await startGame(page);
   await rich(page);
   await toDock(page);
   const f0 = await page.evaluate(() => TF.G.P.fuelMax);
   await page.click('#bDkOf');
-  await page.click('#ofList [data-i="0"]');
+  expect(await page.evaluate(() => document.querySelector('#treeTabs .pcol.on b').textContent)).toBe('Frota');
+  await page.click('#treeBox [data-id="tanque"]');
+  await page.click('#bTreeBuy');
   const r = await page.evaluate(() => ({ f: TF.G.P.fuelMax, lv: TF.M.up.tanque, cr: TF.M.cr }));
-  expect(r.f).toBe(f0 + 25);
+  expect(r.f).toBe(f0 + 28);
   expect(r.lv).toBe(1);
   expect(r.cr).toBeLessThan(100000);
 });

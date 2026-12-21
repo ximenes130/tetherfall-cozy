@@ -64,6 +64,15 @@ A tela inicial ainda era a do roguelike (neon, piratas atirando, meteoros em cha
 - **Junto**: ícone do app, textos da abertura e transição ao começar (a câmera desce até a nave).
 - Fora desta etapa: levar a paleta para doca, Hangar e Oficina, e música de menu.
 
+## Oficina e árvore fundidas (2026-12-21)
+
+Havia dois sistemas de upgrade paralelos (Oficina global em lista e árvore por nave), com vários efeitos repetidos. Decisões do Luiz:
+
+- **Tela única**: a árvore virou a Oficina. Os itens da antiga Oficina são ramos globais, **Frota** e **Coleta**, presentes na árvore de toda nave; o que se compra neles vale para todas. Dois ramos em vez de um para caber no celular.
+- **Duplicatas fundidas**: casco, tanque, propulsor, guindaste, ganchos extras, porões da Mula e do Cargueiro, lastro, drone coletor de bordo e o ramo Sensores saíram das naves. O item global que ficou ganhou os níveis dos absorvidos, com o efeito por nível recalculado para o total ficar perto do antigo.
+- **Ficam como identidade de nave**: Esquiva e Pós-combustão da Vespa, Trevo e Prospector (Sorte é outro mecanismo que a Sonda).
+- **Save apagado**: o jogo não foi publicado, então não há migração; a versão do save subiu para 3.
+
 ## Cenário
 
 - Bioma é **só visual**.

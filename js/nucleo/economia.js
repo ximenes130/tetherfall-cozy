@@ -27,7 +27,7 @@ const cK=()=>S.r.costK;
 const lvC=lv=>({cr:r5(80*Math.pow(1.35,lv-1)*cK()),iri:Math.ceil(8*Math.pow(1.35,lv-1)*cK())});
 const unlockC=id=>{const r=SHIPS[id].req.rep;return{cr:r5(r*4*cK()),cry:Math.ceil(r/10*cK())}};
 const livC=c=>c?{cr:r5(c*4*cK()),cry:Math.ceil(c/25*cK())}:{};
-/* árvore: cada ramo pede um minério (arma: irídio; carga e nave: gelo; sorte e sensores: cristal) */
-const BRM={arma:'iri',aux:'ice',nave:'ice',sorte:'cry',sens:'cry'};
-function nodeC(nd){const i=TREE.findIndex(t=>t.nodes.includes(nd)),br=i<0?'aux':TBR(TREE[i],i),m=BRM[br],c=(nd.cs?nd.cs[Math.min(tLv(nd.id),nd.cs.length-1)]:nd.c)*S.r.treeK;
+/* árvore: cada ramo da nave pede um minério (arma: irídio; carga e nave: gelo; sorte: cristal); ramos globais usam a tabela OF */
+const BRM={arma:'iri',aux:'ice',nave:'ice',sorte:'cry'};
+function nodeC(nd){if(nd.fr)return ofC(nd);const i=TREE.findIndex(t=>t.nodes.includes(nd)),br=i<0?'aux':TBR(TREE[i],i),m=BRM[br],c=(nd.cs?nd.cs[Math.min(tLv(nd.id),nd.cs.length-1)]:nd.c)*S.r.treeK;
  return{cr:r5(c*4),[m]:Math.ceil(m==='cry'?c/6:m==='iri'?c/3:c)}}

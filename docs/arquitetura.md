@@ -14,10 +14,10 @@ Camadas, na ordem de carga:
 
 | Pasta | Papel |
 |---|---|
-| `nucleo/`, `dados/` | configuração, tabelas (módulos, naves, Oficina), progresso e economia |
+| `nucleo/`, `dados/` | configuração, tabelas (módulos, naves, ramos globais da Oficina), progresso e economia |
 | `jogo/` | estado do jogo, física, cabo, coleta automática (drones coletores, raio trator, cápsula, rota comercial), armas, piratas, entrada, áudio, `step` |
 | `mundo/` | cinturão contínuo: save do mundo, trechos, blocos e postos |
-| `telas/` | telas em HTML: fluxo e doca, árvore, configurações, Hangar, Oficina, mapa, fim, anúncios |
+| `telas/` | telas em HTML: fluxo e doca, Oficina (árvore da nave e ramos globais), configurações, Hangar, mapa, fim, anúncios |
 | `render/`, `hud/` | desenho no canvas 2D e HUD |
 | `gen/`, `visual/`, `tres/` | gerador de naves, setor, Three.js (naves, hangar, estação) |
 | `cenario/` | biomas, céu, astros, estruturas, ambiente |
@@ -38,7 +38,7 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 | Objeto | O que guarda | Persistência |
 |---|---|---|
 | `S` | configurações: `S.f` (flags), `S.r` (parâmetros) | `localStorage[KP+'tf_s']` |
-| `M` | progresso do jogador: créditos (`cr`), estoque (`inv`: gelo, irídio, cristal, sucata), naves (`M.s[id]`: nível, árvore, semente, pintura), nave escolhida (`sel`), Oficina (`up`), pinturas | `localStorage[KP+'tf_meta']` |
+| `M` | progresso do jogador: créditos (`cr`), estoque (`inv`: gelo, irídio, cristal, sucata), naves (`M.s[id]`: nível, árvore, semente, pintura), nave escolhida (`sel`), níveis dos ramos globais Frota e Coleta (`up`), pinturas; versão `v:3` (save de versão anterior é descartado) | `localStorage[KP+'tf_meta']` |
 | `BT` | o cinturão: semente, tamanho, blocos mexidos, progresso, massa inicial, postos, nave (posição, combustível, casco e compartimento dos nanorrobôs) e telemetria (`st`: tempo por trecho, ganho total e por origem `o`, toneladas da rota comercial `rt`, gasto por categoria) | `localStorage[KP+'tf_belt']` |
 | `T` | telemetria de anúncios (exportável em CSV, junto com a do cinturão) | `localStorage[KP+'tf_ads']` |
 | `G` | jogo em andamento: nave, corpos carregados, piratas, cabo, viagem atual, trecho da câmera (`G.sec`) | só memória (recriado de `M` e `BT`) |
@@ -51,7 +51,7 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 1. Início: "Começar" ou "Continuar" chama `startWorld()`, que lê `BT` (ou cria um cinturão), monta a nave com `rebuildShip()` e põe a nave onde ela parou.
 2. Loop: `step(dt)` simula (nave, corpos, contato, doca, coleta automática em `stepCollect`, tiros, piratas, meteoros) e termina em `stepWorld`, que carrega e descarrega blocos, atualiza progresso, posto mais próximo e trecho. `render()` desenha.
 3. Ancorar (`anchor`): entrega, reabastece, grava `M` e `BT`, abre a doca (ou o contêiner).
-4. Doca: Hangar (níveis, naves, árvore, pinturas), Oficina, mapa (postos e viagem rápida) e partir. Cada compra chama `rebuildShip()` se mexe na nave em uso.
+4. Doca: Hangar (níveis, naves, pinturas e Oficina da nave escolhida), Oficina (nave em uso, aba Frota), mapa (postos e viagem rápida) e partir. Cada compra chama `rebuildShip()` se mexe na nave em uso.
 5. Cinturão 100%: tela final; "Novo cinturão" apaga só `BT`.
 
 ## Configurações
@@ -68,7 +68,7 @@ No deploy, `scripts/build-site.sh` acrescenta `?v=<commit>` aos endereços de `j
 
 ## Ganchos de teste (`window.TF`)
 
-Getters para `G`, `M`, `S`, `BT`, `SL`, `mode`; constantes `C` e `BS`; funções de mundo (`chGen`, `chK`, `stepWorld`, `regAt`, `nearDock`, `saveBT`, `buildPost`, `travelTo`), de economia (`gainOf`, `canPay`, `pay`, `lvC`, `nodeC`, `ofC`, `postC`), de telas (`openDock`, `openHangar`, `openOf`, `openMap`, `openEnd`, `playGame`, `newBelt`) de jogo (`anchor`, `deliver`, `hook`, `crack`, `shatter`, `spawnWave`) e de áudio (`AUD`, `sfx`, `musWant`, `musSync`, `MUS`, `SFXL`). Use nos testes e na depuração pelo console.
+Getters para `G`, `M`, `S`, `BT`, `SL`, `mode`; constantes `C` e `BS`; funções de mundo (`chGen`, `chK`, `stepWorld`, `regAt`, `nearDock`, `saveBT`, `buildPost`, `travelTo`), de economia (`gainOf`, `canPay`, `pay`, `lvC`, `nodeC`, `ofC`, `postC`), de telas (`openDock`, `openHangar`, `openTree`, `openMap`, `openEnd`, `playGame`, `newBelt`) de jogo (`anchor`, `deliver`, `hook`, `crack`, `shatter`, `spawnWave`) e de áudio (`AUD`, `sfx`, `musWant`, `musSync`, `MUS`, `SFXL`). Use nos testes e na depuração pelo console.
 
 ## Ambientes
 

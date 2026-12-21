@@ -1,6 +1,6 @@
 # Tetherfall Cozy: contexto para o Claude Code
 
-Cozy game mobile de mineração espacial com upgrades, em paisagem. O jogador pilota uma nave, reboca asteroides com um cabo até a doca e limpa, no seu ritmo, um cinturão inteiro e contínuo. Rocha vira créditos; gelo, irídio, cristal e sucata vão para o estoque e pagam níveis, naves, árvore de módulos, Oficina e postos, comprados na doca a qualquer hora. Sem prazo, cota ou fim por falha. Nasceu como cópia do Tetherfall (roguelike por contratos); regras em `docs/cinturao.md`. Este repositório é a **prova de conceito das mecânicas**: o objetivo é testar ideias rápido, medir e decidir o que fica.
+Cozy game mobile de mineração espacial com upgrades, em paisagem. O jogador pilota uma nave, reboca asteroides com um cabo até a doca e limpa, no seu ritmo, um cinturão inteiro e contínuo. Rocha vira créditos; gelo, irídio, cristal e sucata vão para o estoque e pagam níveis, naves, Oficina (árvore de módulos da nave mais os ramos globais) e postos, comprados na doca a qualquer hora. Sem prazo, cota ou fim por falha. Nasceu como cópia do Tetherfall (roguelike por contratos); regras em `docs/cinturao.md`. Este repositório é a **prova de conceito das mecânicas**: o objetivo é testar ideias rápido, medir e decidir o que fica.
 
 Dono do projeto: Luiz. Toda comunicação em **português do Brasil**, prosa enxuta e direta, sem travessão (—) e sem frases de enchimento. Isso vale para textos do jogo, commits, PRs e docs.
 
@@ -37,7 +37,7 @@ Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js
 
 ## Arquitetura
 
-`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 54 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
+`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 53 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
 
 Onde está cada coisa (ordem de carga):
 
@@ -47,13 +47,13 @@ Onde está cada coisa (ordem de carga):
 | `js/nucleo/persistencia.js` | `KP` e `ldJ`/`svJ`: único acesso ao `localStorage` |
 | `js/nucleo/config.js` | `$`, canvas, `C`, `MATS`, flags e parâmetros (`DEF_F`, `DEF_R`, `S`, `FLAGS`, `PARS`) |
 | `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
-| `js/dados/oficina.js` | melhorias globais da Oficina (`OF`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`), com flag por item |
-| `js/dados/naves.js` | árvores de módulos (`TREE_*`), as 6 naves (`SHIPS`) |
+| `js/dados/oficina.js` | ramos globais da Oficina, Frota e Coleta (`OF`, `FROTA`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`), com flag e pré-requisito por item |
+| `js/dados/naves.js` | ramos de módulos de cada nave (`TREE_*`, mais `FROTA` no fim), as 6 naves (`SHIPS`) |
 | `js/dados/audio.js` | faixas da trilha (`MUS`, biomas `MUSB`, perigo `MUSP`) e efeitos (`SFXL`: ganho, vozes, variação, abaixa a música) |
 | `js/nucleo/meta.js` | progresso do jogador `M` (`M0`, créditos, estoque, naves, Oficina) e `saveM` |
 | `js/nucleo/economia.js` | moedas (`ORE`), ganho por corpo (`gainOf`), `canPay`/`pay`/`spend`, custos (`lvC`, `unlockC`, `livC`, `nodeC`), `walletHtml`, `costHtml` |
 | `js/render/nave2d.js` | nave em 2D (`SHP`, `drawShip`) |
-| `js/jogo/auxiliares.js` | efeitos de módulo (`magR`, `magM`, `nanoCap`), níveis da árvore (`tLv`, `nMax`) |
+| `js/jogo/auxiliares.js` | efeitos de módulo (`magR`, `magM`, `nanoCap`), níveis da árvore (`tLv`, `ndLv`, `nMax`) |
 | `js/hud/icones.js` | ícones SVG (`svgIc`, `ICIMG`) |
 | `js/jogo/geometria.js` | polígonos, corpos (`rockPoly`, `mkBody`), materiais (`matW`, `pickMat`), `crackK`, `value` |
 | `js/jogo/estado.js` | `G`, `mode`, `rebuildShip` (base, nível, árvore, Oficina), `startWorld` (retoma o cinturão), `spawnBox` |
@@ -71,10 +71,9 @@ Onde está cada coisa (ordem de carga):
 | `js/jogo/entrada.js` | toque, teclado e mouse (`inp`, `readInput`, mira assistida) |
 | `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepCollect`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
 | `js/telas/fluxo.js` | `show`, `setMode`, início (`playGame`, `newBelt`), menu da doca (`openDock`) |
-| `js/telas/arvore.js` | árvore de módulos |
+| `js/telas/arvore.js` | Oficina: árvore da nave e ramos globais (`openTree`, `paintTree`, compra) |
 | `js/telas/config.js` | ajuda e tela de configurações |
 | `js/telas/hangar.js` | `openHangar`, `paintHangar`: níveis, naves, troca de nave, pinturas |
-| `js/telas/oficina.js` | `openOf`, `paintOf` |
 | `js/telas/mapa.js` | mapa do cinturão (`openMap`, `paintMap`), construir posto e viajar |
 | `js/telas/fim.js` | cinturão completo (`openEnd`), `nextBelt` |
 | `js/telas/anuncios.js` | anúncios simulados, telemetria (`T` e `beltTel`), sessão, CSV |
@@ -98,7 +97,7 @@ Onde está cada coisa (ordem de carga):
 | `js/render/render.js` | `render()` em camadas: `drawField`, `drawBodies`, `drawTether`, `drawHostiles`, `drawPlayer`, `drawEffects`, `drawHudTop`, `drawMinimap`, `drawTouch`, `syncHud` |
 | `js/main.js` | layout, `resize`, laço `frame` (temporizadores em `tickTimers`), `window.TF`, chamada dos `init*()`, início |
 
-CSS, carregado nesta ordem: `css/base.css` (elementos e botões genéricos), `css/hud.css` (controles de toque, doca, toast, briefing), `css/telas.css` (início, ajuda, doca, Oficina, mapa, anúncios, configurações, carteira e custos, animações de sorte), `css/hangar.css` (hangar, pinturas), `css/arvore.css` (árvore de módulos, contêiner).
+CSS, carregado nesta ordem: `css/base.css` (elementos e botões genéricos), `css/hud.css` (controles de toque, doca, toast, briefing), `css/telas.css` (início, ajuda, doca, Oficina, mapa, anúncios, configurações, carteira e custos, animações de sorte), `css/hangar.css` (hangar, pinturas), `css/arvore.css` (Oficina e árvore de módulos, contêiner).
 
 Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/cinturao.md` e `docs/identidade-visual.md`.
 

@@ -61,7 +61,7 @@
     <section><h3>Trechos</h3><ul class="facts"><li>o cinturão é uma faixa longa, dividida em <b>trechos</b> com céu, nome e regras próprios</li><li>mais adiante, mais <b>irídio e cristal</b> e asteroides maiores</li><li>o mapa (doca ou pausa) mostra o que já foi limpo e o perigo de cada trecho</li><li>trecho calmo não tem piratas; trecho com perigo paga melhor</li></ul></section>
     <section><h3>Perigos</h3><ul class="threats"><li><i style="--c:#ff5a4f"></i>Batedor <small>tiro, corta o cabo</small></li><li><i style="--c:#ff9a3c"></i>Caçador <small>laser com aviso</small></li><li><i style="--c:#e0559a"></i>Fragata <small>mísseis teleguiados</small></li><li><i style="--c:#ff3355"></i>Couraçado <small>tudo isso</small></li><li><i style="--c:#ffcf7a;border-radius:50%"></i>Meteoros <small>em alguns trechos (veja o mapa), também mineráveis</small></li></ul><p class="hn">Piratas só aparecem nos trechos marcados no mapa. Batidas fortes trincam a carga: −<span id="ckL">10</span>% por trinca; na <span id="ckM">4</span>ª ela se parte em pedaços que ainda dá para buscar.</p></section>
     <section><h3>Doca</h3><ul class="facts"><li>entrega a carga e <b>reabastece</b> sozinha</li><li><b>ANCORAR</b>: reparo (<span id="repTxt">3</span> cr/pt), contêineres, Hangar e Oficina</li><li>sem combustível ou com o casco destruído, a nave volta à doca; a <b>carga fica onde estava</b></li></ul></section>
-    <section><h3>Progressão</h3><div class="prog"><div><b>Hangar</b><small>créditos e irídio · níveis e naves</small></div><div><b>Árvore</b><small>créditos e o minério do ramo · por nave</small></div><div><b>Oficina</b><small>vale para toda a frota</small></div></div></section>
+    <section><h3>Progressão</h3><div class="prog"><div><b>Hangar</b><small>créditos e irídio · níveis e naves</small></div><div><b>Oficina</b><small>ramos da nave e ramos Frota e Coleta, que valem para todas</small></div></div></section>
     <section><h3>Truques</h3><ul class="facts"><li><b>Fluxo</b>: quebre sem errar tiro</li><li>solte a carga no embalo para <b>arremessar</b></li><li>a carga bloqueia tiros; rochas bloqueiam laser</li><li><b>contêineres</b> dourados escondem prêmios</li></ul></section>
     <section id="hInst"><h3>Instalar no celular</h3><div class="ctl2"><div data-os="and"><em>Android (Chrome)</em>1. toque no menu <span class="k">⋮</span><br>2. <span class="k">Instalar app</span> ou <span class="k">Adicionar à tela inicial</span><br>3. confirme em <span class="k">Instalar</span></div><div data-os="ios"><em>iPhone e iPad (Safari)</em>1. toque em <span class="k">Compartilhar</span> (quadrado com seta)<br>2. <span class="k">Adicionar à Tela de Início</span><br>3. confirme em <span class="k">Adicionar</span></div></div><p class="hn">Depois, abra pelo ícone: o jogo roda em tela cheia, sem a barra do navegador. Aberto uma vez com internet, funciona também sem conexão. No iPhone, o app instalado tem save próprio, separado do Safari.</p></section>
   </div>
@@ -77,16 +77,8 @@
   <div class="row"><button class="b" id="bDkHangar">Hangar</button><button class="b" id="bDkOf">Oficina</button><button class="b" id="bDkMap">Mapa</button><button class="b pri" id="bSkip">Partir</button></div>
 </div></div>
 
-<div class="ov" id="ovOf"><div class="card">
-  <h2>Oficina</h2>
-  <p class="sub">Upgrades permanentes para toda a frota.</p>
-  <div class="wallet" id="ofWallet"></div>
-  <div class="mods" id="ofList"></div>
-  <div class="row" style="margin-top:12px"><button class="b pri" id="bOfBack">Voltar à doca</button></div>
-</div></div>
-
 <div class="ov" id="ovTree"><div class="card wide">
-  <div class="thead"><h2 id="treeTitle">Árvore de módulos</h2><span class="tsuc" id="treeSuc"></span></div>
+  <div class="thead"><h2 id="treeTitle">Oficina</h2><span class="tsuc" id="treeSuc"></span></div>
   <div class="tlay">
     <div class="tbp"><div class="bpv"><canvas id="treeCv"></canvas><div id="treeTags"></div></div><div class="pwr" id="treeTabs"></div></div>
     <div class="tsys"><div class="tsh" id="treeSys"></div><div class="dkt" id="treeBox"></div><div class="tdet2" id="treeDet"></div></div>
@@ -204,7 +196,6 @@
 <script src="js/telas/arvore.js"></script>
 <script src="js/telas/config.js"></script>
 <script src="js/telas/hangar.js"></script>
-<script src="js/telas/oficina.js"></script>
 <script src="js/telas/mapa.js"></script>
 <script src="js/telas/fim.js"></script>
 <script src="js/telas/anuncios.js"></script>

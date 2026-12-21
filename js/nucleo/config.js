@@ -38,7 +38,7 @@ const FLAGS=[
   ['ad1','1 · Dobrar créditos da viagem','a'],
   ['ad3','3 · Reparo completo grátis','a'],
   ['excl','Escolhas exclusivas na árvore (só Pardal, por enquanto)','m'],
-  ['colCarga','Oficina e árvore: porão, guincho e gancho da frota','c'],
+  ['colCarga','Oficina, ramo Coleta: porão, guincho e gancho da frota','c'],
   ['colEstab','Estabilizador de carga: o peso atrapalha menos a aceleração','c'],
   ['colCaps','Cápsula do nano: compartimento cheio vai sozinho para a doca','c'],
   ['colRota','Rota comercial: drone cargueiro recolhe peças soltas nos trechos','c'],

@@ -51,8 +51,9 @@ test('ciclo: jogar, ancorar, Hangar, Oficina e partir de novo', async ({ page })
   await page.waitForFunction(() => TF.mode === 'hangar');
   await page.click('#hgBack');
   await page.click('#bDkOf');
-  await page.waitForFunction(() => TF.mode === 'of');
-  await page.click('#bOfBack');
+  await page.waitForFunction(() => TF.mode === 'tree');
+  await page.click('#bTreeBack');
+  await page.waitForFunction(() => TF.mode === 'dock');
   await page.click('#bSkip');
   await page.waitForFunction(() => TF.mode === 'play');
   expect(errors).toEqual([]);

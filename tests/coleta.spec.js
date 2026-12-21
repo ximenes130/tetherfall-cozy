@@ -33,17 +33,24 @@ test('sem compra, nada muda: valores de hoje e nenhuma coleta automática', asyn
   expect(errors).toEqual([]);
 });
 
-test('Oficina: porão ampliado soma capacidade e some com a flag desligada', async ({ page }) => {
+// Abre a Oficina pela doca e vai ao ramo global Coleta.
+const toColeta = async page => {
+  await page.click('#bDkOf');
+  const t = await page.evaluate(() => [...document.querySelectorAll('#treeTabs [data-tab]')].find(b => b.textContent.includes('Coleta')).dataset.tab);
+  await page.click(`#treeTabs [data-tab="${t}"]`);
+};
+
+test('Oficina, ramo Coleta: porão ampliado soma capacidade e some com a flag desligada', async ({ page }) => {
   await boot(page);
   await startGame(page);
   await rich(page);
   await toDock(page);
-  await page.click('#bDkOf');
-  const i = await page.evaluate(() => TF.OF.findIndex(o => o.id === 'porao'));
-  await page.click(`#ofList [data-i="${i}"]`);
+  await toColeta(page);
+  await page.click('#treeBox [data-id="porao"]');
+  await page.click('#bTreeBuy');
   const a = await page.evaluate(() => ({ cap: TF.G.P.cap, lv: TF.M.up.porao }));
   expect(a).toEqual({ cap: 180, lv: 1 });
-  const b = await page.evaluate(i => { TF.S.f.colCarga = false; TF.rebuildShip(); TF.openOf(); return { cap: TF.G.P.cap, shown: !!document.querySelector(`#ofList [data-i="${i}"]`) }; }, i);
+  const b = await page.evaluate(() => { TF.S.f.colCarga = false; TF.rebuildShip(); TF.openTree(TF.G.shipId, 'Coleta', 'dock'); return { cap: TF.G.P.cap, shown: !!document.querySelector('#treeBox [data-id="porao"]') }; });
   expect(b).toEqual({ cap: 150, shown: false });
 });
 
@@ -184,15 +191,22 @@ test('rota comercial não mexe em bloco carregado perto da nave', async ({ page 
   expect(r).toEqual({ in: true, loaded: true });
 });
 
-test('árvore da Mula: Porão de rebocador soma 60 t e respeita a flag', async ({ page }) => {
-  await boot(page);
+test('ramo global: porão comprado com o Pardal vale para a Mula e aparece comprado na árvore dela', async ({ page }) => {
+  const errors = await boot(page);
   await startGame(page);
+  await rich(page);
+  await toDock(page);
+  await toColeta(page);
+  await page.click('#treeBox [data-id="porao"]');
+  await page.click('#bTreeBuy');
+  await page.click('#bTreeBack');
   const r = await page.evaluate(() => {
-    const M = TF.M; M.s.mula.un = true; M.s.mula.lv = 6; M.sel = 'mula'; M.s.mula.tree = [];
-    TF.rebuildShip(); const c0 = TF.G.P.cap;
-    M.s.mula.tree = ['cabo', 'gch', 'gui', 'porM']; TF.rebuildShip(); const c1 = TF.G.P.cap;
-    TF.S.f.colCarga = false; TF.rebuildShip(); const c2 = TF.G.P.cap;
-    return { d1: c1 - c0, d2: c2 - c0 };
+    const M = TF.M; M.s.mula.un = 1; M.sel = 'mula'; TF.rebuildShip(); const c1 = TF.G.P.cap;
+    M.up.porao = 0; TF.rebuildShip(); const c0 = TF.G.P.cap; M.up.porao = 1; TF.rebuildShip();
+    TF.openTree('mula', 'Coleta', 'dock');
+    const el = document.querySelector('#treeBox [data-id="porao"]');
+    return { id: TF.G.shipId, d: c1 - c0, own: el.classList.contains('own'), mula: M.s.mula.tree.length };
   });
-  expect(r).toEqual({ d1: 110, d2: 50 });
+  expect(r).toEqual({ id: 'mula', d: 30, own: true, mula: 0 });
+  expect(errors).toEqual([]);
 });
