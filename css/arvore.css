@@ -13,7 +13,7 @@
 .pcol .bars{display:flex;flex-direction:column;gap:2px;width:22px;min-height:66px;justify-content:flex-end}
 .pcol .bars i{display:block;height:4px;border-radius:1px;background:#ffffff1f}.pcol .bars i.on{background:#22e6ff}.pcol .bars i.lk{background:transparent;border:1px dashed #ffffff26;height:2px}
 .pcol .bars i.pt{background:#22e6ff66}
-.pcol b{font:700 10.5px "Chakra Petch",sans-serif;color:#a199bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pcol b{font:700 9px "Chakra Petch",sans-serif;letter-spacing:-.2px;color:#a199bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .pcol.on{border-color:#22e6ff!important;background:#22e6ff14!important}.pcol.on b{color:var(--ink)}
 /* ramo global Doca 7: verde, vale para todas as naves */
 .pcol.gl{border-color:#7fe08a55!important}.pcol.gl b{color:#7fe08a}.pcol.gl .bars i.on{background:#7fe08a}.pcol.gl .bars i.pt{background:#7fe08a66}.pcol.gl.on{border-color:#7fe08a!important;background:#7fe08a14!important}
@@ -30,6 +30,8 @@
 .tile.lock{border-style:dashed!important;border-color:#ffffff26!important;background:#120f1d!important}.tile.lock small{color:#5d667c}
 .tile.alt{border-color:#ffd166!important}.tile.alt.own{background:#ffd166!important}
 .tile.sel{outline:2px solid #fff;outline-offset:2px}
+/* peça de ponta: selo no canto, sem mexer na borda (a dourada é da escolha 1 de 2) */
+.tile.ponta::after{content:"★";position:absolute;top:-7px;right:-7px;width:15px;height:15px;border-radius:50%;background:#0e0b18;border:1px solid #fff3c4aa;color:#fff3c4;font:700 9px/14px sans-serif;text-align:center;pointer-events:none}
 .tile .np{position:absolute;bottom:-1px;left:50%;transform:translate(-50%,50%);display:flex;gap:2px;background:#0e0b18;padding:1px 3px;border-radius:4px}.tile .np i{width:5px;height:5px;border-radius:1px;background:#ffffff33}.tile .np i.on{background:#22e6ff}.tile .np i.lk{background:transparent;border:1px solid #ffffff33}
 .fork{position:absolute;z-index:1;transform:translate(-50%,-50%);border:1px solid #ffd16688;font:800 10px "Chakra Petch",sans-serif;color:#ffd166;background:#0e0b18;padding:0 4px;border-radius:4px;letter-spacing:.5px;text-transform:uppercase;pointer-events:none}
 .tdet2{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff22;background:#120f1d;min-height:64px}
@@ -38,6 +40,7 @@
 /* antes e depois do próximo nível; linha de catálogo da Doca 7 */
 .dtx i.hv{display:block;color:#cfd6e6;font-style:normal;margin-top:3px}.dtx i.hv b{color:var(--acc);font-weight:700}
 .dtx i.hc{display:block;color:#8f88a8;font-size:11.5px;margin-top:3px}
+.dtx i.hpt{display:block;color:#fff3c4;font-style:normal;margin-top:3px}
 @media(prefers-reduced-motion:reduce){.tile.buy{animation:none}}
 .thead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.thead h2{margin:0}
 .tsuc{color:var(--gold);font-weight:700;font-size:17px;white-space:nowrap}

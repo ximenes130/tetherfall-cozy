@@ -21,7 +21,7 @@ test('Oficina pela doca: abre na Ferramenta; o tanque do Motor paga gelo e melho
   await toDock(page);
   const f0 = await page.evaluate(() => TF.G.P.fuelMax);
   await page.click('#bDkOf');
-  expect(await page.evaluate(() => document.querySelector('#treeTabs .pcol.on b').textContent)).toBe('Ferramenta');
+  expect(await page.evaluate(() => document.querySelector('#treeTags .btag.on').textContent)).toBe('Ferramenta');
   const t = await page.evaluate(() => [...document.querySelectorAll('#treeTabs [data-tab]')].find(b => b.textContent.includes('Motor')).dataset.tab);
   await page.click(`#treeTabs [data-tab="${t}"]`);
   await page.click('#treeBox [data-id="tanque"]');

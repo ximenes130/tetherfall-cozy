@@ -48,7 +48,7 @@ Onde está cada coisa (ordem de carga):
 | `js/nucleo/config.js` | `$`, canvas, `C`, `MATS`, flags e parâmetros (`DEF_F`, `DEF_R`, `S`, `FLAGS`, `PARS`) |
 | `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
 | `js/dados/oficina.js` | Doca 7, o ramo global da Oficina (`OF`, `DOCA`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`): radar, sonda, seguro, raio trator e rota comercial |
-| `js/dados/pecas.js` | peças da nave usadas por várias classes (`PEC`: reboque, casco, motor, prospecção) e a cópia por classe com níveis e encaixes (`pc`, `pLvs`) |
+| `js/dados/pecas.js` | peças da nave usadas por várias classes (`PEC`: reboque, casco, motor, prospecção), a cópia por classe com níveis e encaixes (`pc`, `pLvs`), evoluções de peça com mais de 3 níveis (`pcs`, `ev`) e peças de ponta (`pt`) |
 | `js/dados/naves.js` | árvore de cada nave (`kit`: Ferramenta própria, Reboque, Casco, Motor, Prospecção e Doca 7), as 6 naves (`SHIPS`) |
 | `js/dados/audio.js` | faixas da trilha (`MUS`, biomas `MUSB`, perigo `MUSP`) e efeitos (`SFXL`: ganho, vozes, variação, abaixa a música) |
 | `js/nucleo/meta.js` | progresso do jogador `M` (`M0`, créditos, estoque, naves com as peças, níveis da Doca 7) e `saveM` |

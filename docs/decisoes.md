@@ -87,6 +87,17 @@ A fusão deixou a árvore com vocabulário de RPG (Cadência, Trevo, Contrato de
 - **Sem desconto para repetir peça em outra nave** ("molde arquivado" foi proposto e recusado): cada nave paga as suas.
 - Save sobe para `v:4`, sem migração (jogo não publicado).
 
+## Oficina mais funda (2026-12-21)
+
+Os ramos eram rasos (3 a 7 peças, quase todas a 1 ou 2 passos do início) e as peças fortes de cada classe eram um nó só com muitos níveis. Faltava algo "lá na frente" para buscar. Decisões do Luiz:
+
+- **Evoluções**: peça com mais de 3 níveis vira uma cadeia de peças com o mesmo efeito por nível e nome mais chamativo (Blindagem → Couraça de irídio → Casco de fortaleza). Total de níveis, custo e encaixes iguais aos de antes; a árvore fica mais funda e cada passo tem nome.
+- **Peças de ponta**: uma peça nova no fim de cada ramo da nave, cara, em cristal, com efeito combinado forte. Ficam visíveis (trancadas) desde o começo, como meta.
+- **Abrem pelo nível da nave** (9 e 10), como as outras peças. Recusado: abrir por níveis comprados no ramo ou pelo progresso do cinturão.
+- **Nível máximo da nave continua 10**; maestria sem fim e mais níveis nas peças atuais ficaram de fora.
+- Peça de ponta não sai como prêmio de contêiner: é meta, não sorte.
+- Save sem subir a versão: `evFix` passa os níveis a mais para a evolução seguinte.
+
 ## Cenário
 
 - Bioma é **só visual**.

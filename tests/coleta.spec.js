@@ -218,8 +218,9 @@ test('cada nave tem os 5 ramos e a Doca 7; a classe decide os níveis', async ({
   const r = await page.evaluate(() => {
     const o = {};
     for (const id of Object.keys(TF.SHIPS)) {
-      const t = TF.SHIPS[id].tree, f = k => t.flatMap(b => b.nodes).find(n => n.id === k);
-      o[id] = { br: t.map(b => b.b).join(), porao: (f('porao') || {}).max || 0, escudo: (f('escudo') || {}).max || 0, ids: new Set(t.flatMap(b => b.nodes.map(n => n.id))).size === t.flatMap(b => b.nodes).length };
+      // níveis da peça somados às evoluções dela (porao + porao2)
+      const t = TF.SHIPS[id].tree, f = k => t.flatMap(b => b.nodes).find(n => n.id === k), tot = k => { let n = f(k), s = 0; while (n) { s += n.max || 1; n = n.evN && f(n.evN); } return s; };
+      o[id] = { br: t.map(b => b.b).join(), porao: tot('porao'), escudo: tot('escudo'), ids: new Set(t.flatMap(b => b.nodes.map(n => n.id))).size === t.flatMap(b => b.nodes).length };
     }
     return o;
   });

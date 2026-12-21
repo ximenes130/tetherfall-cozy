@@ -4,6 +4,15 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Oficina mais funda
+
+Ramos com mais passos e uma meta no fim de cada um. Regras em `docs/cinturao.md`; motivos em `docs/decisoes.md`.
+
+- **Evoluções:** peça com mais de 3 níveis vira uma cadeia com nomes próprios (Blindagem → Couraça de irídio → Casco de fortaleza, Porão ampliado → Porão de cargueiro, Turbo → Turbina de plasma...). Mesmo efeito, custo e encaixes de antes.
+- **Peças de ponta:** uma no fim de cada ramo de toda nave, com selo ★, nave no nível 9 ou 10, em cristal: Cabo de nanotubo, Casco de ressonância, Motor de fusão, Enxame-rainha e uma de Ferramenta por nave (Canhão gêmeo, Arpão de garra dupla, Enxame de mísseis, Lança de fusão, Pulso de maré, Proa de nêutron). Flag `ponta`. Não saem como prêmio de contêiner.
+- **Save:** sem mudar a versão; níveis a mais de uma peça passam para a evolução seguinte (`evFix`).
+- **Testes:** `tests/oficina.spec.js` (cadeias, peças de ponta, ajuste do save e bônus da entrega intacta).
+
 ### Oficina pelo lugar da peça
 
 A Oficina se organiza pela parte da nave onde a peça vai. Regras em `docs/cinturao.md`; motivos em `docs/decisoes.md`.

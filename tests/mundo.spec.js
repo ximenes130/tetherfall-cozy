@@ -204,7 +204,7 @@ test('Varredura longa: contêiner previsto bate com a geração; o mapa só most
     return { ok, n, box, sem, com, regs: document.querySelectorAll('#mpLeg .mpr').length };
   });
   expect(r.box).toBeGreaterThan(0);
-  expect(r.ok).toBeGreaterThanOrEqual(r.n - 1);
+  expect(r.ok).toBeGreaterThan(r.n - 2);
   expect(r.sem).toBe(0);
   expect(r.com).toBe(r.regs);
 });
