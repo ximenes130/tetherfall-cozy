@@ -17,10 +17,10 @@ function paintDock(){const g=G.lastTrip||{},sec=G.sec||{};$('dkTitle').textConte
 function paintEnc(){const el=$('dkEnc'),on=S.f.enc&&BT;el.style.display=on?'':'none';if(!on)return;const i=regI(C.dock.x);
  if(!encOn()){el.innerHTML='<h3>Encomendas</h3><div class="enr off"><span>Construa um posto em outro trecho para abrir as encomendas entre estações</span></div>';return}
  el.innerHTML='<h3>Encomendas</h3>'+encOf(i).map(e=>e.a?encRow(e.a):e.w?`<div class="enr off"><span>Novo pedido em ${Math.ceil(e.w/60)} min de voo</span></div>`
-  :`<div class="enr" style="--c:${ORE[e.m].c}"><span><b>${fmt(e.q)} t ${ORE[e.m].n}</b> → ${encNm(e.d)} · <span class="cst" style="--c:${ORE.cr.c}">${fmt(e.cr)} cr</span><small>no estoque: ${fmt(Math.floor(have(e.m)))} t · leve a caixa no cabo</small></span><button class="b${have(e.m)>=e.q-1e-6?'':' no'}" id="bEnc${e.v}" data-v="${e.v}">Carregar</button></div>`).join('')
+  :`<div class="enr" style="--c:${ORE[e.m].c}"><span><b>${fmt(e.q)} t ${ORE[e.m].n}</b> → ${encNm(e.d)} · <span class="cst" style="--c:${ORE.cr.c}">${fmt(e.cr)} cr</span><small>no estoque: ${fmt(Math.floor(have(e.m)))} t · leve a caixa no cabo</small>${encXH(e)}</span><button class="b${have(e.m)>=e.q-1e-6?'':' no'}" id="bEnc${e.v}" data-v="${e.v}">Carregar</button></div>`).join('')
   +(BT.encA||[]).filter(a=>a.o!==i).map(encRow).join('')}
 /* frete em rota: destino, pagamento e o botão Desistir (devolve o minério) */
-const encRow=a=>`<div class="enr" style="--c:${PKM.c}"><span><b>Em rota: ${fmt(a.q)} t ${ORE[a.m].n}</b> → ${encNm(a.d)}<small>${fmt(a.cr)} cr na entrega · saiu de ${encNm(a.o)}</small></span><button class="b" id="bEnx${a.id}" data-x="${a.id}">Desistir</button></div>`;
+const encRow=a=>`<div class="enr" style="--c:${PKM.c}"><span><b>Em rota: ${fmt(a.q)} t ${ORE[a.m].n}</b> → ${encNm(a.d)}<small>${fmt(a.cr)} cr na entrega · saiu de ${encNm(a.o)}</small>${encXH(a)}</span><button class="b" id="bEnx${a.id}" data-x="${a.id}">Desistir</button></div>`;
 // Início, pausa e menu da doca. Chamada por main.js.
 function initFluxo(){
 $('bPlay').addEventListener('click',playGame);

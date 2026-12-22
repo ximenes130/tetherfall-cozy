@@ -62,7 +62,7 @@ Onde está cada coisa (ordem de carga):
 | `js/mundo/cinturao.js` | save do mundo (`BT`, `loadBT`, `saveBT`, `dropBT`), trechos (`regAt`, `mkRegion` com a escada de perigo, `regSync`), descoberta (`regFind`), riqueza (`richD`), progresso (`regPct`, `beltPct`), `nearDock` |
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chBox` (contêiner previsto), `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
-| `js/mundo/encomendas.js` | encomendas entre estações (com um posto em outro trecho): pedidos pela semente (`encGen`), vagas (`encOf`), caixa no cabo (`encTake`), entrega no destino (`encIn`), desistência (`encDrop`), seta e legenda do mapa |
+| `js/mundo/encomendas.js` | encomendas entre estações (com um posto em outro trecho): pedidos pela semente (`encGen`), vagas (`encOf`), caixa no cabo (`encTake`), entrega no destino (`encIn`), desistência (`encDrop`), modificadores (`ENX`: urgente, frágil, visada, pesada; emboscada em `stepEnc`), seta e legenda do mapa |
 | `js/mundo/comerciante.js` | comerciante itinerante: paradas pelo tempo de voo nos trechos do meio (`mcStop`, `mcSync`), vagas da loja (`mcItems`), negócio (`mcBuy`), boato (`mcTxt`), etapa `stepMc`, desenho (`drawMc`, `mcRadar`) |
 | `js/mundo/segredos.js` | segredos por trecho (`sgGen`, `sgOf`), corpos nos blocos (`sgAdd`), gatilhos (`sgHook`, `sgRelease`, `sgBreak`, `sgIn`, `stepSecrets`), carta e diário, desenho (`drawSecrets`, `sgDrawBody`), marcas no minimapa e no radar (`sgMarks`, `sgRadar`) |
 | `js/mundo/tracos.js` | traços de trecho (`TRC`, `trOf`, `trAt`): correnteza e tempestade solar (`stepTraits`), névoa e estática (`drawTraits`, `drawTraitHud`) |
@@ -75,7 +75,7 @@ Onde está cada coisa (ordem de carga):
 | `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina; `upFree`: níveis que dá para ganhar fora da Oficina) |
 | `js/jogo/socorro.js` | morte e socorro (grátis por padrão, a carga fica no espaço), reparo |
 | `js/jogo/entrada.js` | toque, teclado e mouse (`inp`, `readInput`, mira assistida) |
-| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepMc`, `stepCollect`, `stepSecrets`, `stepTraits`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
+| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepMc`, `stepCollect`, `stepSecrets`, `stepEnc`, `stepTraits`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
 | `js/telas/fluxo.js` | `show`, `setMode`, início (`playGame`, `newBelt`), menu da doca (`openDock`) |
 | `js/telas/arvore.js` | Oficina: ramos da nave e Doca 7 (`openTree`, `paintTree`, antes e depois em `ndVals`, compra) |
 | `js/telas/config.js` | ajuda e tela de configurações |

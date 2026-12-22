@@ -12,7 +12,8 @@ Regras em `docs/cinturao.md`, "Encomendas".
 - Abre só com **um posto em outro trecho**. Paga mais pela distância (+25% por trecho).
 - A caixa trinca (paga menos) mas não se parte. Não vai na viagem rápida. **Desistir** devolve o minério.
 - Seta na borda até o destino, caixa verde no minimapa e no radar, fretes a entregar no mapa.
-- **Configuração:** parâmetro novo `encD`; flag `enc` com o texto novo.
+- **Modificadores:** parte dos pedidos sai **urgente** (bônus que cai com o tempo de voo), **frágil** (trinca custa mais), **visada** (emboscada pirata no caminho) ou **pesada** (caixa maior no cabo), com frete maior.
+- **Configuração:** parâmetro novo `encD`; flag `enc` com o texto novo. Modificadores: flags `encUrg`, `encFra`, `encVis`, `encPes`; parâmetros `encXP`, `encUB`, `encUT`, `encFB`, `encFL`, `encVB`, `encPB`, `encPM`.
 - **Testes:** encomendas em `tests/economia.spec.js`.
 
 ### Comerciante itinerante

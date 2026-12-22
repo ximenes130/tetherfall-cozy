@@ -3,7 +3,7 @@
 //   stepMeteors, fx
 function step(dt,I){const s=G.ship,P=G.P,B=G.bodies;G.t+=dt;G.dtL=dt;s.touch=false;s.thr=0;s.brk=false;
  if(s.dead>0){s.dead-=dt;if(s.dead<=0)Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:P.fuelMax,hull:Math.round(P.hullMax*.4),dead:0})}
- stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepMc(dt,s);stepCollect(dt,s,P,B);stepSecrets(dt,s);stepTraits(dt,s);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
+ stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepMc(dt,s);stepCollect(dt,s,P,B);stepSecrets(dt,s);stepEnc(dt,s);stepTraits(dt,s);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
 // Nave: propulsão, freio, gravidade, limites do mapa e tração do cabo.
 function stepShip(dt,I,s,P,B){
  const cm=cargoM();

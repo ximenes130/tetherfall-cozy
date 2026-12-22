@@ -68,6 +68,15 @@ Frete de minério de uma estação para outra, mostrado no menu da doca (flag `e
 - A caixa vai no save do bloco (`pk`), como o resto da carga; no socorro, fica no espaço.
 - O ganho conta na origem `encomenda` e o minério, no gasto `encomenda` (desistir devolve o gasto).
 
+**Modificadores** (tabela `ENX`, um por flag): com chance `encXP`% (40) o pedido sai com um, sorteado à parte (`'|enx'` + trecho, vaga e n) entre os ligados, sem mudar o pedido base. O menu, o rótulo da caixa e o mapa mostram o modificador.
+
+| Modificador | Flag | Risco | Frete |
+|---|---|---|---|
+| Urgente | `encUrg` | bônus de `encUB`% (60) na saída, caindo em linha reta até zero em `encUT` s (60) de voo por trecho de distância (guarda `t0` e `ut`) | base + bônus que resta |
+| Frágil | `encFra` | cada trinca tira `encFL`% (25) em vez de `crackLoss` | +`encFB`% (50) |
+| Visada | `encVis` | só se o caminho cruza trecho com piratas. Marca um ponto (`ax`) num desses trechos, de 20% a 30% do trecho longe do meio (onde fica o posto), do lado da viagem nos trechos das pontas. A nave com a caixa no cabo que passa dele, no sentido da viagem, chama uma emboscada (uma vez, `amb`): 2 + trecho ÷ 2 piratas (até 5), que pagam em dobro como a do sinal falso | +`encVB`% (80) |
+| Pesada | `encPes` | caixa `encPM` × (2,5) mais pesada (`mkBox` com escala `bk`, guardada nos vértices do save) | +`encPB`% (50) |
+
 ### Comerciante
 
 Nave que mora nos trechos do meio e salta de trecho com o tempo de voo (flag `mc`, código em `js/mundo/comerciante.js`, loja em `js/telas/loja.js`). Converte estoque fora das encomendas (e antes do primeiro posto, quando elas ainda não abriram) e dá motivo para voltar a trechos já explorados.

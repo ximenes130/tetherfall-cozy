@@ -10,7 +10,8 @@ const ZT=[
 const CHL={};
 const chK=(cx,cy)=>cx+','+cy;
 const chOf=(x,y)=>chK(Math.max(0,Math.min(BT.nx-1,Math.floor(x/BS))),Math.max(0,Math.min(BT.ny-1,Math.floor(y/BS))));
-function mkBox(x,y,vx,vy,a,va){const b=mkBody([[-24,-17],[24,-17],[24,17],[-24,17]],x,y,vx,vy,a,va,'box',true);b.hp=b.hpMax=1e9;return b}
+/* contêiner (k: escala; a encomenda pesada é maior) */
+function mkBox(x,y,vx,vy,a,va,k){k=k||1;const b=mkBody([[-24*k,-17*k],[24*k,-17*k],[24*k,17*k],[-24*k,17*k]],x,y,vx,vy,a,va,'box',true);b.hp=b.hpMax=1e9;if(k!==1)b.bk=k;return b}
 /* mesmo bloco, mesma semente, mesmos corpos: bloco nunca mexido não vai para o save. Só a doca inicial abre clareira: posto novo não muda a geração */
 function chGen(cx,cy){const k=chK(cx,cy),R=GEN.mkRng(BT.seed+'|ch'+k),rg=regAt(cx*BS+BS/2),T=ZT[rg.rich],g=S.f.scene?rg.vis.rk:null,x0=cx*BS,y0=cy*BS,N=Math.round(S.r.chN*(.85+.15*rg.rich)),D0=BT.docks[0],out=[];
  for(let t=0;out.length<N&&t<400;t++){const q=R(),r=q<T.sm?R.f(18,32):q<T.md?R.f(34,56):R.f(T.big[0],T.big[1]),x=R.f(x0+r+12,x0+BS-r-12),y=R.f(y0+r+12,y0+BS-r-12);
@@ -26,7 +27,7 @@ function chBox(cx,cy){const k=chK(cx,cy);if(CHL[k])return G.bodies.some(b=>b.mat
 const rd2=v=>Math.round(v*100)/100;
 /* corpo compacto: vértices inteiros, posição, ângulo, material e o que mudou (revelado, trincas, vida, Fluxo, baú, segredo, frete da encomenda) */
 const chPack=b=>{const o={v:b.v.flat().map(q=>Math.round(q)),x:Math.round(b.x),y:Math.round(b.y),a:rd2(b.a%6.2832),m:b.mat};if(b.rev)o.r=1;if(b.cracks){o.c=b.cracks;o.ca=b.ca.map(rd2)}if(b.hp<b.hpMax)o.h=rd2(b.hp);if(b.fm!==1)o.f=rd2(b.fm);if(b.lucky)o.l=1;if(b.ri!=null)o.ri=b.ri;if(b.sg)o.s=b.sg;if(b.pk)o.pk=b.pk;return o};
-function chUnpack(o){const v=[];for(let i=0;i<o.v.length;i+=2)v.push([o.v[i],o.v[i+1]]);const va=(Math.random()-.5)*.3,b=o.m==='box'?mkBox(o.x,o.y,0,0,o.a,va):mkBody(v,o.x,o.y,0,0,o.a,va,o.m,!!o.r);
+function chUnpack(o){const v=[];for(let i=0;i<o.v.length;i+=2)v.push([o.v[i],o.v[i+1]]);const va=(Math.random()-.5)*.3,b=o.m==='box'?mkBox(o.x,o.y,0,0,o.a,va,o.v[2]/24):mkBody(v,o.x,o.y,0,0,o.a,va,o.m,!!o.r);
  if(o.c){b.cracks=o.c;b.ca=o.ca||[]}if(o.h!=null)b.hp=o.h;if(o.f)b.fm=o.f;if(o.l)b.lucky=true;if(o.ri!=null)b.ri=o.ri;if(o.s){b.sg=o.s;if(o.m==='wreck')b.hp=b.hpMax=1e9}if(o.pk)b.pk=o.pk;return b}
 /* massa que conta para limpar: rochas e minérios (contêiner e destroço não) */
 const chMassOf=L=>L.reduce((a,b)=>a+(b.mat==='box'||b.mat==='wreck'?0:b.m),0);

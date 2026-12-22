@@ -42,7 +42,7 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [ ] Mapa: cartão-postal do trecho (`postcard`) ao tocar no cartão; tocar no mapa para marcar destino com seta no HUD.
 - [x] ~~Viagem rápida também a partir do espaço~~: substituída pela Rota comercial da Oficina (ver `docs/decisoes.md`).
 - [ ] **Balancear a coleta** com a telemetria por origem: custo e força de porão, drones, trator, cápsula e rota comercial; conferir se a rota não substitui o jogador.
-- [ ] **Balancear as encomendas** com a telemetria (origem `encomenda`): prêmio `encK`, bônus por distância `encD`, espera `encCd`, tamanho dos pedidos e da caixa. Conferir se o crédito delas não deixa a rocha irrelevante e se o começo sem encomenda (antes do primeiro posto) não fica sem crédito.
+- [ ] **Balancear as encomendas** com a telemetria (origem `encomenda`): prêmio `encK`, bônus por distância `encD`, espera `encCd`, tamanho dos pedidos e da caixa, chance e bônus dos modificadores (`encXP`, `encUB`, `encUT`, `encFB`, `encFL`, `encVB`, `encPB`, `encPM`). Conferir se o crédito delas não deixa a rocha irrelevante e se o começo sem encomenda (antes do primeiro posto) não fica sem crédito.
 - [ ] Encomendas: mostrar no mapa quantos pedidos abertos cada posto tem (hoje mostra só os fretes a entregar).
 - [ ] **Balancear o comerciante** com a telemetria (origem e gasto `comerciante`, `G.stats.mc`): preços `mcV` e `mcC`, desconto `mcD`, tempo por parada `mcT` e pesos das vagas (`MCK`). Conferir se a compra não esvazia as encomendas.
 - [ ] Comerciante: pintura exclusiva à venda (precisa de pintura nova em `LIV`) e encomenda própria dele, com prazo até partir.

@@ -144,6 +144,8 @@ A encomenda trocava estoque por créditos na própria doca, sem voo nem risco. D
 - **Caixa no cabo**: aceitar põe uma caixa que o jogador reboca até o destino, com trinca, pirata e meteoro. A viagem rápida não leva a caixa. Recusado: manifesto abstrato no porão, sem risco.
 - **Desbloqueio pelo posto**: só com um posto em outro trecho; os destinos são as estações já construídas. Recusado: abrir ao descobrir um trecho.
 - **Consequência**: antes do primeiro posto o estoque só vira crédito pelo comerciante (trechos 3 a 6). O primeiro posto passa a ser também o marco que abre o frete.
+- **Modificadores** (pedido do Luiz): urgente, frágil, visada e pesada, cada um com flag. O urgente não tem prazo nem falha, para seguir o cozy: atrasar só perde o bônus. A visada reaproveita a emboscada do sinal falso (piratas que pagam em dobro) e só sai em caminho com piratas.
+- **A confirmar** (modificadores): chance de 40% por pedido; bônus de 60% (urgente), 50% (frágil e pesada) e 80% (visada); a frágil também não se parte; a emboscada da visada não traz chefe (até 5 piratas).
 - **A confirmar** (escolhas da implementação): a caixa trinca mas não se parte (para em `crackMax` − 1), para não perder o frete; desistir devolve o minério; o bônus por distância (`encD`, 25% por trecho) substitui o frete de fronteira na encomenda; o minério e o tamanho do pedido usam o trecho mais distante entre origem e destino.
 
 ## Robôs de reparo e reparo mais barato (2026-12-22)
