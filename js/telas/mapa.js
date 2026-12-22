@@ -1,5 +1,5 @@
-// Mapa do cinturão inteiro: blocos pelo progresso, trechos com perigo e meteoros, postos (construir e viajar) e a nave.
-// Expõe: mapFrom, openMap, paintMap, regSeen, rotaTxt, mapAct, initMapa
+// Mapa do cinturão inteiro: blocos pelo progresso, trechos com perigo e meteoros, postos (construir e viajar), boato e ponto do comerciante, e a nave.
+// Expõe: mapFrom, openMap, paintMap, regSeen, rotaTxt, mcMapTxt, mapAct, initMapa
 let mapFrom='dock';
 function openMap(){mapFrom=mode;paintMap();setMode('map')}
 function paintMap(){const vr=G&&S.f.varre?G.P.varre:0,tr=rotaTr(),cv=$('mpCv'),bw=Math.min(innerWidth*.86,900),cs=Math.max(8,Math.floor(bw/BT.nx)),top=30,w=cs*BT.nx,h=top+cs*BT.ny+4,q=Math.min(devicePixelRatio||1,2);
@@ -19,17 +19,23 @@ function paintMap(){const vr=G&&S.f.varre?G.P.varre:0,tr=rotaTr(),cv=$('mpCv'),b
  const k=cs/BS;for(const d of BT.docks){x.fillStyle='#22e6ff';x.fillRect(d.x*k-3,top+d.y*k-3,6,6)}
  /* carta: segredos do trecho no mapa, apagados depois de achados */
  if(sgOn())for(let i=0;i<regN();i++)if((BT.sgC&&BT.sgC[i])||(vr>2&&regSeen(i)))for(const o of sgOf(i))if(sgOn(o.k)){const f=sgS(o.id).f;x.fillStyle=f?'#a199bd88':'#fff3c4';x.font='700 11px sans-serif';x.textAlign='center';x.fillText('✦',o.x*k,top+o.y*k+4)}
+ /* comerciante: só depois de visto nesta parada */
+ if(mcSeen()){const m=BT.mc;x.fillStyle=MCC;x.beginPath();x.arc(m.x*k,top+m.y*k,4,0,7);x.fill()}
  if(G){const s=G.ship;x.save();x.translate(s.x*k,top+s.y*k);x.rotate(s.ang);x.fillStyle='#fff';x.beginPath();x.moveTo(6,0);x.lineTo(-4,4);x.lineTo(-4,-4);x.closePath();x.fill();x.restore()}
  $('mpSum').textContent=`Cinturão ${Math.floor(beltPct()*100)}% limpo · ${Object.values(BT.p).filter(p=>p>=1).length} de ${BT.nx*BT.ny} blocos`;
  $('mpWal').innerHTML=walletHtml();
+ /* boato do comerciante: o trecho sempre; o ponto só depois de visto */
+ {const mt=mcOn()?mcTxt():'';$('mpMc').textContent=mt;$('mpMc').style.display=mt?'':'none'}
  $('mpLeg').innerHTML=Array.from({length:regN()},(_,i)=>{const rg=regAt(i*BT.rw*BS),dz=BT.dz?`perigo ${rg.dz} de ${BT.dz}`:'',fr=S.f.fronteira&&i&&S.r.frK?` · posto paga +${S.r.frK*i}%`:'';
-  if(!regSeen(i))return`<div class="mpr"><b>Trecho ${i+1}</b> ???<small>${dz?dz+' · ':''}não explorado${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${fr}${sgTxt(i,false)}</small>${rotaTxt(i,tr)}${mapAct(i)}</div>`;
-  return`<div class="mpr${G&&regI(G.ship.x)===i?' on':''}"><b>Trecho ${i+1}</b> ${rg.name}<small>${Math.floor(regPct(i)*100)}% · ${dz?dz+' · ':''}<span class="${rg.per?'dng':'ok'}">${PERN[rg.per]}</span> · ${METN[rg.met]}${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${trTxt(i)}${fr}${sgTxt(i,true)}</small>${rotaTxt(i,tr)}${mapAct(i)}</div>`}).join('')}
+  if(!regSeen(i))return`<div class="mpr"><b>Trecho ${i+1}</b> ???<small>${dz?dz+' · ':''}não explorado${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${fr}${sgTxt(i,false)}</small>${mcMapTxt(i)}${rotaTxt(i,tr)}${mapAct(i)}</div>`;
+  return`<div class="mpr${G&&regI(G.ship.x)===i?' on':''}"><b>Trecho ${i+1}</b> ${rg.name}<small>${Math.floor(regPct(i)*100)}% · ${dz?dz+' · ':''}<span class="${rg.per?'dng':'ok'}">${PERN[rg.per]}</span> · ${METN[rg.met]}${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${trTxt(i)}${fr}${sgTxt(i,true)}</small>${mcMapTxt(i)}${rotaTxt(i,tr)}${mapAct(i)}</div>`}).join('')}
 /* trecho já explorado (ou névoa desligada) */
 const regSeen=i=>!S.f.nevoa||!!(BT.dsc&&BT.dsc[i]);
 /* rota comercial do trecho: toneladas enviadas, ou onde comprar no próximo trecho da sequência */
 function rotaTxt(i,tr){if(tr.includes(i))return`<small class="ok">Rota comercial: ${fmt(Math.round((BT.st.rt||{})[i]||0))} t enviadas</small>`;const o=OF.find(q=>q.id==='rota');
  return S.f.colRota&&i===tr.length+1&&ofLv('rota')<ofMax(o)?'<small>Rota comercial: disponível na Oficina</small>':''}
+/* comerciante no trecho i, se já visto nesta parada (dá para vê-lo da fronteira, antes de descobrir o trecho) */
+const mcMapTxt=i=>mcSeen()&&BT.mc.i===i?`<small style="color:${MCC}">Comerciante ${mcName()} · parte em ~${Math.max(1,Math.ceil(mcLeft()/60))} min de voo</small>`:'';
 /* ação do trecho: viajar ao posto (só da doca), construir posto (trecho já visitado) ou aviso */
 function mapAct(i){const d=postHas(i);if(d)return d===C.dock&&G&&G.inDock?`<small>${d.n}: você está aqui</small>`:mapFrom==='dock'?`<button class="b" data-t="${i}">Viajar até ${d.n}</button>`:`<small>${d.n}: viagem rápida pela doca</small>`;
  if(!postOk(i))return'<small>Visite o trecho para construir um posto</small>';const c=postC(i);return`<button class="b" data-b="${i}"${canPay(c)?'':' disabled'}>Construir posto: ${costHtml(c)}</button>`}

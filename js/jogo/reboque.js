@@ -18,8 +18,8 @@ function hook(){if(mode!=='play'||G.ship.dead)return;if(G.hooked.length>=G.P.slo
  b.hk=true;boxRi(b);G.hooked.push(b);sgHook(b);G.flags.hooked=true;sfx('gancho_extra')||snd(520,.07,'triangle',.05,200);buzz(15)}
 function release(){if(!G.hooked.length)return;const s=G.ship;for(const h of G.hooked){sgRelease(h);h.hk=false;h.reel=0;if(S.f.throw||S.f.kin){const rvx=h.vx-s.vx,rvy=h.vy-s.vy;h.vx+=rvx*.25;h.vy+=rvy*.25;if(Math.hypot(h.vx,h.vy)>90){h.thrown=4;h.tx0=h.x;h.ty0=h.y}}}G.hooked=[];sfx('soltar')||snd(300,.08,'triangle',.04,-120)}
 function kinetic(b,spd){return spd*b.m/320*S.r.kinK}
-/* soma o ganho no save, na viagem atual (menos rota comercial e encomenda, que não são da viagem) e na origem (src: cabo, arremesso, nano, capsula, trator, rota, encomenda, fronteira, descoberta) */
-function credit(g,src){src=src||'outro';gGive(g);if(src!=='rota'&&src!=='encomenda'&&G)gAdd(G.trip,g);if(BT){gAdd(BT.st.g,g);const o=BT.st.o||(BT.st.o={});gAdd(o[src]||(o[src]={}),g)}}
+/* soma o ganho no save, na viagem atual (menos rota comercial, encomenda e comerciante, que não são da viagem) e na origem (src: cabo, arremesso, nano, capsula, trator, rota, encomenda, comerciante, fronteira, descoberta) */
+function credit(g,src){src=src||'outro';gGive(g);if(src!=='rota'&&src!=='encomenda'&&src!=='comerciante'&&G)gAdd(G.trip,g);if(BT){gAdd(BT.st.g,g);const o=BT.st.o||(BT.st.o={});gAdd(o[src]||(o[src]={}),g)}}
 /* frete de fronteira: entrega numa doca do trecho i rende frK% × i a mais, creditado à parte (origem fronteira) e somado a g para o aviso */
 function frete(g){const k=S.f.fronteira&&BT?S.r.frK/100*regI(C.dock.x):0;if(k<=0||!gVal(g))return 0;const x=gAdd({},g,k);credit(x,'fronteira');gAdd(g,x);floatT(C.dock.x,C.dock.y-92,`FRETE DE FRONTEIRA +${Math.round(k*100)}%`,'#b8ffcf');return k}
 function throwDeliver(b){if(b.mat==='cry')G.stats.cryD++;if(b.mat==='iri')G.stats.iriD++;const dist=Math.hypot(b.x-b.tx0,b.y-b.ty0),bon=Math.min(S.r.thrCap,Math.floor(dist/500)*S.r.thrB)/100,g=gAdd({},gainOf(b),1+bon);
@@ -29,6 +29,8 @@ function throwDeliver(b){if(b.mat==='cry')G.stats.cryD++;if(b.mat==='iri')G.stat
 function deliver(){const g={},nh=G.hooked.length,intact=S.f.damp&&nh>=2&&G.tripCracks===0;let rare=false;for(const h of G.hooked){h.rev=true;if(h.mat==='cry')G.stats.cryD++;if(h.mat==='iri')G.stats.iriD++;if(h.sg)sgIn(h);else if(h.mat==='box')boxIn(h);if(h.mat==='iri'||h.mat==='cry')rare=true;if(h.mat==='wreck')G.stats.wrecks++;gAdd(g,gainOf(h));const i=G.bodies.indexOf(h);if(i>=0)G.bodies.splice(i,1)}
  G.hooked=[];if(intact){const ik=1+(S.r.intact+G.P.intB)/100;for(const k in g)g[k]*=ik;G.stats.intact++;floatT(G.ship.x,G.ship.y-74,`ENTREGA INTACTA ×${String(ik).replace('.',',')}`,'#9ff6ff')}G.tripCracks=0;credit(g,'cabo');frete(g);const v=gVal(g);if(nh)G.stats.trips.push(v);if(nh)floatT(G.ship.x,G.ship.y-30,gTxt(g)||'entregue','#22e6ff');
  sfx(rare?'entrega_rara':'entrega')||snd(rare?990:740,.18,'triangle',.06,300);return g}
-function anchor(){if(mode!=='play'||!G||!G.inDock||G.ship.dead)return;const s=G.ship;if(Math.hypot(s.vx,s.vy)>S.r.dockV){G.dockWarn=G.t;btnNo('bDock','Rápido demais: freie para ancorar','dockfast');return}
+/* na doca: entrega, reabastece e abre o menu. No alcance do comerciante (fora da doca): só abre a loja */
+function anchor(){if(mode!=='play'||!G||!(G.inDock||G.inMc)||G.ship.dead)return;const s=G.ship;if(Math.hypot(s.vx,s.vy)>S.r.dockV){G.dockWarn=G.t;btnNo('bDock',G.inDock?'Rápido demais: freie para ancorar':'Rápido demais: freie para negociar','dockfast');return}
+ if(!G.inDock){s.vx=s.vy=0;openMc();return}
  s.vx=s.vy=0;s.fuel=G.P.fuelMax;G.fuelK=1;G.shield=G.shieldMax;G.insure=G.P.ins;roboFix();if(G.hooked.length)deliver();G.lastTrip=G.trip;G.trip={};G.stats.anchors++;M.n=(M.n||0)+1;saveM();saveBT();sfx('ancora')||snd(440,.1,'triangle',.04,160);buzz(15);
  if(G.boxQ>0)openBox();else openDock()}

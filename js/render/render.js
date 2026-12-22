@@ -6,7 +6,7 @@ const hudTop=()=>{if(!BT||G.secLock)return G.sec?G.sec.name:'';const i=regI(G.sh
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0a0812';ctx.fillRect(0,0,W,H);
  if(!G){drawAttract();return}
  const s=G.ship,P=G.P;
- drawField(s,P);drawSecrets(s);drawBodies(s);drawTether(s,P);drawHostiles();drawPlayer(s,P);drawEffects(s,P);drawTraits(s);drawIntro();drawHudTop(s,P);drawMinimap(s,P);drawTraitHud();drawTouch();syncHud(s);}
+ drawField(s,P);drawSecrets(s);drawMc(s);drawBodies(s);drawTether(s,P);drawHostiles();drawPlayer(s,P);drawEffects(s,P);drawTraits(s);drawIntro();drawHudTop(s,P);drawMinimap(s,P);drawTraitHud();drawTouch();syncHud(s);}
 // Câmera, cenário (com transição entre trechos), borda do mapa, postos e linha de mira.
 function drawField(s,P){
  const I=G.intro;if(I){const k=cl01((G.t-I.t0)/I.d);cam.x=s.x;cam.y=s.y-I.dy*(1-k)**3;if(k>=1)G.intro=null}else{cam.x+=(s.x+s.vx*.25-cam.x)*.12;cam.y+=(s.y+s.vy*.25-cam.y)*.12}sceneSync();if(scOn()){const q=G.secLock?null:G.secP,k=q?cl01((G.t-G.secF)/1.5):1;if(k<1){drawBG(q);ctx.globalAlpha=k}drawScene();ctx.globalAlpha=1}else drawNeb();drawStars();
@@ -104,18 +104,18 @@ function drawHudTop(s,P){
  else if(SH.on){ctx.textAlign='center';ctx.fillStyle='#ff5a4f';ctx.font='700 14px "Chakra Petch",sans-serif';ctx.fillText('CHUVA DE METEOROS · duração imprevisível',W/2,y0+(bandOn?102:76))}
  {const act=G.pirates.filter(q=>!q.flee&&!q.toll).length;ctx.font='700 14px "Chakra Petch",sans-serif';ctx.fillStyle='#ff5a4f';if(G.pending)ctx.fillText(`ONDA ${G.pendingN} EM ${Math.ceil(G.waveWarn)} s · ${waveDesc(G.pending)}`,W/2,y0+(bandOn?112:90),W*.5);else if(act)ctx.fillText(`ONDA ${G.curN} · ${act} pirata${act>1?'s':''}`,W/2,y0+(bandOn?112:90))}
 }
-// Minimapa e setas para doca e piratas fora da tela.
+// Minimapa e setas para doca, comerciante e piratas fora da tela.
 function drawMinimap(s,P){
  const d=C.dock,rg=regAt(s.x);
  const big=isTouch&&G.bigMap>0;if(!isTouch||big){const VW=Math.min(C.WW,C.WH*1.45),vx=Math.max(0,Math.min(C.WW-VW,s.x-VW/2)),mw=big?Math.min(W*.5,H*.62*1.45):150,mh=mw*C.WH/VW,mx=big?(W-mw)/2-60:W-44-24-mw,my=10,k=mw/VW,X=x=>mx+(x-vx)*k,Y=y=>my+y*k;G.mm=[mx,my,mw,mh];if(big){ctx.fillStyle='#0a0812aa';ctx.fillRect(0,0,W,H)}ctx.fillStyle='#120f1dcc';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.strokeRect(mx,my,mw,mh);
  /* janela em volta da nave: blocos pelo progresso, fronteiras de trecho, corpos carregados */
  ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();for(let cx=Math.floor(vx/BS);cx<Math.ceil((vx+VW)/BS);cx++)for(let cy=0;cy<BT.ny;cy++){const p=BT.p[cx+','+cy];if(p==null)continue;ctx.fillStyle=p>=1?'#22e6ff26':`rgba(255,255,255,${.03+.07*p})`;ctx.fillRect(X(cx*BS)+.5,Y(cy*BS)+.5,BS*k-1,BS*k-1)}
  ctx.strokeStyle='#ffffff55';ctx.setLineDash([3,3]);for(let i=1;i<regN();i++){const x=i*BT.rw*BS;if(x>vx&&x<vx+VW){ctx.beginPath();ctx.moveTo(X(x),my);ctx.lineTo(X(x),my+mh);ctx.stroke()}}ctx.setLineDash([]);
- for(const b of G.bodies){const bx=b.mat==='box'&&P.mapB,col=P.mapO&&b.rev&&b.mat!=='box';ctx.fillStyle=b.hk?'#ffffff':bx?'#ffd166':col?MATS[b.mat].c:'#6e665d';const r=bx?5:Math.max(1,b.R*k);ctx.fillRect(X(b.x)-r/2,Y(b.y)-r/2,r,r)}sgRadar(s,VW,(x,y)=>[X(x),Y(y)],3);ctx.restore();
+ for(const b of G.bodies){const bx=b.mat==='box'&&P.mapB,col=P.mapO&&b.rev&&b.mat!=='box';ctx.fillStyle=b.hk?'#ffffff':bx?'#ffd166':col?MATS[b.mat].c:'#6e665d';const r=bx?5:Math.max(1,b.R*k);ctx.fillRect(X(b.x)-r/2,Y(b.y)-r/2,r,r)}sgRadar(s,VW,(x,y)=>[X(x),Y(y)],3);mcRadar(s,VW,(x,y)=>[X(x),Y(y)],3);ctx.restore();
  {const w=matW(richD(s.x,s.y),false);ctx.textAlign='right';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillStyle=rg.rich===2?'#ff5fd2':rg.rich?'#c3a6ff':'#a199bd';const inT=isTouch,y1=inT?my+mh-19:my+mh+16,y2=inT?my+mh-6:my+mh+32,xr=inT?mx+mw-5:mx+mw;if(inT){ctx.font='600 10px "Chakra Petch",sans-serif';const fc=ctx.fillStyle;ctx.fillStyle='#0a0812cc';ctx.fillRect(mx+1,my+mh-30,mw-2,29);ctx.fillStyle=fc}ctx.fillText(`Trecho ${rg.i+1} · Irídio ${Math.round(w[2])}% · Cristal ${Math.round(w[3])}%`,xr,y1,mw-8);ctx.fillStyle=rg.per?'#ff5a4fcc':'#7fe08acc';ctx.fillText(`${PERN[rg.per]} · ${METN[rg.met]}${trTxt(rg.i)}`,xr,y2,mw-8)}
  ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();ctx.fillStyle='#22e6ff';for(const q of BT.docks)ctx.fillRect(X(q.x)-3,Y(q.y)-3,6,6);ctx.fillStyle='#7fd8ff';for(const d of G.cour)if(d.st)ctx.fillRect(X(d.x)-2,Y(d.y)-2,4,4);if(P.mapE)for(const p of G.pirates){ctx.fillStyle=PT[p.t].col;const q=p.t==='boss'?6:4;ctx.fillRect(X(p.x)-q/2,Y(p.y)-q/2,q,q)}
  ctx.fillStyle='#ffffff';ctx.fillRect(X(s.x)-2,Y(s.y)-2,4,4);ctx.strokeStyle='#ffffff50';ctx.strokeRect(X(cam.x-W/2/VS),Y(cam.y-H/2/VS),W/VS*k,H/VS*k);ctx.restore();if(big){ctx.fillStyle='#a199bd';ctx.font='600 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('Arredores · mapa completo na doca ou na pausa · toque para fechar',W/2,my+mh+18)}}else drawRadar(s,d);
- if(!s.dead&&!G.inDock){const lowF=s.fuel/P.fuelMax<.25;edgeArrow(d.x,d.y,lowF?((G.t*4|0)%2?'#ff8a3d':'#ffb000'):'#22e6ff','DOCA')}for(const b of G.bodies)if(b.lucky&&!b.hk)edgeArrow(b.x,b.y,'#ffd166','BAÚ');if(!(G.storm>0))for(const p of G.pirates)if(!p.flee&&!p.gone)edgeArrow(p.x,p.y,PT[p.t].col,PT[p.t].n.toUpperCase());for(const m of G.missiles)if(Math.hypot(m.x-s.x,m.y-s.y)<900)edgeArrow(m.x,m.y,'#ff3355','MÍSSIL');
+ if(!s.dead&&!G.inDock){const lowF=s.fuel/P.fuelMax<.25;edgeArrow(d.x,d.y,lowF?((G.t*4|0)%2?'#ff8a3d':'#ffb000'):'#22e6ff','DOCA')}for(const b of G.bodies)if(b.lucky&&!b.hk)edgeArrow(b.x,b.y,'#ffd166','BAÚ');if(mcSeen()&&!s.dead&&Math.hypot(BT.mc.x-s.x,BT.mc.y-s.y)<3000)edgeArrow(BT.mc.x,BT.mc.y,MCC,'COMERCIANTE');if(!(G.storm>0))for(const p of G.pirates)if(!p.flee&&!p.gone)edgeArrow(p.x,p.y,PT[p.t].col,PT[p.t].n.toUpperCase());for(const m of G.missiles)if(Math.hypot(m.x-s.x,m.y-s.y)<900)edgeArrow(m.x,m.y,'#ff3355','MÍSSIL');
 }
 // Joystick e botão de mira no toque.
 function drawTouch(){
@@ -126,10 +126,10 @@ function drawTouch(){
   ctx.fillStyle=on?'#ffe9a8':'#ffe9a855';ctx.beginPath();ctx.arc(kx,ky,STK.r*.38,0,7);ctx.fill();ctx.strokeStyle=on?'#120f1d':'#120f1daa';ctx.lineWidth=2;ctx.beginPath();ctx.arc(kx,ky,STK.r*.18,0,7);ctx.moveTo(kx-STK.r*.3,ky);ctx.lineTo(kx+STK.r*.3,ky);ctx.moveTo(kx,ky-STK.r*.3);ctx.lineTo(kx,ky+STK.r*.3);ctx.stroke();
   if(!on){ctx.fillStyle='#ffe9a8aa';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(G.P.ram?'INVESTIR':G.P.beam?'LASER':G.P.pulse?'PULSO':G.P.ms?'MÍSSEIS':G.P.harp?'ARPÃO':'ATIRAR',STK.x,STK.y+STK.r+14)}}
 }
-// Dicas de controle e botões em HTML (socorro, reparo, anúncio, ancorar).
+// Dicas de controle e botões em HTML (socorro, reparo, anúncio, ancorar ou negociar).
 function syncHud(s){
  drawCoach();
- $('bSos').style.display=mode==='play'&&!s.dead&&!G.inDock&&s.fuel<=0?'block':'none';if(s.fuel<=0&&!G.inDock){const tc=towCost(s.x,s.y);if(G._tc!==tc){G._tc=tc;$('bSos').textContent=tc?`Socorro: voltar à doca (−${fmt(tc)} cr)`:'Socorro: voltar à doca'}}$('bRep').style.display='none';const cd2=mode==='play'&&G.inDock&&!s.dead,bd=$('bDock');bd.style.display=cd2?'flex':'none';if(cd2)dockBtn(bd,s);fluxBtn(s)
+ $('bSos').style.display=mode==='play'&&!s.dead&&!G.inDock&&s.fuel<=0?'block':'none';if(s.fuel<=0&&!G.inDock){const tc=towCost(s.x,s.y);if(G._tc!==tc){G._tc=tc;$('bSos').textContent=tc?`Socorro: voltar à doca (−${fmt(tc)} cr)`:'Socorro: voltar à doca'}}$('bRep').style.display='none';const cd2=mode==='play'&&(G.inDock||G.inMc)&&!s.dead,bd=$('bDock');bd.style.display=cd2?'flex':'none';if(cd2)dockBtn(bd,s);fluxBtn(s)
 }
 /* botão FLUXO: só mexe no DOM quando o estado muda (oculto, carregando, pronto, ativo) */
 function fluxBtn(s){const P=G.P,on=S.f.fluxo&&mode==='play'&&!s.dead,st=!on?'off':G.fluxT>0?'act':G.flux>=P.fluxN?'rdy':'dim',k=st==='dim'?Math.round(G.flux/P.fluxN*20)/20:1,key=st+k;if(G._fxs===key)return;G._fxs=key;

@@ -158,6 +158,16 @@ O perigo de cada trecho era sorteado (um trecho distante podia ser mais calmo qu
 - **A confirmar** (traços): o plano punha o traço só onde piratas e meteoros já estão no teto, o que com `dzMax` 4 só valeria no trecho 8. Ficou um traço em todo trecho do 3 em diante, com força crescente pela distância, sem mexer na escada.
 - **A confirmar** (fase 4): o "veio-mãe que não cabe no cabo" virou o colosso, rocha de raio 150 que se reboca como as outras, para não criar regra nova de cabo. A nuvem corrosiva só tira casco (o escudo absorve antes, como em qualquer dano). Rocha de segredo partida por trincas no cabo passa a soltar o prêmio do segredo, em vez de virar pedaços de rocha comum.
 
+## Comerciante itinerante (2026-12-22)
+
+Os trechos do meio só ofereciam rocha, segredos e frete de posto, e as encomendas eram o único jeito de trocar estoque por créditos. Decisões do Luiz:
+
+- **Trechos do meio** (3 a 6): longe o bastante da Doca 7 para pedir viagem, antes da fronteira dura. Recusados: fronteira entre trechos e trechos sem posto.
+- **Loja de 5 vagas sorteadas** entre venda e compra de minério, peças e itens raros. Recusado: câmbio direto de minério por minério e doca móvel que recebe carga.
+- **Salta pelo tempo de voo**, sorteado pela semente: não anda com o jogo fechado nem no menu. Recusados: viajar voando entre paradas (código de rota e carga de blocos) e sumir depois da compra.
+- **Boato no mapa**: o mapa do cinturão diz o trecho; o ponto do comerciante só aparece depois de visto na parada, para achar ser um pequeno passeio. O boato começou no menu da doca e passou para o mapa, onde o jogador já planeja a viagem. Recusados: ponto no mapa sempre e só com Rede de radar.
+- **A confirmar** (escolhas da implementação): a peça com desconto vale para a nave em uso quando a parada começou; compra paga 1,3 × o preço do minério, abaixo da encomenda (1,5), porque não tem espera; o contêiner comprado abre na hora com o bônus de fronteira do trecho dele.
+
 ## Cenário
 
 - Bioma é **só visual**.

@@ -36,6 +36,7 @@ Quatro moedas além dos créditos, todas persistentes em `M`:
 | Encomenda da doca | créditos, pagos com gelo, irídio ou cristal do estoque |
 | Entrega em posto distante | o ganho da entrega mais o frete de fronteira |
 | Trecho descoberto | créditos e minérios, uma vez por trecho |
+| Comerciante | créditos pelo minério que ele compra; minério, peça, carta ou contêiner pelo que ele vende |
 
 Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 
@@ -58,6 +59,25 @@ Pedidos de minério em cada doca e posto, mostrados no menu da doca (flag `enc`,
 - **Pagamento**: toneladas × preço do minério × `encK` (1,5), em créditos. Ex.: 40 t de gelo valem 180 cr (4,5 cr/t, contra 1 cr/t da rocha).
 - **Espera**: cumprida, a vaga fica vazia por `encCd` s (180) de tempo de cinturão (`BT.st.t`, que só anda em voo); ancorar e sair não renova o pedido.
 - O ganho conta na origem `encomenda` e o minério, no gasto `encomenda`. Não entra na viagem (`G.trip`) nem no anúncio de dobrar a viagem.
+
+### Comerciante
+
+Nave que mora nos trechos do meio e salta de trecho com o tempo de voo (flag `mc`, código em `js/mundo/comerciante.js`, loja em `js/telas/loja.js`). Converte estoque fora das encomendas e dá motivo para voltar a trechos já explorados.
+
+- **Parada**: `n = ⌊tempo de cinturão ÷ mcT⌋` (`mcT` 480 s). O tempo de cinturão (`BT.st.t`) só anda em voo: ancorar, ficar no menu ou fechar o jogo não mexe no comerciante.
+- **Trecho**: só de `mcLo` a `mcHi` (3 a 6). Os trechos seguem voltas embaralhadas (`'|mcp'` + volta); se a volta começa no trecho onde a anterior terminou, troca os dois primeiros. Nunca repete o trecho em paradas seguidas.
+- **Ponto**: `'|mc'` + parada, até 30 tentativas, a 300 da borda do trecho, a 400 da borda da faixa e a mais de 700 do lugar do posto e dos segredos.
+- **Nome**: um por cinturão (`'|mcn'`), como "Regatão Ilsa".
+- **Loja**: `mcN` (5) vagas sorteadas ao começar a parada (`'|mci'` + parada) e gravadas em `BT.mc` com as vendidas (`s`, em bits). Cada vaga fecha negócio uma vez. Peso por tipo: venda 3, compra 3, peça 2, carta 1, contêiner 1.
+  - **Venda**: ele vende `q` t de gelo, irídio, cristal ou sucata por `q × preço × mcV` (1,6) cr. Tamanho como o das encomendas: `(90 + 60 × trecho) × 0,7 a 1,3 ÷ preço`.
+  - **Compra**: ele paga `q × preço × mcC` (1,3) cr pelo minério do estoque. Menos que a encomenda (1,5), mas sem espera.
+  - **Peça**: um nível de Doca 7 ou de peça que a nave em uso pode instalar (o mesmo filtro do prêmio de contêiner, `upFree`), pelo custo de hoje menos `mcD`% (25). Vale só para aquela nave e aquele nível: com outra nave em uso ou o nível já comprado, a oferta fica recusada. Sem peça disponível, a vaga vira compra.
+  - **Carta**: `150 + 50 × trecho` cr, revela os segredos de um trecho (`sgCarta`). Sem trecho a revelar, a vaga vira venda.
+  - **Contêiner selado**: `120 + 40 × trecho` cr, abre na hora com o bônus de fronteira do trecho dele e volta à loja.
+- **Negociar**: no raio `mcR` (110), abaixo de `dockV`, o botão da doca vira **NEGOCIAR** (tecla F). Não reabastece, não entrega carga, não repara. Piratas fogem perto dele como perto da doca, e as rochas soltas são afastadas do raio.
+- **Achar**: o mapa do cinturão (aberto pela doca ou pela pausa) mostra o boato ("o Regatão Ilsa negocia no trecho 4 · parte em ~6 min de voo"). Na primeira vez que aparece na tela na parada, grava `BT.mc.v` e avisa; só então entra no mapa (ponto e linha do trecho), no minimapa, no radar e na seta da borda (até 3.000).
+- **Partida**: com a nave a menos de 1.400 quando a parada troca, faísca e faixa "O COMERCIANTE PARTIU".
+- O ganho conta na origem `comerciante` e o que se paga, no gasto `comerciante`. Não entra na viagem (`G.trip`). Negócios fechados em `G.stats.mc`.
 
 ## Oficina
 
@@ -163,4 +183,4 @@ O perigo cresce com a distância (ver "Exploração") e paga melhor: trecho mais
 
 ## Telemetria
 
-`BT.st` guarda tempo por trecho, ganho total, ganho por origem (`o`: `cabo`, `arremesso`, `nano`, `capsula`, `trator`, `rota`, `encomenda`, `fronteira`, `descoberta`, `segredo`, `anuncio`, `outro`), segredos achados por tipo (`sg`), toneladas da rota comercial por trecho (`rt`) e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`, `encomenda`). Aparece em Ajustes (com ganho por hora por origem), na tela final e no CSV.
+`BT.st` guarda tempo por trecho, ganho total, ganho por origem (`o`: `cabo`, `arremesso`, `nano`, `capsula`, `trator`, `rota`, `encomenda`, `fronteira`, `descoberta`, `segredo`, `comerciante`, `anuncio`, `outro`), segredos achados por tipo (`sg`), toneladas da rota comercial por trecho (`rt`) e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`, `encomenda`, `comerciante`). Aparece em Ajustes (com ganho por hora por origem), na tela final e no CSV.

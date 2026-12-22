@@ -4,6 +4,17 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Comerciante itinerante
+
+Regras em `docs/cinturao.md`, "Comerciante".
+
+- Uma nave comerciante mora nos **trechos 3 a 6** e salta de trecho a cada 8 min de voo, sorteado pela semente; não se move com o jogo fechado nem no menu.
+- **Loja de 5 ofertas** por parada: vende minério, compra minério do estoque, peça com 25% de desconto, carta de segredos e contêiner selado (abre na hora).
+- **Boato no mapa do cinturão** diz o trecho; depois de visto, o comerciante aparece como ponto no mapa, no minimapa, no radar e na seta da borda. Botão **NEGOCIAR** no raio dele; piratas fogem por perto.
+- **Configuração:** flag `mc`; parâmetros `mcT`, `mcLo`, `mcHi`, `mcN`, `mcV`, `mcC`, `mcD`, `mcR`. Telemetria na origem e no gasto `comerciante`.
+- **Som:** efeito `comerciante`.
+- **Testes:** `tests/comerciante.spec.js`.
+
 ### Drone courier no lugar da cápsula do nano
 
 - A Cápsula do nano virou **Drone courier**: um drone leva a carga dos nanorrobôs até a doca, sem perda, e volta. Parte com o compartimento cheio ou quando já tem carga para encher o drone. Cada nível voa mais rápido e carrega mais.

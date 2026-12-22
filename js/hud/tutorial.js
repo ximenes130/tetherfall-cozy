@@ -17,7 +17,7 @@ function drawCoach(){for(const id of['bBrake','bHook']){const b=$(id);if(b&&b.da
  ctx.restore()}
 /* botão de ancorar: ícone, ação, o que a doca oferece e medidor de velocidade */
 function dockBtn(bd,s){if(!bd._ok){bd.innerHTML=`<span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V20M5 13a7 7 0 0 0 14 0M8.5 10.5h7"/></svg></span><span class="dk-tx"><b></b><small></small></span>${isTouch?'':'<kbd>F</kbd>'}<span class="dk-m" aria-hidden="true"><i></i><u></u></span>`;bd._ok=1}
- const v=Math.hypot(s.vx,s.vy),lim=S.r.dockV,fast=v>lim,st=fast?'fast':'ok';
- if(bd._st!==st){bd._st=st;bd.classList.toggle('fast',fast);bd.classList.toggle('ok',!fast);const t=fast?'FREIE PARA ANCORAR':'ANCORAR';bd.querySelector('b').textContent=t;bd.setAttribute('aria-label',t)}
- const sub=fast?(isTouch?'segure FREIO':'segure ESPAÇO'):(s.hull<G.P.hullMax?'reparo · hangar · oficina':'hangar e oficina'),sm=bd.querySelector('small');if(sm.textContent!==sub)sm.textContent=sub;
+ const v=Math.hypot(s.vx,s.vy),lim=S.r.dockV,fast=v>lim,mc=!G.inDock,st=(fast?'fast':'ok')+(mc?'m':'');
+ if(bd._st!==st){bd._st=st;bd.classList.toggle('fast',fast);bd.classList.toggle('ok',!fast);const t=fast?(mc?'FREIE PARA NEGOCIAR':'FREIE PARA ANCORAR'):mc?'NEGOCIAR':'ANCORAR';bd.querySelector('b').textContent=t;bd.setAttribute('aria-label',t)}
+ const sub=fast?(isTouch?'segure FREIO':'segure ESPAÇO'):mc?`comerciante · ${BT.mc.it.filter((e,j)=>!(BT.mc.s>>j&1)).length} ofertas`:(s.hull<G.P.hullMax?'reparo · hangar · oficina':'hangar e oficina'),sm=bd.querySelector('small');if(sm.textContent!==sub)sm.textContent=sub;
  bd.querySelector('.dk-m i').style.width=Math.min(100,v/(lim*2)*100).toFixed(1)+'%'}

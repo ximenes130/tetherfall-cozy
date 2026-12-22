@@ -77,6 +77,7 @@ const SFXL={
   anuncio_pronto:[.6,1,0,0],
   anuncio_ok:[.7,1,0,0],
   posto:[.75,1,0,0],
+  comerciante:[.7,1,0,0],
   viagem:[.7,1,0,0],
   cinturao_fim:[1,1,0,1]
 };

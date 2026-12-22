@@ -3,7 +3,7 @@
 //   stepMeteors, fx
 function step(dt,I){const s=G.ship,P=G.P,B=G.bodies;G.t+=dt;G.dtL=dt;s.touch=false;s.thr=0;s.brk=false;
  if(s.dead>0){s.dead-=dt;if(s.dead<=0)Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:P.fuelMax,hull:Math.round(P.hullMax*.4),dead:0})}
- stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepCollect(dt,s,P,B);stepSecrets(dt,s);stepTraits(dt,s);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
+ stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepMc(dt,s);stepCollect(dt,s,P,B);stepSecrets(dt,s);stepTraits(dt,s);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
 // Nave: propulsão, freio, gravidade, limites do mapa e tração do cabo.
 function stepShip(dt,I,s,P,B){
  const cm=cargoM();
@@ -74,9 +74,9 @@ function stepShots(dt,I,s,P,B){
   if(S.f.throw&&dockD(b.x,b.y)<C.dock.r+b.cr*.5){throwDeliver(b);continue}
   if(S.f.kin)for(const pq of G.pirates){if(pq.gone||Math.hypot(pq.x-b.x,pq.y-b.y)>pq.r+b.cr)continue;const rv=Math.hypot(b.vx-pq.vx,b.vy-pq.vy),dm=kinetic(b,rv)/G.P.dmg;const was=pq.hp;hitPirate(pq,dm);b.vx*=.4;b.vy*=.4;b.thrown=0;floatT(pq.x,pq.y-pq.r-10,`Impacto −${Math.round(dm*G.P.dmg)}`,'#9ff6ff');if(pq.gone&&was>0){G.stats.kinKills++;const T=PT[pq.t],extra=Math.round(T.bounty*(1+.1*(pq.n-1)));G.credits+=extra;G.stats.bounty+=extra;floatT(pq.x,pq.y-pq.r-30,`ABATE CINÉTICO +${extra} cr`,'#9ff6ff')}break}}
 }
-// Ondas (só em trecho com perigo) e comportamento dos piratas (perseguição, laser, mísseis, corte do cabo).
+// Ondas (só em trecho com perigo; nunca perto da doca nem do comerciante) e comportamento dos piratas (perseguição, laser, mísseis, corte do cabo).
 function stepPirates(dt,s,P){
- const cm2=cargoM(),sd=dockD(s.x,s.y),rg=regAt(s.x),z=1+rg.per,safe=sd<C.dock.r*4||!rg.per;
+ const cm2=cargoM(),sd=dockD(s.x,s.y),rg=regAt(s.x),z=1+rg.per,safe=sd<C.dock.r*4||!rg.per||mcNear(s,4);
  const pirOk=(pp,cc)=>pp===2||(pp===1&&cc>.3*P.cap);
  if(G.waveCd>0)G.waveCd-=dt;
  const active=G.pirates.filter(q=>!q.flee&&!q.gone&&!q.toll).length;

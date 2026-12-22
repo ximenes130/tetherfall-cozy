@@ -136,6 +136,7 @@ export const SFX = {
   anuncio_pronto: r => rhodes(H('A5'), 0.1, 0.6, { rel: 0.3 }),
   anuncio_ok: r => mix([0, seq(['C5', 'E5', 'G5'], 0.06, f => rhodes(f, 0.12, 0.7, { rel: 0.3 }))], [0.18, sino(H('C6'), 0.1, 0.35, { ratio: 4, I: 0.8, tail: 0.6 })]),
   posto: r => mix([0, tom(80, 0.7), 0.5], [0.15, tom(80, 0.7), 0.5], [0.3, mix(...['C4', 'E4', 'G4', 'C5'].map((n, i) => [i * 0.03, rhodes(H(n), 0.4, 0.6)]))], [0.45, sino(H('E6'), 0.2, 0.35, { ratio: 4, I: 1, tail: 1 })]),
+  comerciante: r => mix([0, sino(H('A5'), 0.12, 0.5, { ratio: 3, I: 1, tail: 0.6 })], [0.1, sino(H('E5'), 0.12, 0.45, { ratio: 3, I: 1, tail: 0.6 })], [0.2, rhodes(H('C#6'), 0.25, 0.6, { rel: 0.4 })]),
   viagem: r => mix([0, sopro(r, 400, 2500, 0.6, 1.2), 0.6], [0.45, sino(H('G5'), 0.15, 0.45, { ratio: 3.5, I: 1, tail: 0.8 })]),
   cinturao_fim: stingerFim,
 };

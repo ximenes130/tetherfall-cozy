@@ -37,7 +37,7 @@ Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js
 
 ## Arquitetura
 
-`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 58 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
+`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 60 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
 
 Onde está cada coisa (ordem de carga):
 
@@ -63,6 +63,7 @@ Onde está cada coisa (ordem de carga):
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chBox` (contêiner previsto), `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
 | `js/mundo/encomendas.js` | encomendas da doca e dos postos: pedidos pela semente (`encGen`), vagas (`encOf`), entrega do estoque por créditos (`encDo`) |
+| `js/mundo/comerciante.js` | comerciante itinerante: paradas pelo tempo de voo nos trechos do meio (`mcStop`, `mcSync`), vagas da loja (`mcItems`), negócio (`mcBuy`), boato (`mcTxt`), etapa `stepMc`, desenho (`drawMc`, `mcRadar`) |
 | `js/mundo/segredos.js` | segredos por trecho (`sgGen`, `sgOf`), corpos nos blocos (`sgAdd`), gatilhos (`sgHook`, `sgRelease`, `sgBreak`, `sgIn`, `stepSecrets`), carta e diário, desenho (`drawSecrets`, `sgDrawBody`), marcas no minimapa e no radar (`sgMarks`, `sgRadar`) |
 | `js/mundo/tracos.js` | traços de trecho (`TRC`, `trOf`, `trAt`): correnteza e tempestade solar (`stepTraits`), névoa e estática (`drawTraits`, `drawTraitHud`) |
 | `js/jogo/efeitos.js` | bipe sintetizado (`snd`, reserva dos WAV), vibração, `toast`, partículas |
@@ -71,15 +72,16 @@ Onde está cada coisa (ordem de carga):
 | `js/jogo/coleta.js` | coleta automática comprada: drone courier do nano (`nanoSend`, `stepCour`, `courSync`, `binCap`), drones coletores (`stepCD`), raio trator da doca (`stepTrator`), rota comercial (`rotaTr`, `stepRota`); etapa `stepCollect` |
 | `js/jogo/armas.js` | tiro, feixe, pulso, investida, mísseis, `shatter`, Fluxo (`fluxGo`, `fluxTick`) |
 | `js/jogo/piratas.js` | tipos (`PT`), ondas (`spawnWave`), `hitPirate`, destroços, `boom` |
-| `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina) |
+| `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina; `upFree`: níveis que dá para ganhar fora da Oficina) |
 | `js/jogo/socorro.js` | morte e socorro (grátis por padrão, a carga fica no espaço), reparo |
 | `js/jogo/entrada.js` | toque, teclado e mouse (`inp`, `readInput`, mira assistida) |
-| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepCollect`, `stepSecrets`, `stepTraits`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
+| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepMc`, `stepCollect`, `stepSecrets`, `stepTraits`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
 | `js/telas/fluxo.js` | `show`, `setMode`, início (`playGame`, `newBelt`), menu da doca (`openDock`) |
 | `js/telas/arvore.js` | Oficina: ramos da nave e Doca 7 (`openTree`, `paintTree`, antes e depois em `ndVals`, compra) |
 | `js/telas/config.js` | ajuda e tela de configurações |
 | `js/telas/hangar.js` | `openHangar`, `paintHangar`: níveis, naves, troca de nave, pinturas |
 | `js/telas/mapa.js` | mapa do cinturão (`openMap`, `paintMap`), construir posto e viajar |
+| `js/telas/loja.js` | loja do comerciante (`openMc`, `paintMc`) |
 | `js/telas/fim.js` | cinturão completo (`openEnd`), `nextBelt` |
 | `js/telas/anuncios.js` | anúncios simulados, telemetria (`T` e `beltTel`), sessão, CSV |
 | `js/telas/tela-cheia.js` | rotação, tela cheia |
@@ -99,10 +101,10 @@ Onde está cada coisa (ordem de carga):
 | `js/cenario/astros.js` | astros (`mkAP`, `astroPaint`, `astroSet`) |
 | `js/cenario/estruturas.js` | estruturas distantes, fundo em cache (`scBG`) |
 | `js/cenario/cena.js` | `drawBG`, `drawScene` (paralaxe por trecho), eventos e partículas de ambiente, cartões-postais |
-| `js/render/render.js` | `render()` em camadas: `drawField`, `drawSecrets`, `drawBodies`, `drawTether`, `drawHostiles`, `drawPlayer`, `drawEffects`, `drawTraits`, `drawHudTop`, `drawMinimap`, `drawTraitHud`, `drawTouch`, `syncHud` |
+| `js/render/render.js` | `render()` em camadas: `drawField`, `drawSecrets`, `drawMc`, `drawBodies`, `drawTether`, `drawHostiles`, `drawPlayer`, `drawEffects`, `drawTraits`, `drawHudTop`, `drawMinimap`, `drawTraitHud`, `drawTouch`, `syncHud` |
 | `js/main.js` | layout, `resize`, laço `frame` (temporizadores em `tickTimers`), `window.TF`, chamada dos `init*()`, início |
 
-CSS, carregado nesta ordem: `css/base.css` (elementos e botões genéricos), `css/hud.css` (controles de toque, doca, toast, briefing), `css/telas.css` (início, ajuda, doca, Oficina, mapa, anúncios, configurações, carteira e custos, animações de sorte), `css/hangar.css` (hangar, pinturas), `css/arvore.css` (Oficina e árvore de módulos, contêiner).
+CSS, carregado nesta ordem: `css/base.css` (elementos e botões genéricos), `css/hud.css` (controles de toque, doca, toast, briefing), `css/telas.css` (início, ajuda, doca, loja do comerciante, Oficina, mapa, anúncios, configurações, carteira e custos, animações de sorte), `css/hangar.css` (hangar, pinturas), `css/arvore.css` (Oficina e árvore de módulos, contêiner).
 
 Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/cinturao.md` e `docs/identidade-visual.md`.
 

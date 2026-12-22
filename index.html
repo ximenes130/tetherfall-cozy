@@ -79,6 +79,15 @@
   <div class="row"><button class="b" id="bDkHangar">Hangar</button><button class="b" id="bDkOf">Oficina</button><button class="b" id="bDkMap">Mapa</button><button class="b pri" id="bSkip">Partir</button></div>
 </div></div>
 
+<div class="ov" id="ovMc"><div class="card">
+  <h2 id="mcTitle">Comerciante</h2>
+  <p class="sub" id="mcSub"></p>
+  <div class="wallet" id="mcWal"></div>
+  <div class="enc" id="mcIt"></div>
+  <p class="note">Cada oferta vale uma vez nesta parada. Ele salta de trecho com o tempo de voo.</p>
+  <div class="row"><button class="b pri" id="bMcBack">Voltar ao voo</button></div>
+</div></div>
+
 <div class="ov" id="ovTree"><div class="card wide">
   <div class="thead"><h2 id="treeTitle">Oficina</h2><span class="tsuc" id="treeSuc"></span></div>
   <div class="tlay">
@@ -119,6 +128,7 @@
   <h2>Mapa do cinturão</h2>
   <p class="sub" id="mpSum"></p>
   <div class="wallet" id="mpWal"></div>
+  <p class="mcb" id="mpMc"></p>
   <canvas id="mpCv"></canvas>
   <p class="note">Bloco claro: já mexido. Ciano: limpo. Triângulo vermelho: piratas. Círculo laranja: meteoros.</p>
   <div class="mpleg" id="mpLeg"></div>
@@ -187,6 +197,7 @@
 <script src="js/mundo/blocos.js"></script>
 <script src="js/mundo/postos.js"></script>
 <script src="js/mundo/encomendas.js"></script>
+<script src="js/mundo/comerciante.js"></script>
 <script src="js/mundo/segredos.js"></script>
 <script src="js/mundo/tracos.js"></script>
 <script src="js/jogo/efeitos.js"></script>
@@ -204,6 +215,7 @@
 <script src="js/telas/config.js"></script>
 <script src="js/telas/hangar.js"></script>
 <script src="js/telas/mapa.js"></script>
+<script src="js/telas/loja.js"></script>
 <script src="js/telas/fim.js"></script>
 <script src="js/telas/anuncios.js"></script>
 <script src="js/telas/tela-cheia.js"></script>

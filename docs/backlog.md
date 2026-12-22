@@ -44,6 +44,8 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [ ] **Balancear a coleta** com a telemetria por origem: custo e força de porão, drones, trator, cápsula e rota comercial; conferir se a rota não substitui o jogador.
 - [ ] **Balancear as encomendas** com a telemetria (origem `encomenda`): prêmio `encK`, espera `encCd` e tamanho dos pedidos por trecho. Conferir se o crédito delas não deixa a rocha irrelevante.
 - [ ] Encomendas: mostrar no mapa quantos pedidos abertos cada posto tem.
+- [ ] **Balancear o comerciante** com a telemetria (origem e gasto `comerciante`, `G.stats.mc`): preços `mcV` e `mcC`, desconto `mcD`, tempo por parada `mcT` e pesos das vagas (`MCK`). Conferir se a compra não esvazia as encomendas.
+- [ ] Comerciante: pintura exclusiva à venda (precisa de pintura nova em `LIV`) e encomenda própria dele, com prazo até partir.
 - [ ] **Valor por tonelada**: refinaria (rocha paga mais créditos), beneficiamento (+% de minério entregue), recuperação de peça partida.
 - [ ] Rota comercial offline, com teto de horas (hoje só com o jogo aberto).
 - [x] Contêiner de trecho perigoso com prêmio melhor (contêiner de fronteira).

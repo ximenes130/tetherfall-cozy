@@ -10,6 +10,8 @@
 .adrow{display:none;flex-wrap:wrap;gap:8px;margin:0 0 12px}.adrow .b{flex:1 1 180px;min-height:46px}
 .enc{margin:0 0 12px}.enc h3{margin:0 0 6px;font-size:14px;color:var(--acc)}
 .enr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 10px;margin:0 0 6px;border-left:3px solid var(--c,#ffffff30);border-radius:8px;background:#ffffff0a;font-size:14px}
+.mcb{margin:0 0 10px;padding:6px 10px;border-left:3px solid #ff8fa3;border-radius:8px;background:#ff8fa314;color:#ffc6d1;font-size:13px}
+#ovMc h2{color:#ff8fa3}
 .enr b{color:var(--c)}.enr small{display:block;opacity:.7;font-size:12px}.enr .b{flex:0 0 auto;min-height:40px;padding:4px 16px}.enr .b.no{opacity:.45}.enr.off{opacity:.6;font-size:13px;min-height:40px}
 .adv{position:relative;height:min(42vh,240px);border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#3a1c71,#d76d77 60%,#ffaf7b);display:grid;place-items:center;margin:4px 0 10px}
 .adv.fail{background:#1a2033}.adv.fail i,.adv.fail .adc b{display:none}
