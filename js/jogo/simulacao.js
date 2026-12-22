@@ -46,7 +46,7 @@ function stepContact(dt,s,P,B){
 // Doca: reabastecimento, entrega, descarga dos nanorrobôs e alerta de combustível.
 function stepDock(dt,s,P){
  G.inDock=!s.dead&&Math.hypot(s.x-C.dock.x,s.y-C.dock.y)<C.dock.r;
- if(G.inDock){if(s.fuel<P.fuelMax){s.fuel=Math.min(P.fuelMax,s.fuel+90*dt);G.refuelT=.3}if(G.hooked.length){const hadBox=G.hooked.some(h=>h.mat==='box');deliver();if(hadBox)feedP('Contêiner na doca: ancore para abrir','#ffd166')}}
+ if(G.inDock){if(s.fuel<P.fuelMax){s.fuel=Math.min(P.fuelMax,s.fuel+90*dt);G.refuelT=.3}if(G.hooked.some(encHere)){const hadBox=G.hooked.some(h=>h.mat==='box'&&!h.pk);deliver();if(hadBox)feedP('Contêiner na doca: ancore para abrir','#ffd166')}else if(G.hooked.length)encWarn()}
  G.unloading=false;if(G.inDock&&G.binT>0){if(Math.hypot(s.vx,s.vy)<40){G.unloading=true;const t=Math.min(G.binT,S.r.nanoRate*dt),g=gAdd({},G.bin,t/G.binT);gAdd(G.bin,g,-1);G.binT-=t;credit(g,'nano');gAdd(G.unAcc,g);if(Math.random()<.4){const a=rnd(0,6.28);G.parts.push({x:s.x+Math.cos(a)*12,y:s.y+Math.sin(a)*12,vx:Math.cos(a)*rnd(60,120),vy:Math.sin(a)*rnd(60,120),life:.6,max:.6,c:'#7fd8ff',s:2.6})}
    if(G.binT<=.001){G.bin={};G.binT=0;floatT(s.x,s.y-40,`Nano descarregado: ${gTxt(G.unAcc)}`,'#7fd8ff');sfx('nano_descarga')||snd(880,.12,'triangle',.05,300);buzz(20);G.unAcc={}}}}
  {const fr=s.fuel/P.fuelMax,lv=s.dead||G.inDock?0:fr<=0?3:fr<.1?2:fr<.25?1:0;if(lv>(G.fuelLv||0)){if(lv===1){feedP('Combustível baixo: volte à doca','#ffb000');buzz([60,60,60])}else if(lv===2){band('COMBUSTÍVEL CRÍTICO','#ff5a4f',2,true);buzz([90,50,90,50,90])}else{buzz(250)}}G.fuelLv=lv;
@@ -71,7 +71,7 @@ function stepShots(dt,I,s,P,B){
   if(hit){if(hit!=='pierce')sh.dead=true;if(!sh.drone)G.stats.hits++}}
  if(G.shots.some(q=>q.dead))G.shots=G.shots.filter(q=>!q.dead);
  for(const b of B.slice()){if(!(b.thrown>0))continue;b.thrown-=dt;const sp=Math.hypot(b.vx,b.vy);if(sp<70)b.thrown=0;
-  if(S.f.throw&&dockD(b.x,b.y)<C.dock.r+b.cr*.5){throwDeliver(b);continue}
+  if(S.f.throw&&dockD(b.x,b.y)<C.dock.r+b.cr*.5&&encHere(b)){throwDeliver(b);continue}
   if(S.f.kin)for(const pq of G.pirates){if(pq.gone||Math.hypot(pq.x-b.x,pq.y-b.y)>pq.r+b.cr)continue;const rv=Math.hypot(b.vx-pq.vx,b.vy-pq.vy),dm=kinetic(b,rv)/G.P.dmg;const was=pq.hp;hitPirate(pq,dm);b.vx*=.4;b.vy*=.4;b.thrown=0;floatT(pq.x,pq.y-pq.r-10,`Impacto −${Math.round(dm*G.P.dmg)}`,'#9ff6ff');if(pq.gone&&was>0){G.stats.kinKills++;const T=PT[pq.t],extra=Math.round(T.bounty*(1+.1*(pq.n-1)));G.credits+=extra;G.stats.bounty+=extra;floatT(pq.x,pq.y-pq.r-30,`ABATE CINÉTICO +${extra} cr`,'#9ff6ff')}break}}
 }
 // Ondas (só em trecho com perigo; nunca perto da doca nem do comerciante) e comportamento dos piratas (perseguição, laser, mísseis, corte do cabo).

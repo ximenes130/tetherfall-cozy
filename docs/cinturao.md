@@ -33,7 +33,7 @@ Quatro moedas além dos créditos, todas persistentes em `M`:
 | Gelo, Irídio, Cristal | toneladas no estoque |
 | Destroço de pirata | créditos e sucata |
 | Contêiner | prêmios (créditos, minérios, sucata, nível de Oficina) |
-| Encomenda da doca | créditos, pagos com gelo, irídio ou cristal do estoque |
+| Encomenda entre estações | créditos no destino, pelo gelo, irídio ou cristal do estoque levado numa caixa no cabo |
 | Entrega em posto distante | o ganho da entrega mais o frete de fronteira |
 | Trecho descoberto | créditos e minérios, uma vez por trecho |
 | Comerciante | créditos pelo minério que ele compra; minério, peça, carta ou contêiner pelo que ele vende |
@@ -52,17 +52,25 @@ Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 
 ### Encomendas
 
-Pedidos de minério em cada doca e posto, mostrados no menu da doca (flag `enc`, código em `js/mundo/encomendas.js`). Transformam o estoque em créditos, sem prazo.
+Frete de minério de uma estação para outra, mostrado no menu da doca (flag `enc`, código em `js/mundo/encomendas.js`). Transforma o estoque em créditos, sem prazo, mas pede a viagem com a carga no cabo.
 
-- **Vagas**: `encN` (3) por doca. A doca é identificada pelo trecho (`regI(d.x)`), um por trecho. Estado em `BT.enc[trecho]`: pedidos cumpridos por vaga (`n`) e quando cada vaga reabre (`t`).
-- **Pedido**: `GEN.mkRng(semente+'|enc'+trecho+','+vaga+','+n)`. Minério por peso: gelo 1, irídio 0,35 + 0,15 × trecho, cristal 0,12 × trecho (nunca no trecho 1). Toneladas: `(90 + 60 × trecho) × 0,7 a 1,3 ÷ preço do minério`, mínimo 2 t, múltiplo de 5 acima de 20 t.
-- **Pagamento**: toneladas × preço do minério × `encK` (1,5), em créditos. Ex.: 40 t de gelo valem 180 cr (4,5 cr/t, contra 1 cr/t da rocha).
-- **Espera**: cumprida, a vaga fica vazia por `encCd` s (180) de tempo de cinturão (`BT.st.t`, que só anda em voo); ancorar e sair não renova o pedido.
-- O ganho conta na origem `encomenda` e o minério, no gasto `encomenda`. Não entra na viagem (`G.trip`) nem no anúncio de dobrar a viagem.
+- **Desbloqueio**: só com um posto em outro trecho além da Doca 7 (`encOn`: `BT.docks` em 2 trechos ou mais). Antes disso o menu mostra "Construa um posto em outro trecho para abrir as encomendas entre estações".
+- **Vagas**: `encN` (3) por estação. A estação é identificada pelo trecho (`regI(d.x)`), uma por trecho. Estado em `BT.enc[trecho]`: fretes concluídos por vaga (`n`) e quando cada vaga reabre (`t`). Fretes aceitos em `BT.encA` (`{id,o,d,v,m,q,cr}`), com o contador `BT.encI`.
+- **Pedido**: `GEN.mkRng(semente+'|enr'+trecho+','+vaga+','+n)`. Destino sorteado entre as outras estações (trechos em ordem); muda se um posto novo surgir antes de o pedido ser aceito. Com `k` = o trecho mais distante entre origem e destino, minério por peso: gelo 1, irídio 0,35 + 0,15 × k, cristal 0,12 × k. Toneladas: `(90 + 60 × k) × 0,7 a 1,3 ÷ preço do minério`, mínimo 2 t, múltiplo de 5 acima de 20 t.
+- **Pagamento**: toneladas × preço do minério × `encK` (1,5) × (1 + `encD`% (25) × trechos de distância), em créditos. Ex.: 40 t de gelo da Doca 7 ao Posto 3 valem 270 cr.
+- **Carregar**: paga o minério do estoque na origem e põe uma caixa verde (`mkBox` com `b.pk` = id do frete) ao lado da nave, já no cabo se houver gancho e capacidade.
+- **Entregar**: só na estação do destino, pelo cabo, por arremesso ou pelo raio trator. Paga o frete × `crackK` (as trincas descontam). Em outra estação a caixa segue no cabo e o aviso lembra o destino. Não entra na viagem (`G.trip`), no frete de fronteira nem no anúncio de dobrar a viagem.
+- **Trinca**: a caixa trinca como uma rocha (o seguro vale), mas para em `crackMax` − 1 trincas: não se parte.
+- **Viagem rápida**: recusada com caixa de encomenda no cabo; o mapa mostra "caixa de encomenda no cabo, siga voando".
+- **Desistir**: no menu de qualquer estação. Tira a caixa de onde estiver (blocos carregados ou save do bloco), devolve o minério ao estoque e fecha a vaga.
+- **Espera**: concluído ou desistido, a vaga fica vazia por `encCd` s (180) de tempo de cinturão (`BT.st.t`, que só anda em voo).
+- **Achar o caminho**: com a caixa no cabo, seta na borda para o destino, com nome e distância, e o rótulo "Encomenda → Posto N". Solta, a caixa aparece em verde no minimapa e no radar. O mapa mostra os fretes a entregar em cada trecho.
+- A caixa vai no save do bloco (`pk`), como o resto da carga; no socorro, fica no espaço.
+- O ganho conta na origem `encomenda` e o minério, no gasto `encomenda` (desistir devolve o gasto).
 
 ### Comerciante
 
-Nave que mora nos trechos do meio e salta de trecho com o tempo de voo (flag `mc`, código em `js/mundo/comerciante.js`, loja em `js/telas/loja.js`). Converte estoque fora das encomendas e dá motivo para voltar a trechos já explorados.
+Nave que mora nos trechos do meio e salta de trecho com o tempo de voo (flag `mc`, código em `js/mundo/comerciante.js`, loja em `js/telas/loja.js`). Converte estoque fora das encomendas (e antes do primeiro posto, quando elas ainda não abriram) e dá motivo para voltar a trechos já explorados.
 
 - **Parada**: `n = ⌊tempo de cinturão ÷ mcT⌋` (`mcT` 480 s). O tempo de cinturão (`BT.st.t`) só anda em voo: ancorar, ficar no menu ou fechar o jogo não mexe no comerciante.
 - **Trecho**: só de `mcLo` a `mcHi` (3 a 6). Os trechos seguem voltas embaralhadas (`'|mcp'` + volta); se a volta começa no trecho onde a anterior terminou, troca os dois primeiros. Nunca repete o trecho em paradas seguidas.

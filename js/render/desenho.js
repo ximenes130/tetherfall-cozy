@@ -9,7 +9,7 @@ function bar(x,y,w,v,max,col,label){ctx.fillStyle='#ffffff18';ctx.fillRect(x,y,w
 const RAD={x:0,y:0,r:46};
 function drawRadar(s,d){const r=RAD.r=Math.max(36,Math.min(48,H*.12)),cx=RAD.x=W-44-24-r,cy=RAD.y=10+r,RW=2000,k=r/RW;
  ctx.save();ctx.fillStyle='#120f1da6';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.clip();
- for(const b of G.bodies){const dx=(b.x-s.x)*k,dy=(b.y-s.y)*k;if(dx*dx+dy*dy>r*r)continue;const P=G.P,bx=b.mat==='box'&&P.mapB,col=P.mapO&&b.rev&&b.mat!=='box'&&b.mat!=='rock',sp=bx||col&&(b.mat==='wreck'||b.mat==='iri'||b.mat==='cry');ctx.fillStyle=b.hk?'#fff':bx?'#ffd166':col?MATS[b.mat].c:'#6e665d88';const q=bx?4:sp?2.6:Math.max(1.2,b.R*k*1.4);ctx.fillRect(cx+dx-q/2,cy+dy-q/2,q,q)}
+ for(const b of G.bodies){const dx=(b.x-s.x)*k,dy=(b.y-s.y)*k;if(dx*dx+dy*dy>r*r)continue;const P=G.P,bx=b.mat==='box'&&P.mapB,col=P.mapO&&b.rev&&b.mat!=='box'&&b.mat!=='rock',sp=bx||col&&(b.mat==='wreck'||b.mat==='iri'||b.mat==='cry');ctx.fillStyle=b.hk?'#fff':b.pk?PKM.c:bx?'#ffd166':col?MATS[b.mat].c:'#6e665d88';const q=bx||b.pk?4:sp?2.6:Math.max(1.2,b.R*k*1.4);ctx.fillRect(cx+dx-q/2,cy+dy-q/2,q,q)}
  for(const m of G.meteors){ctx.fillStyle='#ffcf7a';ctx.fillRect(cx+(m.x-s.x)*k-1,cy+(m.y-s.y)*k-1,2,2)}
  sgRadar(s,RW,(x,y)=>[cx+(x-s.x)*k,cy+(y-s.y)*k],2.6);mcRadar(s,RW,(x,y)=>[cx+(x-s.x)*k,cy+(y-s.y)*k],2.6);
  if(G.P.mapE)for(const m of G.missiles){ctx.fillStyle='#ff3355';ctx.fillRect(cx+(m.x-s.x)*k-1.5,cy+(m.y-s.y)*k-1.5,3,3)}

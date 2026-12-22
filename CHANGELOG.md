@@ -4,6 +4,17 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Encomendas entre estações
+
+Regras em `docs/cinturao.md`, "Encomendas".
+
+- A encomenda virou **frete de uma estação para outra**: carregar paga o minério do estoque e põe uma caixa no cabo; a entrega no posto de destino paga os créditos. O pedido na mesma doca saiu.
+- Abre só com **um posto em outro trecho**. Paga mais pela distância (+25% por trecho).
+- A caixa trinca (paga menos) mas não se parte. Não vai na viagem rápida. **Desistir** devolve o minério.
+- Seta na borda até o destino, caixa verde no minimapa e no radar, fretes a entregar no mapa.
+- **Configuração:** parâmetro novo `encD`; flag `enc` com o texto novo.
+- **Testes:** encomendas em `tests/economia.spec.js`.
+
 ### Comerciante itinerante
 
 Regras em `docs/cinturao.md`, "Comerciante".

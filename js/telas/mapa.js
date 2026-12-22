@@ -1,4 +1,4 @@
-// Mapa do cinturão inteiro: blocos pelo progresso, trechos com perigo e meteoros, postos (construir e viajar), boato e ponto do comerciante, e a nave.
+// Mapa do cinturão inteiro: blocos pelo progresso, trechos com perigo e meteoros, postos (construir e viajar), encomendas a entregar, boato e ponto do comerciante, e a nave.
 // Expõe: mapFrom, openMap, paintMap, regSeen, rotaTxt, mcMapTxt, mapAct, initMapa
 let mapFrom='dock';
 function openMap(){mapFrom=mode;paintMap();setMode('map')}
@@ -27,8 +27,8 @@ function paintMap(){const vr=G&&S.f.varre?G.P.varre:0,tr=rotaTr(),cv=$('mpCv'),b
  /* boato do comerciante: o trecho sempre; o ponto só depois de visto */
  {const mt=mcOn()?mcTxt():'';$('mpMc').textContent=mt;$('mpMc').style.display=mt?'':'none'}
  $('mpLeg').innerHTML=Array.from({length:regN()},(_,i)=>{const rg=regAt(i*BT.rw*BS),dz=BT.dz?`perigo ${rg.dz} de ${BT.dz}`:'',fr=S.f.fronteira&&i&&S.r.frK?` · posto paga +${S.r.frK*i}%`:'';
-  if(!regSeen(i))return`<div class="mpr"><b>Trecho ${i+1}</b> ???<small>${dz?dz+' · ':''}não explorado${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${fr}${sgTxt(i,false)}</small>${mcMapTxt(i)}${rotaTxt(i,tr)}${mapAct(i)}</div>`;
-  return`<div class="mpr${G&&regI(G.ship.x)===i?' on':''}"><b>Trecho ${i+1}</b> ${rg.name}<small>${Math.floor(regPct(i)*100)}% · ${dz?dz+' · ':''}<span class="${rg.per?'dng':'ok'}">${PERN[rg.per]}</span> · ${METN[rg.met]}${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${trTxt(i)}${fr}${sgTxt(i,true)}</small>${mcMapTxt(i)}${rotaTxt(i,tr)}${mapAct(i)}</div>`}).join('')}
+  if(!regSeen(i))return`<div class="mpr"><b>Trecho ${i+1}</b> ???<small>${dz?dz+' · ':''}não explorado${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${fr}${sgTxt(i,false)}</small>${mcMapTxt(i)}${encMap(i)}${rotaTxt(i,tr)}${mapAct(i)}</div>`;
+  return`<div class="mpr${G&&regI(G.ship.x)===i?' on':''}"><b>Trecho ${i+1}</b> ${rg.name}<small>${Math.floor(regPct(i)*100)}% · ${dz?dz+' · ':''}<span class="${rg.per?'dng':'ok'}">${PERN[rg.per]}</span> · ${METN[rg.met]}${vr?` · <span class="rich">${RICHN[rg.rich]}</span>`:''}${trTxt(i)}${fr}${sgTxt(i,true)}</small>${mcMapTxt(i)}${encMap(i)}${rotaTxt(i,tr)}${mapAct(i)}</div>`}).join('')}
 /* trecho já explorado (ou névoa desligada) */
 const regSeen=i=>!S.f.nevoa||!!(BT.dsc&&BT.dsc[i]);
 /* rota comercial do trecho: toneladas enviadas, ou onde comprar no próximo trecho da sequência */
@@ -37,13 +37,13 @@ function rotaTxt(i,tr){if(tr.includes(i))return`<small class="ok">Rota comercial
 /* comerciante no trecho i, se já visto nesta parada (dá para vê-lo da fronteira, antes de descobrir o trecho) */
 const mcMapTxt=i=>mcSeen()&&BT.mc.i===i?`<small style="color:${MCC}">Comerciante ${mcName()} · parte em ~${Math.max(1,Math.ceil(mcLeft()/60))} min de voo</small>`:'';
 /* ação do trecho: viajar ao posto (só da doca), construir posto (trecho já visitado) ou aviso */
-function mapAct(i){const d=postHas(i);if(d)return d===C.dock&&G&&G.inDock?`<small>${d.n}: você está aqui</small>`:mapFrom==='dock'?`<button class="b" data-t="${i}">Viajar até ${d.n}</button>`:`<small>${d.n}: viagem rápida pela doca</small>`;
+function mapAct(i){const d=postHas(i);if(d)return d===C.dock&&G&&G.inDock?`<small>${d.n}: você está aqui</small>`:mapFrom==='dock'?(encTow()?`<small>${d.n}: caixa de encomenda no cabo, siga voando</small>`:`<button class="b" data-t="${i}">Viajar até ${d.n}</button>`):`<small>${d.n}: viagem rápida pela doca</small>`;
  if(!postOk(i))return'<small>Visite o trecho para construir um posto</small>';const c=postC(i);return`<button class="b" data-b="${i}"${canPay(c)?'':' disabled'}>Construir posto: ${costHtml(c)}</button>`}
 // Voltar, construir posto e viajar. Chamada por main.js.
 function initMapa(){
 $('mpLeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.b!=null){const i=+b.dataset.b;if(buildPost(i)){toast(`Posto ${i+1} construído: reabastece, entrega e abre Hangar e Oficina`);sfx('posto')||snd(700,.2,'triangle',.05,300);paintMap()}return}
- const d=postHas(+b.dataset.t);if(d){travelTo(d);toast(`Viagem até ${d.n}`);sfx('viagem')||snd(520,.25,'triangle',.05,400);openDock()}});
+ const d=postHas(+b.dataset.t);if(d&&travelTo(d)){toast(`Viagem até ${d.n}`);sfx('viagem')||snd(520,.25,'triangle',.05,400);openDock()}});
 $('bMapBack').addEventListener('click',()=>{if(mapFrom==='dock')openDock();else setMode(mapFrom||'pause')});
 $('bDkMap').addEventListener('click',openMap);$('bMap').addEventListener('click',openMap);
 }

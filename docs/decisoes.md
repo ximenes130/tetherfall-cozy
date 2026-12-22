@@ -136,6 +136,16 @@ Só rocha e destroço pagavam créditos, e quem minerava gelo, irídio e cristal
 - **Pelo estoque, não pela carga**: o minério já entregue fica guardado e o jogador decide quando trocar.
 - Recusados, por ora: frete automático em toda entrega e mercado com preço por posto.
 
+## Encomendas entre estações (2026-12-22)
+
+A encomenda trocava estoque por créditos na própria doca, sem voo nem risco. Decisões do Luiz:
+
+- **Substituir**: toda encomenda passa a ser frete de uma estação para outra. O pedido na mesma doca saiu.
+- **Caixa no cabo**: aceitar põe uma caixa que o jogador reboca até o destino, com trinca, pirata e meteoro. A viagem rápida não leva a caixa. Recusado: manifesto abstrato no porão, sem risco.
+- **Desbloqueio pelo posto**: só com um posto em outro trecho; os destinos são as estações já construídas. Recusado: abrir ao descobrir um trecho.
+- **Consequência**: antes do primeiro posto o estoque só vira crédito pelo comerciante (trechos 3 a 6). O primeiro posto passa a ser também o marco que abre o frete.
+- **A confirmar** (escolhas da implementação): a caixa trinca mas não se parte (para em `crackMax` − 1), para não perder o frete; desistir devolve o minério; o bônus por distância (`encD`, 25% por trecho) substitui o frete de fronteira na encomenda; o minério e o tamanho do pedido usam o trecho mais distante entre origem e destino.
+
 ## Robôs de reparo e reparo mais barato (2026-12-22)
 
 Pagar o casco a cada volta à doca cobrava imposto de quem só minera. Decisão do Luiz: **robôs de reparo** na Doca 7, gratuitos no uso, e o reparo pago caiu de 3 para 1,5 cr por ponto.

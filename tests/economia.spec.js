@@ -71,25 +71,60 @@ test('árvore: instalar paga créditos e o material da peça', async ({ page }) 
   expect(r.iri).toBe(9999 - 6);
 });
 
-test('encomenda da doca: troca minério do estoque por créditos e fecha a vaga', async ({ page }) => {
+// Posto 2 no meio do trecho 2, sem pagar: abre as encomendas entre estações.
+const post2 = page => page.evaluate(() => { const B = TF.BT; B.docks.push({ x: Math.round(1.5 * B.rw * TF.BS), y: Math.round(B.ny * TF.BS / 2), r: 120, n: 'Posto 2' }); });
+
+test('encomenda: só abre com um posto em outro trecho', async ({ page }) => {
+  const errors = await boot(page);
+  await startGame(page);
+  await toDock(page);
+  expect(await page.evaluate(() => TF.encOf(0).length)).toBe(0);
+  expect(await page.evaluate(() => document.querySelector('#dkEnc').textContent.includes('Construa um posto'))).toBe(true);
+  await post2(page);
+  const r = await page.evaluate(() => ({ n: TF.encOf(0).length, e: TF.encGen(0, 0, 0), same: JSON.stringify(TF.encGen(0, 0, 0)) === JSON.stringify(TF.encGen(0, 0, 0)) }));
+  expect(r.n).toBe(3);
+  expect(r.e.o).toBe(0);
+  expect(r.e.d).toBe(1);
+  expect(['ice', 'iri', 'cry']).toContain(r.e.m);
+  expect(r.e.q).toBeGreaterThan(0);
+  expect(r.e.cr).toBeGreaterThan(0);
+  expect(r.same).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('encomenda: carrega a caixa no cabo, não entrega na origem nem viaja, e paga no destino', async ({ page }) => {
   const errors = await boot(page);
   await startGame(page);
   await rich(page);
   await toDock(page);
+  await post2(page);
+  await page.evaluate(() => TF.openDock());
   const e = await page.evaluate(() => TF.encOf(0)[0]);
-  expect(['ice', 'iri', 'cry']).toContain(e.m);
-  expect(e.q).toBeGreaterThan(0);
-  expect(e.cr).toBeGreaterThan(0);
-  expect(await page.evaluate(() => JSON.stringify(TF.encGen(0, 0, 0)) === JSON.stringify(TF.encGen(0, 0, 0)))).toBe(true);
-  const before = await page.evaluate(m => ({ cr: TF.M.cr, q: TF.M.inv[m], trip: JSON.stringify(TF.G.trip) }), e.m);
+  const q0 = await page.evaluate(m => TF.M.inv[m], e.m);
   await page.click('#dkEnc [data-v="0"]');
-  const r = await page.evaluate(m => ({ cr: TF.M.cr, q: TF.M.inv[m], trip: JSON.stringify(TF.G.trip), w: TF.encOf(0)[0].w, o: TF.BT.st.o.encomenda }), e.m);
-  expect(r.cr).toBe(before.cr + e.cr);
-  expect(r.q).toBe(before.q - e.q);
-  expect(r.trip).toBe(before.trip);
+  const a = await page.evaluate(m => { const G = TF.G, b = G.hooked.find(h => h.pk); return { q: TF.M.inv[m], n: TF.BT.encA.length, pk: b ? b.pk : 0, rota: !!TF.encOf(0)[0].a, desistir: !!document.querySelector('#dkEnc [data-x]') }; }, e.m);
+  expect(a.q).toBe(q0 - e.q);
+  expect(a.n).toBe(1);
+  expect(a.pk).toBeGreaterThan(0);
+  expect(a.rota).toBe(true);
+  expect(a.desistir).toBe(true);
+  const o = await page.evaluate(() => { const cr = TF.M.cr, x = TF.G.ship.x; TF.deliver(); return { d: TF.M.cr - cr, hk: TF.G.hooked.filter(h => h.pk).length, tr: TF.travelTo(TF.BT.docks[1]), moved: TF.G.ship.x !== x }; });
+  expect(o.d).toBe(0);
+  expect(o.hk).toBe(1);
+  expect(o.tr).toBe(false);
+  expect(o.moved).toBe(false);
+  const r = await page.evaluate(() => {
+    const G = TF.G, d = TF.BT.docks[1], s = G.ship, cr = TF.M.cr, trip = JSON.stringify(G.trip);
+    s.x = d.x; s.y = d.y; for (const h of G.hooked) { h.x = d.x + 60; h.y = d.y; } TF.C.dock = d; TF.deliver();
+    return { d: TF.M.cr - cr, trip: JSON.stringify(G.trip) === trip, hk: G.hooked.length, n: TF.BT.encA.length, w: TF.encOf(0)[0].w, o: TF.BT.st.o.encomenda.cr, box: G.bodies.some(b => b.pk) };
+  });
+  expect(r.d).toBe(e.cr);
+  expect(r.trip).toBe(true);
+  expect(r.hk).toBe(0);
+  expect(r.n).toBe(0);
   expect(r.w).toBeGreaterThan(0);
-  expect(r.o.cr).toBe(e.cr);
-  await expect(page.locator('#dkEnc .enr.off')).toHaveCount(1);
+  expect(r.o).toBe(e.cr);
+  expect(r.box).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -97,8 +132,46 @@ test('encomenda sem estoque: nada muda', async ({ page }) => {
   await boot(page);
   await startGame(page);
   await toDock(page);
-  const r = await page.evaluate(() => { Object.assign(TF.M.inv, { ice: 0, iri: 0, cry: 0 }); const cr = TF.M.cr; return { ok: TF.encDo(0, 0), d: TF.M.cr - cr, w: TF.encOf(0)[0].w }; });
-  expect(r).toEqual({ ok: null, d: 0, w: undefined });
+  await post2(page);
+  const r = await page.evaluate(() => { Object.assign(TF.M.inv, { ice: 0, iri: 0, cry: 0 }); const cr = TF.M.cr; return { ok: TF.encTake(0, 0), d: TF.M.cr - cr, n: (TF.BT.encA || []).length, box: TF.G.bodies.some(b => b.pk) }; });
+  expect(r).toEqual({ ok: null, d: 0, n: 0, box: false });
+});
+
+test('encomenda: a caixa trinca e paga menos, mas não se parte', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await rich(page);
+  await toDock(page);
+  await post2(page);
+  const r = await page.evaluate(() => {
+    const G = TF.G, a = TF.encTake(0, 0), b = G.bodies.find(b => b.pk === a.id); G.insure = 0;
+    for (let k = 0; k < TF.S.r.crackMax + 2; k++) { b.cc = 0; TF.crack(b); }
+    const d = TF.BT.docks[1], cr = TF.M.cr; G.ship.x = d.x; G.ship.y = d.y; TF.C.dock = d; TF.deliver();
+    return { c: b.cracks, max: TF.S.r.crackMax, d: TF.M.cr - cr, cr: a.cr, k: Math.pow(1 - TF.S.r.crackLoss / 100, b.cracks) };
+  });
+  expect(r.c).toBe(r.max - 1);
+  expect(r.d).toBe(Math.max(5, Math.round(r.cr * r.k / 5) * 5));
+  expect(r.d).toBeLessThan(r.cr);
+});
+
+test('encomenda: o save do bloco guarda a caixa; desistir a tira de lá e devolve o minério', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await rich(page);
+  await toDock(page);
+  await post2(page);
+  const r = await page.evaluate(() => {
+    const G = TF.G, a = TF.encTake(0, 0), b = G.bodies.find(b => b.pk === a.id), q0 = TF.M.inv[a.m], o = TF.chPack(b), u = TF.chUnpack(o);
+    TF.release(); G.bodies.splice(G.bodies.indexOf(b), 1); const k = '9,0'; TF.BT.ch[k] = (TF.BT.ch[k] || []).concat([o]);
+    const x = TF.encDrop(a.id);
+    return { pk: o.pk === a.id && u.pk === a.id, q: TF.M.inv[a.m] - q0, qa: a.q, inCh: TF.BT.ch[k].some(o => o.pk), n: TF.BT.encA.length, w: TF.encOf(0)[0].w > 0, ok: !!x };
+  });
+  expect(r.pk).toBe(true);
+  expect(r.q).toBe(r.qa);
+  expect(r.inCh).toBe(false);
+  expect(r.n).toBe(0);
+  expect(r.w).toBe(true);
+  expect(r.ok).toBe(true);
 });
 
 test('robôs de reparo da Doca 7: consertam parte do casco de graça ao ancorar; no nível 3, tudo', async ({ page }) => {

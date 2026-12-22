@@ -62,7 +62,7 @@ Onde está cada coisa (ordem de carga):
 | `js/mundo/cinturao.js` | save do mundo (`BT`, `loadBT`, `saveBT`, `dropBT`), trechos (`regAt`, `mkRegion` com a escada de perigo, `regSync`), descoberta (`regFind`), riqueza (`richD`), progresso (`regPct`, `beltPct`), `nearDock` |
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chBox` (contêiner previsto), `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
-| `js/mundo/encomendas.js` | encomendas da doca e dos postos: pedidos pela semente (`encGen`), vagas (`encOf`), entrega do estoque por créditos (`encDo`) |
+| `js/mundo/encomendas.js` | encomendas entre estações (com um posto em outro trecho): pedidos pela semente (`encGen`), vagas (`encOf`), caixa no cabo (`encTake`), entrega no destino (`encIn`), desistência (`encDrop`), seta e legenda do mapa |
 | `js/mundo/comerciante.js` | comerciante itinerante: paradas pelo tempo de voo nos trechos do meio (`mcStop`, `mcSync`), vagas da loja (`mcItems`), negócio (`mcBuy`), boato (`mcTxt`), etapa `stepMc`, desenho (`drawMc`, `mcRadar`) |
 | `js/mundo/segredos.js` | segredos por trecho (`sgGen`, `sgOf`), corpos nos blocos (`sgAdd`), gatilhos (`sgHook`, `sgRelease`, `sgBreak`, `sgIn`, `stepSecrets`), carta e diário, desenho (`drawSecrets`, `sgDrawBody`), marcas no minimapa e no radar (`sgMarks`, `sgRadar`) |
 | `js/mundo/tracos.js` | traços de trecho (`TRC`, `trOf`, `trAt`): correnteza e tempestade solar (`stepTraits`), névoa e estática (`drawTraits`, `drawTraitHud`) |

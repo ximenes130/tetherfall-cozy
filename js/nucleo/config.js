@@ -10,7 +10,7 @@ const MATS={rock:{n:'Rocha',p:1,c:'#c9bfb0',f:'#6e665c'},ice:{n:'Gelo',p:3,c:'#7
 const wSuc=b=>Math.floor(b.m/5*crackK(b));
 const DEF_F={hudShip:false,hudCargo:false,hudLuck:false,n3d:true,lowpoly:true,sector:true,scene:true,ambient:true,box:true,vein:true,crit:true,crackSplit:true,sorte:true,throw:true,kin:true,shieldc:true,cover:true,damp:true,ads:true,ad1:true,ad3:true,hangar:true,excl:true,ponta:true,colCarga:true,colEstab:true,colCaps:true,colRota:true,colDrone:true,colTrator:true,varre:true,sfxWav:true,musPerigo:true,musDuck:true,audPlay:true,intro:true,fluxo:true,enc:true,mc:true,robos:true,escada:true,fronteira:true,nevoa:true,segredos:true,sgGeodo:true,sgBoias:true,sgNave:true,sgCarta:true,sgFalso:true,sgTermal:true,sgInst:true,sgIsca:true,sgFenda:true,sgEco:true,sgCometa:true,sgMinas:true,sgColosso:true,sgNuvem:true,sgParasita:true,tracos:true,trCorr:true,trSol:true,trNeb:true};
 const FORCE_HANGAR=true;
-const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:1.5,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,matK:3,shRegen:4,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,courV:220,courVN:90,courCap:40,courCapN:30,rotaCd:45,rotaT:60,tratV:240,robo:40,musVol:55,sfxVol:80,introT:2.2,fluxSlow:60,encK:1.5,encCd:180,encN:3,mcT:480,mcLo:3,mcHi:6,mcN:5,mcV:1.6,mcC:1.3,mcD:25,mcR:110,dzMax:4,dzK:8,frK:6,boxFr:1.5,dsc:60,sgN:1.5,sgN2:1,trK:1};
+const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:1.5,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,matK:3,shRegen:4,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,courV:220,courVN:90,courCap:40,courCapN:30,rotaCd:45,rotaT:60,tratV:240,robo:40,musVol:55,sfxVol:80,introT:2.2,fluxSlow:60,encK:1.5,encCd:180,encN:3,encD:25,mcT:480,mcLo:3,mcHi:6,mcN:5,mcV:1.6,mcC:1.3,mcD:25,mcR:110,dzMax:4,dzK:8,frK:6,boxFr:1.5,dsc:60,sgN:1.5,sgN2:1,trK:1};
 const S={autoBrake:false,gravity:true,hitbox:false,sound:true,music:true,shakeOn:true,vib:true,f:{...DEF_F},r:{...DEF_R}};
 try{const sv=ldJ('tf_s',{});Object.assign(S,sv,{f:{...DEF_F,...(sv.f||{})},r:{...DEF_R,...(sv.r||{})}});if((sv.v||0)<2){S.r.dropP=DEF_R.dropP;S.r.dropCd=DEF_R.dropCd}if((sv.v||0)<3){S.r.nanoRate=DEF_R.nanoRate;S.r.nanoCapK=DEF_R.nanoCapK}if((sv.v||0)<4)S.r.nanoPen=DEF_R.nanoPen;if((sv.v||0)<6){S.r.towBase=DEF_R.towBase;S.r.towK=DEF_R.towK;S.r.treeK=DEF_R.treeK}if((sv.v||0)<8)S.r.repair=DEF_R.repair;for(const k in S.r)if(!(k in DEF_R))delete S.r[k];for(const k in S.f)if(!(k in DEF_F))delete S.f[k];delete S.turnDur;S.v=8}catch(e){}S.f.hangar=true;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,7 +42,7 @@ const FLAGS=[
   ['varre','Varredura longa da Vespa: riqueza dos trechos e contêineres no mapa','m'],
   ['ponta','Oficina: peças de ponta no fim de cada ramo (nave nível 9 e 10)','m'],
   ['robos','Robôs de reparo da Doca 7: consertam o casco de graça ao ancorar','m'],
-  ['enc','Encomendas da doca: pedidos de gelo, irídio e cristal do estoque, pagos em créditos','m'],
+  ['enc','Encomendas entre estações: frete de minério do estoque numa caixa rebocada até outro posto, pago em créditos','m'],
   ['mc','Comerciante itinerante: salta entre os trechos do meio, compra e vende minério, peças e itens raros','m'],
   ['escada','Escada de perigo: cada trecho é no mínimo tão perigoso quanto o anterior (vale no próximo cinturão)','m'],
   ['fronteira','Prêmio pela distância: frete maior nas docas distantes, contêiner melhor e prêmio de descoberta','m'],
@@ -107,6 +107,7 @@ const PARS=[
   ['encK','Encomendas: pagamento sobre o preço do minério (×)',.5,5,.25,'enc'],
   ['encCd','Encomendas: espera até o próximo pedido da vaga (s de voo)',0,900,30,'enc'],
   ['encN','Encomendas: pedidos por doca ou posto',1,5,1,'enc'],
+  ['encD','Encomendas: bônus por trecho de distância entre as estações (%)',0,100,5,'enc'],
   ['mcT','Comerciante: tempo em cada trecho antes de saltar (s de voo)',60,1800,30,'mc'],
   ['mcLo','Comerciante: primeiro trecho onde aparece',2,8,1,'mc'],
   ['mcHi','Comerciante: último trecho onde aparece',2,8,1,'mc'],
