@@ -1,4 +1,4 @@
-// Árvores das 6 naves, ramo a ramo pelo lugar da peça (ferramenta, reboque, casco, motor, prospecção, mais a Doca 7), e as naves (SHIPS).
+// Árvores das 6 naves, ramo a ramo pelo lugar da peça (ferramenta, Fluxo, reboque, casco, motor, prospecção, mais a Doca 7), e as naves (SHIPS).
 // Expõe: VR, VA, VD, leit, BRS, kit, TREE_P, TREE_M, TREE_V, TREE_B, TREE_C, TREE_A, SHIPS, SHIP_IDS, TREE, TNODES
 /* atributos mostrados antes e depois nos nós de ferramenta */
 const VR=[['rate','Cadência','/s']],VA=[['range','Alcance','']],VD=[['dmg','Dano','']];
@@ -15,6 +15,7 @@ const BRS=[
    Peça com mais de 3 níveis vira evoluções (pcs); o req da peça de ponta vai para a última evolução */
 function kit(fer,sp,ex){for(const n of fer)n.m=n.m||'iri';const q=i=>sp[i]||(PEC[i].pt?1:0);
  const t=[{b:'Ferramenta',c:'Ferram.',k:'fer',s:'A ferramenta da nave: quebra rocha e, nos trechos distantes, defende a carga.',nodes:fer},
+  {b:'Fluxo',k:'flx',flag:'fluxo',s:'O Fluxo enche com quebras limpas e liga no botão FLUXO: minério vale mais e a carga não trinca.',nodes:FLX.map(n=>Object.assign({},n))},
   ...BRS.map(([k,c,b,s,ids])=>({b,c:c||b,k,s,nodes:[...ids.filter(q).flatMap(i=>Array.isArray(sp[i])?pcs(i,sp[i][0],sp[i][1]):pcs(i,q(i))),...((ex||{})[k]||[])]})),DOCA],all=t.flatMap(x=>x.nodes);
  for(const n of all)if(n.pt&&n.req){let r=all.find(x=>x.id===n.req);while(r&&r.evN)r=all.find(x=>x.id===r.evN);if(r)n.req=r.id}return t}
 const TREE_P=kit([
@@ -22,10 +23,9 @@ const TREE_P=kit([
  {id:'alc',mod:'alcance',alt:'c1',req:'cad1',n:'Cano longo',d:'Alcance dos tiros +25%: abre rocha de longe, sem entrar no meio do campo.',h:'Cano de sonda geológica reaproveitado.',c:25,lv:2,f:P=>P.range*=1.25,v:VA},
  {id:'pes',mod:'pesada',alt:'c1',req:'cad1',n:'Projétil de tungstênio',d:'+1 de dano por tiro: rocha grande abre com menos tiros e pirata cai mais rápido.',h:'Ponta pesada de tungstênio, comprada a peso.',c:25,lv:2,f:P=>P.dmg+=1,v:VD},
  {id:'cad2',mod:'cadencia',req:'cad1',n:'Gatilho leve II',d:'Mais 20% de cadência.',h:'Segunda mola, mais fina.',c:40,lv:4,f:P=>P.rate*=1.2,v:VR},
- {id:'flx',mod:'fluxo',req:'cad1',n:'Fluxo rápido',d:'O Fluxo enche com 1 quebra limpa a menos.',h:'Quem pega o ritmo da quebra limpa entra no Fluxo mais cedo.',c:40,lv:6,f:P=>P.fluxN-=1,v:[['fluxN','Quebras para o Fluxo','']]},
  leit(7,'cad1'),
  {id:'cad3',mod:'cadencia',alt:'c2',req:'cad2',nw:1,n:'Gatilho leve III',d:'Mais 20% de cadência.',h:'Gatilho de competição, sem folga nenhuma.',c:55,lv:9,f:P=>P.rate*=1.2,v:VR},
- {id:'pes2',mod:'pesada',alt:'c2',req:'flx',nw:1,n:'Projétil de tungstênio II',d:'Mais +1 de dano por tiro.',h:'Núcleo maciço, para rocha que não quer abrir.',c:60,lv:9,f:P=>P.dmg+=1,v:VD},
+ {id:'pes2',mod:'pesada',alt:'c2',req:'cad2',nw:1,n:'Projétil de tungstênio II',d:'Mais +1 de dano por tiro.',h:'Núcleo maciço, para rocha que não quer abrir.',c:60,lv:9,f:P=>P.dmg+=1,v:VD},
  {id:'gem',mod:'cadencia',req:'cad2',flag:'ponta',pt:1,c:90,m:'cry',lv:10,n:'Canhão gêmeo',d:'Segundo cano em paralelo: cadência +25% e +1 de dano por tiro.',h:'Dois canos sincronizados pela mesma mola de gatilho.',f:P=>{P.rate*=1.25;P.dmg+=1},v:[...VR,...VD]}
 ],{cabo:1,amort:1,porao:3,guincho:2,gancho:2,estab:2,blind:4,escudo:2,drone:2,tanque:3,turbo:3,retro:1,espec:3,ima:5,comp:3,dcol:2,capsula:2});
 const TREE_M=kit([

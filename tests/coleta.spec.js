@@ -33,10 +33,10 @@ test('sem compra, nada muda: valores de hoje e nenhuma coleta automática', asyn
   expect(errors).toEqual([]);
 });
 
-// Abre a Oficina pela doca e vai ao ramo pelo nome (Reboque, Doca 7...).
+// Abre a Oficina pela doca e vai ao ramo pelo nome (Reboque, Doca 7...). A etiqueta do blueprint tem o nome inteiro; a coluna, o curto.
 const toRamo = async (page, nome) => {
   await page.click('#bDkOf');
-  const t = await page.evaluate(n => [...document.querySelectorAll('#treeTabs [data-tab]')].find(b => b.textContent.includes(n)).dataset.tab, nome);
+  const t = await page.evaluate(n => [...document.querySelectorAll('#treeTags [data-tab]')].find(b => b.textContent === n).dataset.tab, nome);
   await page.click(`#treeTabs [data-tab="${t}"]`);
 };
 
@@ -213,7 +213,7 @@ test('Doca 7 vale para todas as naves; peça da nave fica só nela', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('cada nave tem os 5 ramos e a Doca 7; a classe decide os níveis', async ({ page }) => {
+test('cada nave tem os 6 ramos e a Doca 7; a classe decide os níveis', async ({ page }) => {
   await boot(page);
   const r = await page.evaluate(() => {
     const o = {};
@@ -225,7 +225,7 @@ test('cada nave tem os 5 ramos e a Doca 7; a classe decide os níveis', async ({
     return o;
   });
   for (const id in r) {
-    expect(r[id].br).toBe('Ferramenta,Reboque,Casco,Motor,Prospecção,Doca 7');
+    expect(r[id].br).toBe('Ferramenta,Fluxo,Reboque,Casco,Motor,Prospecção,Doca 7');
     expect(r[id].ids).toBe(true);
   }
   expect(r.cargueiro.porao).toBe(6);

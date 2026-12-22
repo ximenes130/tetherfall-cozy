@@ -48,11 +48,12 @@ Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 
 ## Oficina
 
-Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na nave em uso, aba Ferramenta, volta à doca) ou pelo Hangar (na nave escolhida, volta ao Hangar). Os ramos seguem o lugar da peça: **peça instalada na nave é da nave; o que é da estação vale para todas**. Toda nave tem as mesmas seis abas, e cada etiqueta do blueprint fica presa à parte da nave onde a peça vai:
+Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na nave em uso, aba Ferramenta, volta à doca) ou pelo Hangar (na nave escolhida, volta ao Hangar). Os ramos seguem o lugar da peça: **peça instalada na nave é da nave; o que é da estação vale para todas**. Toda nave tem as mesmas sete abas, e cada etiqueta do blueprint fica presa à parte da nave onde a peça vai:
 
 | Ramo | Onde | Peças |
 |---|---|---|
 | Ferramenta | nariz | a arma própria da nave, descrita pelo efeito na rocha e no pirata; Leitor de fendas (crítico); peça de ponta da nave |
+| Fluxo | núcleo | Acumulador de fluxo, Bobina de fluxo, Lente de fluxo, Retenção; escolha final entre Tempo lento e Sobrecarga |
 | Reboque | popa | Cabo reforçado, Amortecedor, Cabo de aço, Porão ampliado → Porão de cargueiro, Guincho pesado → Guindaste orbital, Gancho extra → Garra múltipla, Estabilizador de carga → Giroscópio de carga; Cabo de nanotubo |
 | Casco | laterais | Blindagem → Couraça de irídio → Casco de fortaleza, Escudo de energia → Escudo prismático, Regenerador de escudo (Vespa), Drone de escolta; Casco de ressonância |
 | Motor | bocais | Tanque → Reservatório criogênico, Turbo → Turbina de plasma, Retrofoguete; Pós-combustão (Vespa); Investida (Aríete); Motor de fusão |
@@ -81,6 +82,25 @@ Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na n
 Item com `flag` desligada some da Oficina e perde o efeito; o nível comprado fica guardado. Um nó cujo pré-requisito está com a flag desligada, ou não existe naquela nave, fica liberado.
 
 **Varredura longa** (Vespa, flag `varre`): no nível 1 o mapa mostra a riqueza de cada trecho; no nível 2, também os blocos com contêiner fechado (`chBox`: corpos se o bloco está carregado, o save se foi mexido, o mesmo sorteio de `chGen` se nunca foi).
+
+## Fluxo
+
+Bônus de ritmo, ativado pelo jogador (flag `fluxo`). Antes ligava sozinho na quebra seguinte à barra cheia, com câmera lenta, e o jogo parecia travar.
+
+- **Carga**: quebra limpa (sem tiro perdido e sem encostar), quebra cinética, desvio de laser e bloqueio perfeito somam 1, até `P.fluxN` (6). Cheia, fica cheia: aviso na nave e o botão **FLUXO** pulsa.
+- **Ativação**: botão FLUXO (no toque, no arco do controle de mira) ou tecla R (`fluxGo`). Sem carga, o botão nega.
+- **Efeito**: por `P.fluxDur` (6 s), as peças quebradas valem `P.fluxMult` (×1,5) e a carga não trinca. Sem câmera lenta, salvo com Tempo lento.
+- **Ramo Fluxo** (`FLX` em `js/dados/pecas.js`): igual em toda nave, comprado por nave. Quem tinha o antigo Fluxo rápido do Pardal fica com o nível 1 do Acumulador (mesmo id).
+
+| Peça | Nave nível | Efeito |
+|---|---|---|
+| Acumulador de fluxo (2 níveis) | 2, 6 | −1 quebra para encher por nível |
+| Bobina de fluxo (2 níveis) | 3, 7 | +2 s por nível |
+| Lente de fluxo | 5 | multiplicador +0,25 (×1,75) |
+| Retenção | 7 | ao acabar, a barra fica com 2 quebras |
+| Tempo lento **ou** Sobrecarga | 9 | tempo a `S.r.fluxSlow`% (60) durante o Fluxo **ou** multiplicador +0,5 com duração pela metade |
+
+A escolha final é exclusiva (`alt`, flag `excl`), com troca grátis.
 
 ## Coleta
 

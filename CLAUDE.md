@@ -48,8 +48,8 @@ Onde está cada coisa (ordem de carga):
 | `js/nucleo/config.js` | `$`, canvas, `C`, `MATS`, flags e parâmetros (`DEF_F`, `DEF_R`, `S`, `FLAGS`, `PARS`) |
 | `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
 | `js/dados/oficina.js` | Doca 7, o ramo global da Oficina (`OF`, `DOCA`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`): radar, sonda, seguro, raio trator e rota comercial |
-| `js/dados/pecas.js` | peças da nave usadas por várias classes (`PEC`: reboque, casco, motor, prospecção), a cópia por classe com níveis e encaixes (`pc`, `pLvs`), evoluções de peça com mais de 3 níveis (`pcs`, `ev`) e peças de ponta (`pt`) |
-| `js/dados/naves.js` | árvore de cada nave (`kit`: Ferramenta própria, Reboque, Casco, Motor, Prospecção e Doca 7), as 6 naves (`SHIPS`) |
+| `js/dados/pecas.js` | peças da nave usadas por várias classes (`PEC`: reboque, casco, motor, prospecção), a cópia por classe com níveis e encaixes (`pc`, `pLvs`), evoluções de peça com mais de 3 níveis (`pcs`, `ev`), peças de ponta (`pt`) e o ramo Fluxo (`FLX`) |
+| `js/dados/naves.js` | árvore de cada nave (`kit`: Ferramenta própria, Fluxo, Reboque, Casco, Motor, Prospecção e Doca 7), as 6 naves (`SHIPS`) |
 | `js/dados/audio.js` | faixas da trilha (`MUS`, biomas `MUSB`, perigo `MUSP`) e efeitos (`SFXL`: ganho, vozes, variação, abaixa a música) |
 | `js/nucleo/meta.js` | progresso do jogador `M` (`M0`, créditos, estoque, naves com as peças, níveis da Doca 7) e `saveM` |
 | `js/nucleo/economia.js` | moedas (`ORE`), ganho por corpo (`gainOf`), `canPay`/`pay`/`spend`, custos (`lvC`, `unlockC`, `livC`, `nodeC` pelo material da peça), `walletHtml`, `costHtml` |
@@ -65,7 +65,7 @@ Onde está cada coisa (ordem de carga):
 | `js/jogo/audio.js` | áudio em arquivo (`AUD`): `sfx`, trilha por bioma e perigo (`musWant`, `musSync`), carga sob demanda, `initAudio` |
 | `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit` (com a origem do ganho), `deliver`, `anchor` |
 | `js/jogo/coleta.js` | coleta automática comprada: cápsula do nano (`nanoSend`, `binCap`), drones coletores (`stepCD`), raio trator da doca (`stepTrator`), rota comercial (`rotaTr`, `stepRota`); etapa `stepCollect` |
-| `js/jogo/armas.js` | tiro, feixe, pulso, investida, mísseis, `shatter` |
+| `js/jogo/armas.js` | tiro, feixe, pulso, investida, mísseis, `shatter`, Fluxo (`fluxGo`, `fluxTick`) |
 | `js/jogo/piratas.js` | tipos (`PT`), ondas (`spawnWave`), `hitPirate`, destroços, `boom` |
 | `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina) |
 | `js/jogo/socorro.js` | morte e socorro (grátis por padrão, a carga fica no espaço), reparo |

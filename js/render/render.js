@@ -1,6 +1,6 @@
 // Desenho de um quadro (render), dividido em camadas.
 // Expõe: hudTop, render, drawField, drawBodies, drawTether, drawHostiles, drawPlayer, drawEffects, drawIntro,
-//   drawHudTop, drawMinimap, drawTouch, syncHud
+//   drawHudTop, drawMinimap, drawTouch, syncHud, fluxBtn
 /* progresso no topo: trecho da nave e cinturão inteiro (com o setor fixado pelos testes, só o nome) */
 const hudTop=()=>{if(!BT||G.secLock)return G.sec?G.sec.name:'';const i=regI(G.ship.x);return`Trecho ${i+1} · ${Math.floor(regPct(i)*100)}% · Cinturão ${Math.floor(beltPct()*100)}%`};
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0a0812';ctx.fillRect(0,0,W,H);
@@ -96,8 +96,8 @@ function drawHudTop(s,P){
   ctx.globalAlpha=a;ctx.translate(W/2,H*.32);const s3=L3?sc2:.85+.15*sc2;ctx.scale(s3,s3);ctx.textAlign='center';ctx.shadowColor='#ffb347';ctx.shadowBlur=24;ctx.shadowColor=cc;ctx.fillStyle=cc;ctx.font=`700 ${L3?46:32}px "Chakra Petch",sans-serif`;ctx.fillText(L.title,0,0);ctx.shadowBlur=0;ctx.fillStyle='#fff3c4';ctx.font='600 15px "Chakra Petch",sans-serif';if(L.sub)ctx.fillText(L.sub,0,L3?26:22);ctx.restore()}
  const x0=12,y0=10,cb=hudCard(x0,y0,s,P);{let fy=cb+8;for(const id of['brief','bossT']){const el=$(id);if(el&&el.classList.contains('show')&&isTouch){const r=el.getBoundingClientRect();fy=Math.max(fy,r.bottom+6)}}drawFeed(x0,fy)}
  ctx.textAlign='center';ctx.fillStyle='#f1ecff';ctx.font='700 17px "Pixelify Sans","Chakra Petch",sans-serif';ctx.fillText(hudTop(),W/2,y0+22,W*.4);
- const N=P.fluxN,sw=14,gx=W/2-(N*(sw+3))/2;for(let i=0;i<N;i++){ctx.fillStyle=G.fluxT>0?'#22e6ff':i<G.flux?'#22e6ff':'#ffffff22';ctx.fillRect(gx+i*(sw+3),y0+34,sw,6)}
- ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillStyle=G.fluxT>0?'#22e6ff':'#a199bd';ctx.fillText(G.fluxT>0?`FLUXO ${G.fluxT.toFixed(1)} s · ×1,5`:G.flux>=N?'Fluxo pronto: a próxima quebra ativa':'Fluxo',W/2,y0+54);
+ if(S.f.fluxo){const N=P.fluxN,sw=14,gx=W/2-(N*(sw+3))/2;for(let i=0;i<N;i++){ctx.fillStyle=G.fluxT>0?'#22e6ff':i<G.flux?'#22e6ff':'#ffffff22';ctx.fillRect(gx+i*(sw+3),y0+34,sw,6)}
+  ctx.font='600 12px "Chakra Petch",sans-serif';ctx.fillStyle=G.fluxT>0||G.flux>=N?'#22e6ff':'#a199bd';ctx.fillText(G.fluxT>0?`FLUXO ${G.fluxT.toFixed(1)} s · ×${fmtV(P.fluxMult)}`:G.flux>=N?(isTouch?'Fluxo pronto: toque FLUXO':'Fluxo pronto: aperte R'):'Fluxo',W/2,y0+54)}
  const bandOn=drawBand(y0+76);if(!SH.on&&warnIn<=8&&warnIn>0){ctx.textAlign='center';ctx.fillStyle='#ff5a4f';ctx.font='700 15px "Pixelify Sans","Chakra Petch",sans-serif';ctx.fillText(`CHUVA DE METEOROS EM ${Math.ceil(warnIn)} s`,W/2,y0+(bandOn?102:76))}
  else if(SH.on){ctx.textAlign='center';ctx.fillStyle='#ff5a4f';ctx.font='700 14px "Chakra Petch",sans-serif';ctx.fillText('CHUVA DE METEOROS · duração imprevisível',W/2,y0+(bandOn?102:76))}
  {const act=G.pirates.filter(q=>!q.flee&&!q.toll).length;ctx.font='700 14px "Chakra Petch",sans-serif';ctx.fillStyle='#ff5a4f';if(G.pending)ctx.fillText(`ONDA ${G.pendingN} EM ${Math.ceil(G.waveWarn)} s · ${waveDesc(G.pending)}`,W/2,y0+(bandOn?112:90),W*.5);else if(act)ctx.fillText(`ONDA ${G.curN} · ${act} pirata${act>1?'s':''}`,W/2,y0+(bandOn?112:90))}
@@ -127,6 +127,9 @@ function drawTouch(){
 // Dicas de controle e botões em HTML (socorro, reparo, anúncio, ancorar).
 function syncHud(s){
  drawCoach();
- $('bSos').style.display=mode==='play'&&!s.dead&&!G.inDock&&s.fuel<=0?'block':'none';if(s.fuel<=0&&!G.inDock){const tc=towCost(s.x,s.y);if(G._tc!==tc){G._tc=tc;$('bSos').textContent=tc?`Socorro: voltar à doca (−${fmt(tc)} cr)`:'Socorro: voltar à doca'}}$('bRep').style.display='none';const cd2=mode==='play'&&G.inDock&&!s.dead,bd=$('bDock');bd.style.display=cd2?'flex':'none';if(cd2)dockBtn(bd,s)
+ $('bSos').style.display=mode==='play'&&!s.dead&&!G.inDock&&s.fuel<=0?'block':'none';if(s.fuel<=0&&!G.inDock){const tc=towCost(s.x,s.y);if(G._tc!==tc){G._tc=tc;$('bSos').textContent=tc?`Socorro: voltar à doca (−${fmt(tc)} cr)`:'Socorro: voltar à doca'}}$('bRep').style.display='none';const cd2=mode==='play'&&G.inDock&&!s.dead,bd=$('bDock');bd.style.display=cd2?'flex':'none';if(cd2)dockBtn(bd,s);fluxBtn(s)
 }
+/* botão FLUXO: só mexe no DOM quando o estado muda (oculto, carregando, pronto, ativo) */
+function fluxBtn(s){const P=G.P,on=S.f.fluxo&&mode==='play'&&!s.dead,st=!on?'off':G.fluxT>0?'act':G.flux>=P.fluxN?'rdy':'dim',k=st==='dim'?Math.round(G.flux/P.fluxN*20)/20:1,key=st+k;if(G._fxs===key)return;G._fxs=key;
+ const b=$('bFlux');b.classList.remove('off','act','rdy','dim');b.classList.add(st);b.style.setProperty('--k',k)}
 

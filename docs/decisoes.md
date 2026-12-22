@@ -98,6 +98,14 @@ Os ramos eram rasos (3 a 7 peças, quase todas a 1 ou 2 passos do início) e as 
 - Peça de ponta não sai como prêmio de contêiner: é meta, não sorte.
 - Save sem subir a versão: `evFix` passa os níveis a mais para a evolução seguinte.
 
+## Fluxo manual (2026-12-21)
+
+O Fluxo ligava sozinho na quebra seguinte à barra cheia e deixava o tempo a 60%: sem aviso, o jogo parecia travado. Decisões do Luiz:
+
+- **Só liga pelo jogador**: botão FLUXO e tecla R. A barra cheia espera.
+- **Câmera lenta saiu do Fluxo básico** e virou uma das duas escolhas finais do ramo (Tempo lento ou Sobrecarga).
+- **Ramo próprio por nave**, com 4 peças (6 níveis) antes da escolha. Recusado: ramo global como a Doca 7.
+
 ## Cenário
 
 - Bioma é **só visual**.

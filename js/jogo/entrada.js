@@ -27,12 +27,13 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{AC&&AC.resume()}cat
 cv.addEventListener('pointermove',e=>{const j=inp.joy,a=inp.aim;if(e.pointerType==='mouse'){inp.mouse=inp.mouse||{down:false};inp.mouse.x=e.clientX;inp.mouse.y=e.clientY}if(j&&j.id===e.pointerId){j.cx=e.clientX;j.cy=e.clientY}if(a&&a.id===e.pointerId){a.cx=e.clientX;a.cy=e.clientY}});
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{inp.keys[e.code]=true;if(mode==='play'){if(e.code==='KeyE')hook();if(e.code==='KeyF')anchor();if(e.code==='KeyQ')release();if(e.code==='KeyP'||e.code==='Escape')pause()}else if(mode==='pause'&&(e.code==='KeyP'||e.code==='Escape'))resume();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keydown',e=>{inp.keys[e.code]=true;if(mode==='play'){if(e.code==='KeyE')hook();if(e.code==='KeyF')anchor();if(e.code==='KeyQ')release();if(e.code==='KeyR')fluxGo();if(e.code==='KeyP'||e.code==='Escape')pause()}else if(mode==='pause'&&(e.code==='KeyP'||e.code==='Escape'))resume();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>inp.keys[e.code]=false);
 addEventListener('blur',()=>{inp.keys={};if(inp.mouse)inp.mouse.down=false});
 bb.addEventListener('pointerdown',e=>{e.preventDefault();inp.brakeBtn=true;bb.classList.add('on');try{bb.setPointerCapture(e.pointerId)}catch(_){}});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bb.addEventListener(ev,()=>{inp.brakeBtn=false;bb.classList.remove('on')});
 $('bHook').addEventListener('pointerdown',e=>{e.preventDefault();hook()});
 $('bRel').addEventListener('pointerdown',e=>{e.preventDefault();release()});
+$('bFlux').addEventListener('pointerdown',e=>{e.preventDefault();fluxGo()});
 $('bSos').addEventListener('click',rescue);$('bDock').addEventListener('click',anchor);$('bRep').addEventListener('click',repair);$('bRepM').addEventListener('click',repair);
 }

@@ -1,5 +1,5 @@
 // Peças da nave usadas por várias classes (reboque, casco, motor, prospecção), evoluções, peças de ponta e a cópia por classe com níveis e encaixes.
-// Expõe: PEC, pc, pLvs, pcs
+// Expõe: PEC, pc, pLvs, pcs, FXV, FLX
 /* c: custo base (créditos = 4×c); m: material (iri metal, ice fluido e propulsão, cry óptica e eletrônica, suc drones);
    mq: fator do material; lv: nível da nave em que a peça entra; v: atributos de P mostrados antes e depois [chave, nome, unidade];
    ev: evoluções [id, nome, catálogo] quando a classe dá mais de 3 níveis (pcs); pt: peça de ponta */
@@ -40,3 +40,13 @@ function pcs(k,max,o){const b=pc(k,max,o),ev=b.ev||[];if(b.max<4||!ev.length)ret
  for(let j=0;j<n;j++){const sz=Math.floor(b.max/n)+(j<b.max%n?1:0),e=j?ev[j-1]:null,x=Object.assign({},b,{max:sz,lvs:b.lvs.slice(a,a+sz),cs:b.cs.slice(a,a+sz),lv:b.lvs[a],o0:a});
   if(e){const o0=a;Object.assign(x,{id:e[0],n:e[1],h:e[2],req:out[j-1].id});if(b.info)x.info=L=>b.info(L+o0).replace(/^Nível \d+/,'Nível '+L)}
   if(j)out[j-1].evN=x.id;out.push(x);a+=sz}return out}
+/* ramo Fluxo: igual em toda nave, comprado por nave (kit). Termina numa escolha 1 de 2 (alt fxF): Tempo lento ou Sobrecarga */
+const FXV={N:['fluxN','Quebras para o Fluxo',''],D:['fluxDur','Duração do Fluxo','s'],M:['fluxMult','Multiplicador do Fluxo','×']};
+const FLX=[
+ {id:'flx',mod:'fluxo',n:'Acumulador de fluxo',d:'O Fluxo enche com 1 quebra limpa a menos por nível.',h:'Quem pega o ritmo da quebra limpa entra no Fluxo mais cedo.',c:30,m:'cry',lv:2,max:2,lvs:[2,6],cs:[30,45],f:P=>P.fluxN-=1,v:[FXV.N]},
+ {id:'fdur',mod:'fluxo',req:'flx',n:'Bobina de fluxo',d:'O Fluxo dura 2 s a mais por nível.',h:'Bobina de gelo superfrio que segura a carga por mais tempo.',c:35,m:'ice',lv:3,max:2,lvs:[3,7],cs:[35,50],f:P=>P.fluxDur+=2,v:[FXV.D]},
+ {id:'fmul',mod:'star',req:'fdur',n:'Lente de fluxo',d:'Multiplicador do Fluxo ×1,5 → ×1,75: as peças quebradas no Fluxo valem mais.',h:'Lente de cristal que concentra o Fluxo no ponto de quebra.',c:50,m:'cry',lv:5,f:P=>P.fluxMult+=.25,v:[FXV.M]},
+ {id:'fres',mod:'cabo',req:'fmul',n:'Retenção',d:'Quando o Fluxo acaba, a barra já começa com 2 quebras.',h:'Capacitor que guarda o resto da carga para o próximo Fluxo.',c:60,m:'iri',lv:7,f:P=>P.fluxKeep=2,v:[['fluxKeep','Quebras guardadas','']]},
+ {id:'flen',mod:'olho',req:'fres',alt:'fxF',n:'Tempo lento',d:'Durante o Fluxo o tempo corre mais devagar: mira e rota com calma.',h:'Sincroniza os reflexos do piloto com a carga do Fluxo.',c:80,m:'cry',lv:9,f:P=>P.fluxSlow=S.r.fluxSlow/100,v:[['fluxSlow','Velocidade do tempo no Fluxo','×']]},
+ {id:'fsob',mod:'pesada',req:'fres',alt:'fxF',n:'Sobrecarga',d:'Multiplicador do Fluxo +0,5, mas o Fluxo dura metade.',h:'Descarrega a bobina de uma vez: curto e muito rico.',c:80,m:'cry',lv:9,f:P=>{P.fluxMult+=.5;P.fluxOver=1},v:[FXV.M,FXV.D]}
+];

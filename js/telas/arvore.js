@@ -4,7 +4,7 @@
 let tsel=null,tTab=0,tFrom='hangar';
 const TBR=t=>t.k||'fer';
 /* a: ponto da nave onde o ramo fica (frente, lado); p: etiqueta no blueprint (% da tela). Doca 7 fica fora da nave */
-const TANC={fer:{a:[15,0],p:[76,10]},reb:{a:[-13,0],p:[26,90]},cas:{a:[0,-7],p:[13,50]},mot:{a:[-10,4],p:[76,90]},pro:{a:[4,4],p:[82,50]},doca:{a:null,p:[15,11]}};
+const TANC={fer:{a:[15,0],p:[76,10]},flx:{a:[0,0],p:[46,10]},reb:{a:[-13,0],p:[26,90]},cas:{a:[0,-7],p:[13,50]},mot:{a:[-10,4],p:[76,90]},pro:{a:[4,4],p:[82,50]},doca:{a:null,p:[15,11]}};
 const ndIc=n=>n.ic?n:MI(n.mod||n.id);
 function treeBranches(){return TREE.filter(t=>!t.flag||S.f[t.flag])}
 function altGroup(nd){return nd.alt&&S.f.excl?TNODES.filter(n=>n.alt===nd.alt&&ndOn(n)):null}
@@ -42,7 +42,7 @@ function paintTree(){const br=treeBranches();if(tTab>=br.length)tTab=0;const sh=
   tiles+=`<button class="${cls}" data-id="${n.id}" style="left:${x}px;top:${y}px">${svgIc(ndIc(n),st.own?'#0b1020':st.lock?'#5d667c':'#cfd6e6')}${pips}<small>${n.n}</small></button>`}
  const seenG={};for(const n of ns){if(!n.alt||!S.f.excl||seenG[n.alt])continue;const g=ns.filter(q=>q.alt===n.alt);if(g.length<2)continue;seenG[n.alt]=1;const a=g[0],b=g[1];if(dep[a.id]===dep[b.id]){const x=dep[a.id]*CW+X0-9,y=(pos[a.id]+pos[b.id])/2*RH+8+22;forks+=`<span class="fork" style="left:${x}px;top:${y}px">ou</span>`}}
  $('treeBox').innerHTML=`<div class="dkin" style="width:${W+X0+8}px;height:${H+18}px"><svg width="${W+X0+8}" height="${H+18}">${lines}</svg>${tiles}${forks}</div>`;
- $('treeSys').innerHTML=`<b>${t.b}</b><span>${ns.reduce((a,n)=>a+Math.min(ndLv(n),n.max||1),0)}/${ns.reduce((a,n)=>a+(n.max||1),0)} ${t.fr?'níveis · todas as naves':'níveis nesta nave'}</span>`;
+ $('treeSys').innerHTML=`<b>${t.b}</b><span>${ns.reduce((a,n)=>a+Math.min(ndLv(n),n.max||1),0)}/${ns.filter(n=>{const g=altGroup(n);return!g||g[0]===n}).reduce((a,n)=>a+(n.max||1),0)} ${t.fr?'níveis · todas as naves':'níveis nesta nave'}</span>`;
  // detalhe: efeito, nível, antes e depois, catálogo e aviso
  const nd=TNODES.find(n=>n.id===tsel);if(!nd){$('treeDet').innerHTML='';return}const st=nodeState(nd);
  let info=nd.d;if(nd.info)info+=` <i class="hi">${st.lv?nd.info(st.lv)+(st.full?'':' → '+nd.info(st.lv+1).replace(/^Nível \d+: /,'')):nd.info(1)}</i>`;

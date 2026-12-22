@@ -35,7 +35,8 @@ test('peças de ponta: uma no fim de cada ramo, nível 9 ou mais, e somem com a 
     const o = {};
     for (const id of Object.keys(TF.SHIPS)) {
       const t = TF.SHIPS[id].tree, ns = t.flatMap(b => b.nodes);
-      o[id] = t.filter(b => !b.fr).map(b => {
+      // o ramo Fluxo termina numa escolha 1 de 2, sem peça de ponta
+      o[id] = t.filter(b => !b.fr && b.k !== 'flx').map(b => {
         const p = b.nodes.filter(n => n.pt), q = p[0] && ns.find(n => n.id === p[0].req);
         return p.length === 1 && p[0].lv >= 9 && !!q && !q.evN;
       });
@@ -82,5 +83,65 @@ test('Cabo de nanotubo: entrega intacta paga o bônus a mais', async ({ page }) 
   }, SQ(20));
   expect(r.a).toBeGreaterThan(0);
   expect(r.b / r.a).toBeCloseTo((1 + (r.k + 15) / 100) / (1 + r.k / 100), 3);
+  expect(errors).toEqual([]);
+});
+
+test('Fluxo: não liga sozinho na quebra, só pelo botão FLUXO com a barra cheia', async ({ page }) => {
+  const errors = await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(sq => {
+    const G = TF.G, P = G.P, d = TF.C.dock;
+    G.flux = P.fluxN; G.missSince = 0;
+    const b = TF.chUnpack({ v: sq, x: d.x + 300, y: d.y, a: 0, m: 'rock', r: 1 }); G.bodies.push(b); TF.shatter(b, false);
+    const auto = G.fluxT, cheia = G.flux;
+    G.flux = 1; const vazio = TF.fluxGo(), t0 = G.fluxT;
+    G.flux = P.fluxN;
+    return { auto, cheia, vazio, t0, slow: P.fluxSlow, n: P.fluxN };
+  }, SQ(30));
+  expect(r.auto).toBe(0);
+  expect(r.cheia).toBe(r.n);
+  expect(r.vazio).toBe(false);
+  expect(r.t0).toBe(0);
+  expect(r.slow).toBe(1);
+  await page.waitForFunction(() => document.getElementById('bFlux').classList.contains('rdy'));
+  await page.click('#bFlux');
+  const s = await page.evaluate(() => ({ t: TF.G.fluxT, f: TF.G.flux, d: TF.G.P.fluxDur }));
+  expect(s.t).toBeGreaterThan(s.d - 1);
+  expect(s.f).toBe(0);
+  await page.waitForFunction(() => document.getElementById('bFlux').classList.contains('act'));
+  expect(errors).toEqual([]);
+});
+
+test('ramo Fluxo: em toda nave, 4 peças antes da escolha 1 de 2 entre Tempo lento e Sobrecarga', async ({ page }) => {
+  const errors = await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(() => {
+    const o = {};
+    for (const id of Object.keys(TF.SHIPS)) { const b = TF.SHIPS[id].tree.find(t => t.k === 'flx'); o[id] = b ? b.nodes.map(n => n.id + (n.alt ? ':' + n.alt : '')).join() : ''; }
+    const base = ['flx', 'flx', 'fdur', 'fdur', 'fmul', 'fres'], v = P => [P.fluxN, P.fluxDur, P.fluxMult, P.fluxSlow, P.fluxKeep];
+    const sob = v(TF.shipP('pardal', base.concat('fsob'))), len = v(TF.shipP('pardal', base.concat('flen'))), zero = v(TF.shipP('pardal', []));
+    TF.M.s.pardal.tree = base.concat('flen'); TF.openTree('pardal', 'Fluxo', 'hangar');
+    const box = document.getElementById('treeBox'), tela = { sob: !!box.querySelector('[data-id="fsob"]'), ou: !!box.querySelector('.fork') };
+    TF.S.f.fluxo = false; TF.openTree('pardal', 0, 'hangar');
+    const sem = [...document.querySelectorAll('#treeTabs [data-tab]')].some(b => b.textContent.includes('Fluxo'));
+    TF.S.f.fluxo = true;
+    return { o, sob, len, zero, k: TF.S.r.fluxSlow / 100, tela, sem };
+  });
+  for (const id in r.o) expect(r.o[id], id).toBe('flx,fdur,fmul,fres,flen:fxF,fsob:fxF');
+  expect(r.zero).toEqual([6, 6, 1.5, 1, 0]);
+  expect(r.len).toEqual([4, 10, 1.75, r.k, 2]);
+  expect(r.sob).toEqual([4, 5, 2.25, 1, 2]);
+  expect(r.tela).toEqual({ sob: true, ou: true });
+  expect(r.sem).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('Fluxo desligado nas configurações: sem botão FLUXO e sem ativação', async ({ page }) => {
+  const errors = await boot(page);
+  await startGame(page);
+  await page.evaluate(() => { TF.S.f.fluxo = false; TF.G.flux = TF.G.P.fluxN; });
+  await page.waitForFunction(() => document.getElementById('bFlux').classList.contains('off'));
+  const r = await page.evaluate(() => ({ ok: TF.fluxGo(), t: TF.G.fluxT, vis: getComputedStyle(document.getElementById('bFlux')).display }));
+  expect(r).toEqual({ ok: false, t: 0, vis: 'none' });
   expect(errors).toEqual([]);
 });

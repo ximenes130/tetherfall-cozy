@@ -1,6 +1,6 @@
-// Armas: tiro, arpão, feixe, pulso, investida, mísseis guiados, crítico e quebra de rochas.
+// Armas: tiro, arpão, feixe, pulso, investida, mísseis guiados, crítico, quebra de rochas e Fluxo (carga e ativação manual).
 // Expõe: inPoly, dronePos, critRoll, splash, magCollect, fire, msMouse, msLock, msSteer, beamStep, pulseFire,
-//   dashFire, ram, fire0, shatter
+//   dashFire, ram, fire0, shatter, fluxGo, fluxTick
 function inPoly(b,x,y){const q=toLocal(b,x,y),v=b.v;let pos=false,neg=false;for(let i=0;i<v.length;i++){const a=v[i],c=v[(i+1)%v.length],cr=(c[0]-a[0])*(q[1]-a[1])-(c[1]-a[1])*(q[0]-a[0]);if(cr>0)pos=true;else if(cr<0)neg=true;if(pos&&neg)return false}return true}
 function dronePos(i){const s=G.ship,a=G.t*2.2+i*6.283/Math.max(1,G.drones);return[s.x+Math.cos(a)*36,s.y+Math.sin(a)*36]}
 function critRoll(sh){if(!S.f.crit)return 1;if(sh.cr!=null)return sh.cr;const ch=(S.r.crit+(G.P.critB||0)+SORTE()*.1)/100;sh.cr=Math.random()<ch?S.r.critMult:1;if(sh.cr>1){burst(sh.x,sh.y,10,'#ffd166',170,.4,3);floatT(sh.x,sh.y-8,'CRÍTICO','#ffd166');sfx('critico')||snd(1760,.06,'triangle',.04,400);G.stats.crits++}return sh.cr}
@@ -51,8 +51,7 @@ function ram(b,v,svx,svy){const s=G.ship,P=G.P;if(G.t-(b.ramT||-9)<.15)return;b.
  if(b.hp<=0){shatter(b,false);if(P.pass){s.vx=svx*.85;s.vy=svy*.85}}}
 function fire0(ax,ay){const s=G.ship,P=G.P,nx=s.x+ax*16,ny=s.y+ay*16,v=P.harp?C.shotV*.8:C.shotV;G.shots.push({x:nx,y:ny,vx:ax*v+s.vx*.5,vy:ay*v+s.vy*.5,life:P.range/v,pierce:P.pierce,last:0,hp:!!P.harp});G.stats.shots++;if(P.harp)sfx('tiro_arpao')||snd(240,.09,'sawtooth',.03,-90);else sfx('tiro')||snd(1100,.03,'square',.012,-500)}
 function shatter(b,crit){const P=G.P,clean=G.missSince===0&&!G.ship.touch;G.missSince=0;
- if(G.fluxT<=0&&G.flux>=P.fluxN){G.fluxT=C.fluxDur;G.flux=0;G.stats.fluxes++;band('FLUXO ×1,5 · CARGA SEM TRINCA','#22e6ff',1.8);sfx('fluxo')||snd(660,.4,'sine',.06,600)}
- else if(G.fluxT<=0&&clean)G.flux=Math.min(P.fluxN,G.flux+1);
+ if(G.fluxT<=0&&clean)G.flux=Math.min(P.fluxN,G.flux+1);
  G.stats.breaks++;if(clean)G.stats.clean++;
  removeBody(b);burst(b.x,b.y,18,b.rev?MATS[b.mat].c:'#8a8178',150,.7,3);
  let d=richD(b.x,b.y),total=b.m*rnd(.75,.9),maxN=Math.min(6,2+Math.floor(b.m/35));
@@ -64,7 +63,13 @@ function shatter(b,crit){const P=G.P,clean=G.missSince===0&&!G.ship.touch;G.miss
  for(let i=0;i<n;i++){const mi=total*w[i]/ws;if(mi<3){burst(b.x,b.y,4,'#8a8178',80,.4,2);continue}
   const mat=b.rev?b.mat:pickMat(b.big,d),r=Math.sqrt(mi*100/(Math.PI*.82)),an=i/n*6.283+rnd(-.4,.4),off=b.R*.45,sp=rnd(40,90);
   const nb=mkBody(rockPoly(r),b.x+Math.cos(an)*off,b.y+Math.sin(an)*off,b.vx+Math.cos(an)*sp,b.vy+Math.sin(an)*sp,rnd(0,6.28),rnd(-1,1),mat,true);
-  nb.fm=Math.max(b.fm,G.fluxT>0?C.fluxMult:1)*(crit?1.25:1);G.bodies.push(nb);got[mat]=(got[mat]||0)+1}
+  nb.fm=Math.max(b.fm,G.fluxT>0?P.fluxMult:1)*(crit?1.25:1);G.bodies.push(nb);got[mat]=(got[mat]||0)+1}
  const order=['cry','iri','ice','rock'],parts=order.filter(k=>got[k]).map(k=>`${got[k]} ${MATS[k].n}`);
  if(!b.rev&&parts.length){const top=got.cry?'#ff5fd2':got.iri?'#c3a6ff':got.ice?'#7fd8ff':'#c9bfb0';floatT(b.x,b.y-b.R,parts.join(' · ')+(crit?' · crítico ×1,25':''),top);if(!vein){if(got.cry>=2)luckFx(b.x,b.y,2,'JACKPOT DE CRISTAL',`${got.cry} cristais num asteroide só`,'#ff5fd2');else if(got.cry)luckFx(b.x,b.y,1,'Cristal!','','#ff5fd2');else if(got.iri>=2)luckFx(b.x,b.y,1,'Irídio duplo!','','#c3a6ff');else if(got.iri)sfx('iridio')||snd(990,.18,'triangle',.05,200)}}
  sfx(clean?'quebra':'quebra_suja')||snd(clean?700:420,.12,'sawtooth',.05,-300);buzz(15)}
+/* Fluxo: só liga quando o jogador manda (botão FLUXO ou tecla R), com a barra cheia */
+function fluxGo(){if(mode!=='play'||!S.f.fluxo||!G||G.ship.dead||G.fluxT>0)return false;const P=G.P;if(G.flux<P.fluxN){btnNo('bFlux','Fluxo carregando: quebre sem errar tiro','fluxno');return false}
+ G.fluxT=P.fluxDur;G.flux=0;G.fluxRdy=0;G.stats.fluxes++;band(`FLUXO ×${fmtV(P.fluxMult)} · CARGA SEM TRINCA`,'#22e6ff',1.8);sfx('fluxo')||snd(660,.4,'sine',.06,600);buzz(30);return true}
+/* tempo real: conta o Fluxo, guarda a Retenção quando acaba e avisa uma vez quando a barra enche */
+function fluxTick(rdt){const P=G.P;if(G.fluxT>0){G.fluxT-=rdt;if(G.fluxT<=0)G.flux=Math.min(P.fluxN,P.fluxKeep)}
+ if(S.f.fluxo&&G.fluxT<=0&&G.flux>=P.fluxN&&!G.fluxRdy&&!G.ship.dead){G.fluxRdy=1;floatT(G.ship.x,G.ship.y-34,isTouch?'FLUXO PRONTO: toque FLUXO':'FLUXO PRONTO: aperte R','#22e6ff');sfx('ui_confirma')||snd(880,.12,'triangle',.05,300)}}
