@@ -5,7 +5,8 @@ let tsel=null,tTab=0,tFrom='hangar';
 const TBR=t=>t.k||'fer';
 /* a: ponto da nave onde o ramo fica (frente, lado); p: etiqueta no blueprint (% da tela). Doca 7 fica fora da nave */
 const TANC={fer:{a:[15,0],p:[76,10]},flx:{a:[0,0],p:[46,10]},reb:{a:[-13,0],p:[26,90]},cas:{a:[0,-7],p:[13,50]},mot:{a:[-10,4],p:[76,90]},pro:{a:[4,4],p:[82,50]},doca:{a:null,p:[15,11]}};
-const ndIc=n=>n.ic?n:MI(n.mod||n.id);
+/* sem ícone próprio nem do módulo: engrenagem, para a tela não quebrar */
+const ndIc=n=>n.ic?n:MI(n.mod||n.id)||MI('gear');
 function treeBranches(){return TREE.filter(t=>!t.flag||S.f[t.flag])}
 function altGroup(nd){return nd.alt&&S.f.excl?TNODES.filter(n=>n.alt===nd.alt&&ndOn(n)):null}
 /* save de antes das evoluções: níveis de uma peça além do máximo dela passam para a evolução seguinte (porao×5 → porao×3 + porao2×2) */

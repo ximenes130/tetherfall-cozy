@@ -28,6 +28,25 @@ test('evoluções: peça com mais de 3 níveis vira cadeia, com os mesmos encaix
   expect(errors).toEqual([]);
 });
 
+test('Oficina abre em toda nave e aba, e toda peça tem ícone', async ({ page }) => {
+  const errors = await boot(page);
+  const r = await page.evaluate(() => {
+    const semIc = [], falhas = [];
+    for (const id of Object.keys(TF.SHIPS)) {
+      for (const t of TF.SHIPS[id].tree) for (const n of t.nodes) { const m = n.ic ? n : MI(n.mod || n.id); if (!m || !m.ic) semIc.push(`${id} ${n.id}`); }
+      Object.assign(TF.M.s[id], { un: 1, lv: 10 });
+      for (const t of TF.SHIPS[id].tree) {
+        try { TF.openTree(id, t.b, 'hangar'); if (!document.querySelector('#treeBox .tile')) falhas.push(`${id} ${t.b}: vazio`); }
+        catch (e) { falhas.push(`${id} ${t.b}: ${e.message}`); }
+      }
+    }
+    return { semIc, falhas };
+  });
+  expect(r.semIc).toEqual([]);
+  expect(r.falhas).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test('peças de ponta: uma no fim de cada ramo, nível 9 ou mais, e somem com a flag', async ({ page }) => {
   const errors = await boot(page);
   await startGame(page);
