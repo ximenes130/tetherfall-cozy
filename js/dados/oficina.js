@@ -1,5 +1,5 @@
 // Doca 7: ramo global da Oficina, com melhorias da estação que valem para todas as naves (níveis em M.up).
-// Expõe: OF, DOCA, TRR, TRM, TRN, ofLv, ofOn, ofMax, capsK, roboP, ofC, ofApply
+// Expõe: OF, DOCA, TRR, TRM, TRN, ofLv, ofOn, ofMax, roboP, ofC, ofApply
 /* req: pré-requisito dentro do ramo; info: texto do nível; h: linha de catálogo; v: atributos mostrados antes e depois */
 const OF=[
  {id:'radar',n:'Rede de radar',d:'O mapa e o radar mostram mais a cada nível: piratas e mísseis, depois contêineres em dourado, depois a cor do minério já revelado.',h:'Balizas que a Doca 7 espalha pelo cinturão. Toda nave que passa lê o que elas veem.',info:L=>`Nível ${L}: ${['ameaças','ameaças e contêineres','ameaças, contêineres e minério'][L-1]}.`,max:3,c:{cr:150,cry:3},f:(P,L)=>{P.mapE=1;if(L>1)P.mapB=1;if(L>2)P.mapO=1},ic:'<circle cx="12" cy="12" r="9"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="3"/>'},
@@ -21,7 +21,6 @@ const ofOn=o=>!o.flag||S.f[o.flag];
 const ofMax=o=>o.id==='rota'&&BT?Math.max(1,Math.min(o.max,regN()-1)):o.max;
 /* robôs de reparo: % do casco que falta consertado ao ancorar (nível 3 com o padrão: tudo) */
 const roboP=L=>L>=3?100:Math.min(100,S.r.robo*L);
-const capsK=L=>Math.max(0,S.r.capsLoss-10*(L-1));
 function ofC(o){const L=ofLv(o.id),k=Math.pow(1.6,L)*S.r.costK,c={};for(const x in o.c)c[x]=x==='cr'?r5(o.c[x]*k):Math.ceil(o.c[x]*k);return c}
 /* u: níveis a aplicar (padrão M.up); a tela passa uma cópia para mostrar o próximo nível */
 function ofApply(P,u){u=u||M.up||{};for(const o of OF){const L=u[o.id]||0;if(L&&ofOn(o))o.f(P,L)}}

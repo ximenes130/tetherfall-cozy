@@ -1,11 +1,31 @@
-// Coleta automática comprada na Oficina ou na árvore: cápsula do nano, drones coletores, raio trator da doca e rota comercial.
-// Expõe: binCap, nanoSend, cdPos, cdSync, stepCD, stepTrator, rotaTr, stepRota, stepCollect
+// Coleta automática comprada na Oficina ou na árvore: drone courier do nano, drones coletores, raio trator da doca e rota comercial.
+// Expõe: binCap, courPos, courSync, courDone, nanoSend, stepCour, cdPos, cdSync, stepCD, stepTrator, rotaTr, stepRota, stepCollect
 /* compartimento: o dos nanorrobôs ou, sem eles, o menor, que vem com o drone coletor */
 const binCap=()=>nanoCap(Math.max(G.P.magnet,G.P.cdN?1:0));
-/* cápsula: com o compartimento cheio, manda tudo à doca com perda. false sem a compra, vazio ou em espera */
-function nanoSend(){const P=G.P,s=G.ship;if(!P.caps||G.binT<=0||G.t<G.capsT||s.dead)return false;const g=gAdd({},G.bin,1-capsK(P.caps)/100);G.bin={};G.binT=0;G.unAcc={};G.capsT=G.t+S.r.capsCd;credit(g,'capsula');G.stats.caps=(G.stats.caps||0)+1;
- const a=Math.atan2(C.dock.y-s.y,C.dock.x-s.x);for(let i=0;i<18;i++){const v=rnd(260,420);G.parts.push({x:s.x,y:s.y,vx:Math.cos(a)*v+rnd(-30,30),vy:Math.sin(a)*v+rnd(-30,30),life:.9,max:.9,c:'#7fd8ff',s:3})}
- floatT(s.x,s.y-40,`Cápsula enviada: ${gTxt(g)||'vazia'}`,'#7fd8ff');sfx('capsula')||snd(980,.12,'triangle',.05,-300);buzz(20);return true}
+/* posição de descanso do drone courier: perto da nave, num giro mais lento que o dos coletores */
+function courPos(i,n){const s=G.ship,a=-G.t*.8+i*6.283/Math.max(1,n);return[s.x+Math.cos(a)*34,s.y+Math.sin(a)*34]}
+/* um courier com a peça, mais um por P.courN (Enxame-rainha); recriados quando o número muda (compra, troca de nave, flag), e quem ia à doca entrega na hora */
+function courSync(){const P=G.P,n=P.caps?1+P.courN:0;if(G.cour.length===n)return;for(const d of G.cour)if(d.st===1)courDone(d);G.cour=Array.from({length:n},(_,i)=>{const p=courPos(i,n);return{x:p[0],y:p[1],st:0,g:null,t:0,dk:null,a:0}})}
+/* entrega a carga do courier, sem perda */
+function courDone(d){if(d.g&&d.t>0){credit(d.g,'capsula');feedP(`Courier na doca: ${gTxt(d.g)||'entregue'}`,'#7fd8ff','courier')}d.g=null;d.t=0}
+/* lança um courier que está na nave com até courC t do compartimento, proporcional ao conteúdo. false sem a compra, vazio, sem courier livre, na doca ou com a nave morta */
+function nanoSend(){const P=G.P,s=G.ship,d=G.cour.find(q=>q.st===0);if(!P.caps||!d||G.binT<=0||G.inDock||s.dead)return false;
+ const t=Math.min(G.binT,courC(P.caps)),g=gAdd({},G.bin,t/G.binT);gAdd(G.bin,g,-1);G.binT-=t;if(G.binT<=.001){G.bin={};G.binT=0}
+ if(Math.hypot(d.x-s.x,d.y-s.y)>80){d.x=s.x;d.y=s.y}Object.assign(d,{st:1,g,t,dk:{x:C.dock.x,y:C.dock.y}});G.stats.caps=(G.stats.caps||0)+1;
+ floatT(s.x,s.y-40,`Courier a caminho da doca: ${Math.round(t)} t`,'#7fd8ff');sfx('capsula')||snd(980,.12,'triangle',.05,-300);buzz(20);return true}
+/* courier: na nave (0) parte com o compartimento cheio ou com carga para encher o courier; indo (1) voa até a doca guardada no lançamento e entrega; voltando (2) alcança a nave.
+   Intocável. Com a nave morta, a ida segue e a volta espera; nave longe demais (viagem rápida) faz ele reaparecer nela */
+function stepCour(dt,s,P){const n=G.cour.length;if(!n)return;
+ if(!s.dead&&!G.inDock&&G.binT>0&&G.binT>=Math.min(courC(P.caps),binCap()*.95))nanoSend();
+ for(let i=0;i<n;i++){const d=G.cour[i];
+  if(d.st===0){const p=courPos(i,n),k=Math.min(1,dt*6);d.x+=(p[0]-d.x)*k;d.y+=(p[1]-d.y)*k;d.a=Math.atan2(s.vy,s.vx)||d.a;continue}
+  if(d.st===2&&s.dead)continue;
+  const v=courV(P.caps),go=d.st===1,tx=go?d.dk.x:s.x,ty=go?d.dk.y:s.y,dx=tx-d.x,dy=ty-d.y,q=Math.hypot(dx,dy)||1,sp=go?v:Math.max(v,Math.hypot(s.vx,s.vy)+140);
+  if(!go&&q>6000){d.st=0;d.x=s.x;d.y=s.y;continue}
+  const mv=Math.min(q,sp*dt);d.x+=dx/q*mv;d.y+=dy/q*mv;d.a=Math.atan2(dy,dx);
+  if(go){if(Math.random()<dt*25)G.parts.push({x:d.x,y:d.y,vx:-dx/q*70+rnd(-20,20),vy:-dy/q*70+rnd(-20,20),life:.5,max:.5,c:'#7fd8ff',s:2});
+   if(q<24){courDone(d);d.st=2;burst(d.x,d.y,10,'#7fd8ff',110,.45,2);sfx('nano_descarga')||snd(880,.1,'triangle',.04,300)}}
+  else if(q<C.shipR+8)d.st=0}}
 /* posição de descanso do drone coletor: em volta da nave, mais longe que os drones de escolta */
 function cdPos(i,n){const s=G.ship,a=G.t*1.3+i*6.283/Math.max(1,n)+Math.PI;return[s.x+Math.cos(a)*50,s.y+Math.sin(a)*50]}
 /* um drone por P.cdN; recriados quando o número muda (compra, troca de nave, flag) */
@@ -46,4 +66,4 @@ function stepRota(dt){const tr=rotaTr();if(!tr.length)return;G.rotaT+=dt;if(G.ro
    if(rm.size){BT.ch[k]=L.filter((_,j)=>!rm.has(j));BT.p[k]=chProg(k,chMassOf(U.filter((_,j)=>!rm.has(j))))}}
   if(tot>0){credit(g,'rota');const rt=BT.st.rt||(BT.st.rt={});rt[i]=(rt[i]||0)+tot;feedP(`Rota comercial · Trecho ${i+1}: ${gTxt(g)}`,'#b8ffcf','rota'+i)}}}
 /* etapa da simulação, logo depois da doca */
-function stepCollect(dt,s,P,B){stepCD(dt,s,P,B);stepTrator(dt,s,P,B);stepRota(dt)}
+function stepCollect(dt,s,P,B){stepCour(dt,s,P);stepCD(dt,s,P,B);stepTrator(dt,s,P,B);stepRota(dt)}

@@ -4,6 +4,13 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Drone courier no lugar da cápsula do nano
+
+- A Cápsula do nano virou **Drone courier**: um drone leva a carga dos nanorrobôs até a doca, sem perda, e volta. Parte com o compartimento cheio ou quando já tem carga para encher o drone. Cada nível voa mais rápido e carrega mais.
+- **Enxame-rainha** dá um segundo drone courier.
+- O drone aparece no minimapa; carga em voo vai no save e é creditada ao retomar.
+- **Configuração:** parâmetros `courV`, `courVN`, `courCap` e `courCapN` no lugar de `capsLoss` e `capsCd`.
+
 ### Exploração, fase 4: ferramentas de descoberta e segundo lote de segredos
 
 Regras em `docs/segredos.md`.

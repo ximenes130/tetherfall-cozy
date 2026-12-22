@@ -45,6 +45,17 @@ Melhorias para aumentar a capacidade de coletar recursos. Decisões do Luiz:
 - **A rota só trabalha com o jogo aberto e só recolhe peças soltas** que o jogador quebrou e deixou. Asteroide intacto continua sendo trabalho do jogador, e não há renda offline.
 - **Raio trator** só pega peça já quebrada e só nos blocos carregados: é "solte perto da doca e siga", não coleta passiva.
 
+## Drone courier no lugar da cápsula (2026-12-22)
+
+A cápsula do nano sumia com o compartimento cheio e creditava na hora, com perda. Não havia nada no mundo. Decisões do Luiz:
+
+- **Um drone de verdade** leva a carga até a doca e volta. Enquanto está fora, o compartimento enche de novo e espera.
+- **Sem perda**: o custo é o tempo de viagem e a carga que o drone leva. Os níveis aumentam a velocidade e a carga por viagem.
+- **Parte** com o compartimento cheio ou quando já há carga para encher o drone.
+- **Intocável**: piratas e meteoros não o atingem, combinando com o jogo sem falha.
+- **A peça de ponta** do ramo Prospecção (Enxame-rainha) dá um segundo drone.
+- A peça manteve o id `capsula` e a flag `colCaps`, para não mexer em saves e árvores; a origem do ganho na telemetria continua `capsula`.
+
 ## Áudio (2026-12-18)
 
 - **Trilha lo-fi** no espírito da Lofi Girl: uma faixa por bioma, uma para a doca e menus, e duas de perigo (ataque pirata e chuva de meteoros) que entram por cima do bioma e devolvem a vez na posição em que ele parou.

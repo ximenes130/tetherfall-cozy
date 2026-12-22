@@ -10,7 +10,7 @@ const MATS={rock:{n:'Rocha',p:1,c:'#c9bfb0',f:'#6e665c'},ice:{n:'Gelo',p:3,c:'#7
 const wSuc=b=>Math.floor(b.m/5*crackK(b));
 const DEF_F={hudShip:false,hudCargo:false,hudLuck:false,n3d:true,lowpoly:true,sector:true,scene:true,ambient:true,box:true,vein:true,crit:true,crackSplit:true,sorte:true,throw:true,kin:true,shieldc:true,cover:true,damp:true,ads:true,ad1:true,ad3:true,hangar:true,excl:true,ponta:true,colCarga:true,colEstab:true,colCaps:true,colRota:true,colDrone:true,colTrator:true,varre:true,sfxWav:true,musPerigo:true,musDuck:true,audPlay:true,intro:true,fluxo:true,enc:true,robos:true,escada:true,fronteira:true,nevoa:true,segredos:true,sgGeodo:true,sgBoias:true,sgNave:true,sgCarta:true,sgFalso:true,sgTermal:true,sgInst:true,sgIsca:true,sgFenda:true,sgEco:true,sgCometa:true,sgMinas:true,sgColosso:true,sgNuvem:true,sgParasita:true,tracos:true,trCorr:true,trSol:true,trNeb:true};
 const FORCE_HANGAR=true;
-const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:1.5,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,matK:3,shRegen:4,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,capsLoss:30,capsCd:20,rotaCd:45,rotaT:60,tratV:240,robo:40,musVol:55,sfxVol:80,introT:2.2,fluxSlow:60,encK:1.5,encCd:180,encN:3,dzMax:4,dzK:8,frK:6,boxFr:1.5,dsc:60,sgN:1.5,sgN2:1,trK:1};
+const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:1.5,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,matK:3,shRegen:4,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,courV:220,courVN:90,courCap:40,courCapN:30,rotaCd:45,rotaT:60,tratV:240,robo:40,musVol:55,sfxVol:80,introT:2.2,fluxSlow:60,encK:1.5,encCd:180,encN:3,dzMax:4,dzK:8,frK:6,boxFr:1.5,dsc:60,sgN:1.5,sgN2:1,trK:1};
 const S={autoBrake:false,gravity:true,hitbox:false,sound:true,music:true,shakeOn:true,vib:true,f:{...DEF_F},r:{...DEF_R}};
 try{const sv=ldJ('tf_s',{});Object.assign(S,sv,{f:{...DEF_F,...(sv.f||{})},r:{...DEF_R,...(sv.r||{})}});if((sv.v||0)<2){S.r.dropP=DEF_R.dropP;S.r.dropCd=DEF_R.dropCd}if((sv.v||0)<3){S.r.nanoRate=DEF_R.nanoRate;S.r.nanoCapK=DEF_R.nanoCapK}if((sv.v||0)<4)S.r.nanoPen=DEF_R.nanoPen;if((sv.v||0)<6){S.r.towBase=DEF_R.towBase;S.r.towK=DEF_R.towK;S.r.treeK=DEF_R.treeK}if((sv.v||0)<8)S.r.repair=DEF_R.repair;for(const k in S.r)if(!(k in DEF_R))delete S.r[k];for(const k in S.f)if(!(k in DEF_F))delete S.f[k];delete S.turnDur;S.v=8}catch(e){}S.f.hangar=true;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +48,7 @@ const FLAGS=[
   ['nevoa','Névoa no mapa: trecho não explorado mostra só o nível de perigo','m'],
   ['colCarga','Oficina, ramo Reboque: porão, guincho e gancho extra','c'],
   ['colEstab','Estabilizador de carga: o peso atrapalha menos a aceleração','c'],
-  ['colCaps','Cápsula do nano: compartimento cheio vai sozinho para a doca','c'],
+  ['colCaps','Drone courier: leva a carga dos nanorrobôs até a doca','c'],
   ['colRota','Rota comercial: drone cargueiro recolhe peças soltas nos trechos','c'],
   ['colDrone','Drone coletor: busca peças pequenas e põe no compartimento','c'],
   ['colTrator','Raio trator da doca: puxa e entrega peças soltas perto dela','c'],
@@ -134,8 +134,10 @@ const PARS=[
   ['intact','Entrega intacta: bônus (%)',0,100,5,'damp'],
   ['fluxSlow','Fluxo, Tempo lento: velocidade do tempo (%)',20,100,5,'fluxo'],
   ['shRegen','Regenerador de escudo: recarga por nível (por segundo)',1,20,1,null,'Casco'],
-  ['capsLoss','Cápsula do nano: perda no nível 1 (%; −10 por nível)',0,90,5,'colCaps','Coleta'],
-  ['capsCd','Cápsula do nano: intervalo entre envios (s)',0,120,5,'colCaps'],
+  ['courV','Drone courier: velocidade no nível 1',60,800,20,'colCaps','Coleta'],
+  ['courVN','Drone courier: velocidade a mais por nível',0,400,10,'colCaps'],
+  ['courCap','Drone courier: carga por viagem no nível 1 (t)',5,200,5,'colCaps'],
+  ['courCapN','Drone courier: carga a mais por nível (t)',0,100,5,'colCaps'],
   ['rotaCd','Rota comercial: intervalo entre remessas (s)',10,300,5,'colRota'],
   ['rotaT','Rota comercial: toneladas por drone a cada remessa',10,300,10,'colRota'],
   ['tratV','Raio trator: velocidade da peça puxada',60,600,20,'colTrator'],

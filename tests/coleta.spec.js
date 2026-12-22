@@ -73,22 +73,53 @@ test('estabilizador: com carga, a nave acelera mais depois da compra', async ({ 
   expect(v.v1).toBeGreaterThan(v.v0 * 1.2);
 });
 
-test('cápsula do nano: envia o compartimento com perda e respeita o intervalo', async ({ page }) => {
+// Nave parada longe da doca, com o compartimento vazio e o courier já em volta dela.
+const longe = () => { const G = TF.G, s = G.ship, d = TF.C.dock; Object.assign(s, { x: d.x + 1500, y: d.y, vx: 0, vy: 0 }); G.inDock = false; G.bin = {}; G.binT = 0; TF.stepCour(1, s, G.P); };
+
+test('drone courier: leva o compartimento à doca sem perda e volta', async ({ page }) => {
   await boot(page);
   await startGame(page);
-  const r = await page.evaluate(() => {
-    const G = TF.G, M = TF.M; TF.instala('capsula');
+  const r = await page.evaluate(longe => {
+    const G = TF.G, M = TF.M, s = G.ship; TF.instala('capsula'); eval(longe)();
     const cr0 = M.cr, ice0 = M.inv.ice || 0; G.bin = { cr: 100, ice: 10 }; G.binT = 40;
-    const a = TF.nanoSend(), got = { cr: M.cr - cr0, ice: (M.inv.ice || 0) - ice0, binT: G.binT };
-    G.bin = { cr: 100 }; G.binT = 40; const b = TF.nanoSend();
-    return { a, b, got, o: TF.BT.st.o.capsula.cr };
-  });
+    const a = TF.nanoSend(), mid = { cr: M.cr - cr0, binT: G.binT, st: G.cour[0].st };
+    G.bin = { cr: 100 }; G.binT = 20; const b = TF.nanoSend(); G.bin = {}; G.binT = 0;
+    let n = 0; while (G.cour[0].st === 1 && n++ < 3000) TF.stepCour(1 / 30, s, G.P);
+    const got = { cr: M.cr - cr0, ice: (M.inv.ice || 0) - ice0 }, st = G.cour[0].st, tt = n / 30;
+    while (G.cour[0].st === 2 && n++ < 6000) TF.stepCour(1 / 30, s, G.P);
+    return { a, b, mid, got, st, tt, back: G.cour[0].st, o: TF.BT.st.o.capsula.cr };
+  }, longe.toString());
   expect(r.a).toBe(true);
   expect(r.b).toBe(false);
-  expect(Math.round(r.got.cr)).toBe(70);
-  expect(Math.round(r.got.ice)).toBe(7);
-  expect(r.got.binT).toBe(0);
-  expect(Math.round(r.o)).toBe(70);
+  expect(r.mid).toEqual({ cr: 0, binT: 0, st: 1 });
+  expect(Math.round(r.got.cr)).toBe(100);
+  expect(Math.round(r.got.ice)).toBe(10);
+  expect(r.st).toBe(2);
+  expect(r.tt).toBeGreaterThan(4);
+  expect(r.back).toBe(0);
+  expect(Math.round(r.o)).toBe(100);
+});
+
+test('drone courier: parte com carga para encher, leva só a capacidade; nível e Enxame-rainha', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(longe => {
+    const G = TF.G, s = G.ship; TF.instala('ima', 3); TF.instala('capsula'); eval(longe)();
+    const c1 = TF.courC(1), cap = TF.binCap();
+    G.bin = { cr: 50 }; G.binT = c1 - 5; TF.stepCour(1 / 60, s, G.P); const wait = G.cour[0].st;
+    G.bin = { cr: 100 }; G.binT = c1 + 20; TF.stepCour(1 / 60, s, G.P);
+    const go = G.cour[0].st, left = G.binT, took = G.cour[0].t;
+    TF.instala('rainha');
+    return { c1, cap, wait, go, left, took, n: G.cour.length, v1: TF.courV(1), v3: TF.courV(3), c3: TF.courC(3) };
+  }, longe.toString());
+  expect(r.cap).toBeGreaterThan(r.c1 + 20);
+  expect(r.wait).toBe(0);
+  expect(r.go).toBe(1);
+  expect(r.took).toBe(r.c1);
+  expect(r.left).toBe(20);
+  expect(r.n).toBe(2);
+  expect(r.v3).toBeGreaterThan(r.v1);
+  expect(r.c3).toBeGreaterThan(r.c1);
 });
 
 test('drone coletor: busca a peça solta e põe no compartimento', async ({ page }) => {

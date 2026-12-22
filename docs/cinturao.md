@@ -70,7 +70,7 @@ Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na n
 | Reboque | popa | Cabo reforçado, Amortecedor, Cabo de aço, Porão ampliado → Porão de cargueiro, Guincho pesado → Guindaste orbital, Gancho extra → Garra múltipla, Estabilizador de carga → Giroscópio de carga; Cabo de nanotubo |
 | Casco | laterais | Blindagem → Couraça de irídio → Casco de fortaleza, Escudo de energia → Escudo prismático, Regenerador de escudo (Vespa), Drone de escolta; Casco de ressonância |
 | Motor | bocais | Tanque → Reservatório criogênico, Turbo → Turbina de plasma, Retrofoguete; Pós-combustão (Vespa); Investida (Aríete); Motor de fusão |
-| Prospecção | dorso | Espectrômetro (Sorte), Nanorrobôs → Colmeia nano, Compartimento nano, Drone coletor → Revoada coletora, Cápsula do nano; Varredura longa (Vespa); Prospector e Sonda de veio (Broca); Enxame-rainha |
+| Prospecção | dorso | Espectrômetro (Sorte), Nanorrobôs → Colmeia nano, Compartimento nano, Drone coletor → Revoada coletora, Drone courier; Varredura longa (Vespa); Prospector e Sonda de veio (Broca); Enxame-rainha |
 | Doca 7 | fora da nave | Rede de radar → Sonda de levantamento; Seguro de carga; Robôs de reparo; Raio trator → Rota comercial |
 
 - **Peças da nave** (`js/dados/pecas.js` e `js/dados/naves.js`): compradas em cada nave, guardadas em `M.s[id].tree` (um id por nível). A classe decide quais peças existem e quantos níveis cada uma tem (`kit`); cada nível abre com o nível da nave, espaçado do nível de entrada da peça até 10 (`pLvs`). Pardal equilibrada; Mula e Cargueiro carga; Broca prospecção; Aríete casco e impacto; Vespa exploração, combate e escudo.
@@ -84,7 +84,7 @@ Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na n
 | Cabo de nanotubo | Reboque | 9 | Gancho extra (última evolução) | tensão do cabo ×1,5, impacto que trinca ×1,3, entrega intacta +15% (`intB`) |
 | Casco de ressonância | Casco | 9 | Drone de escolta | casco +40, escudo +30 |
 | Motor de fusão | Motor | 10 | Turbo (última evolução) | propulsão +15%, combustível +40, freio 30% mais barato |
-| Enxame-rainha | Prospecção | 9 | Cápsula do nano | compartimento nano +50%, Sorte +15 |
+| Enxame-rainha | Prospecção | 9 | Drone courier | compartimento nano +50%, Sorte +15, um segundo drone courier |
 | Canhão gêmeo | Ferramenta (Pardal) | 10 | Gatilho leve II | cadência ×1,25, +1 de dano |
 | Arpão de garra dupla | Ferramenta (Mula) | 10 | Arpão perfurante | atravessa +1, carretel ×1,5 |
 | Enxame de mísseis | Ferramenta (Vespa) | 10 | Salva tripla | +1 míssil por disparo, dano ×1,2 |
@@ -119,7 +119,7 @@ A escolha final é exclusiva (`alt`, flag `excl`), com troca grátis.
 
 Melhorias para coletar mais, todas pagas: nada disso vem por padrão. Sem a compra, a nave e a doca se comportam como antes. Cada uma tem flag no grupo "Coleta" das configurações.
 
-Porão, guincho, gancho e estabilizador ficam no ramo Reboque de cada nave; compartimento, drone coletor e cápsula, na Prospecção; raio trator e rota comercial, na Doca 7. Pré-requisitos: Porão → Guincho → Gancho; Porão → Estabilizador; Nanorrobôs → Compartimento nano → Cápsula; Nanorrobôs → Drone coletor; Raio trator → Rota comercial. Os níveis máximos abaixo somam a peça e suas evoluções na classe que vai mais longe; as outras têm menos (ver `kit` em `js/dados/naves.js`).
+Porão, guincho, gancho e estabilizador ficam no ramo Reboque de cada nave; compartimento, drone coletor e drone courier, na Prospecção; raio trator e rota comercial, na Doca 7. Pré-requisitos: Porão → Guincho → Gancho; Porão → Estabilizador; Nanorrobôs → Compartimento nano → Drone courier; Nanorrobôs → Drone coletor; Raio trator → Rota comercial. Os níveis máximos abaixo somam a peça e suas evoluções na classe que vai mais longe; as outras têm menos (ver `kit` em `js/dados/naves.js`).
 
 | Melhoria | Níveis | Efeito |
 |---|---|---|
@@ -127,7 +127,7 @@ Porão, guincho, gancho e estabilizador ficam no ramo Reboque de cada nave; comp
 | Guincho pesado → Guindaste orbital | até 4 | fragmento máximo +16 t por nível |
 | Gancho extra → Garra múltipla | até 4 (Mula) | +1 fragmento no cabo por nível |
 | Estabilizador de carga → Giroscópio de carga | até 4 | a carga pesa 0,2 a menos na aceleração por nível (`cargoK`, mínimo 0,25) |
-| Cápsula do nano | até 3 | compartimento cheio vai sozinho à doca, perdendo `capsLoss`% (30) menos 10 por nível; uma cápsula a cada `capsCd` s (20) |
+| Drone courier | até 3 | um drone leva a carga dos nanorrobôs até a doca, sem perda, e volta à nave. Parte quando o compartimento enche (95%, ou uma peça não coube) ou quando já tem carga para encher o drone; não parte com a nave na doca. Leva até `courCap` t (40) + `courCapN` (30) por nível, proporcional ao conteúdo, a `courV` (220) + `courVN` (90) por nível. Vai à doca mais próxima no lançamento; é intocável. A Enxame-rainha dá um segundo drone. Fora da nave aparece no minimapa, e o HUD do nano mostra COURIER quando o compartimento está cheio e nenhum está em casa. Carga em voo vai no save (`BT.ship.c`) e é creditada ao retomar |
 | Drone coletor → Revoada coletora | até 4 | um drone por nível busca peças soltas pequenas (até 8 + 4 × nível t) a até 420 da nave e põe no compartimento; sem nanorrobôs, o compartimento é o menor (30 t) |
 | Raio trator da doca | 3 | a doca ou posto mais próximo puxa e entrega peças soltas já quebradas (alcance 260/360/460 além da borda, até 35/55/80 t, 2/4/6 peças por vez: mantém as que já puxa e completa com as mais próximas). Pega também a peça solta em movimento (arremessada), menos a que já vai acertar a doca; peça pesada demais mostra um aviso. A velocidade é guiada rumo ao centro (parâmetro `tratV`), então a peça não orbita; um feixe liga a doca a cada peça puxada. Só nos blocos carregados, perto da nave |
 | Rota comercial | 4 | um drone cargueiro por nível, nos trechos 2, 3, 4 e 5, em sequência. A cada `rotaCd` s (45) de jogo, recolhe até `rotaT` t (60) de peças soltas (reveladas, sem contêiner) dos blocos salvos e não carregados do trecho, da menor para a maior, e envia à doca. Não minera asteroide intacto, não mexe perto da nave e não trabalha com o jogo fechado |

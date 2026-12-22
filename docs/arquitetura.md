@@ -15,7 +15,7 @@ Camadas, na ordem de carga:
 | Pasta | Papel |
 |---|---|
 | `nucleo/`, `dados/` | configuração, tabelas (módulos, peças, naves, Doca 7), progresso e economia |
-| `jogo/` | estado do jogo, física, cabo, coleta automática (drones coletores, raio trator, cápsula, rota comercial), armas, piratas, entrada, áudio, `step` |
+| `jogo/` | estado do jogo, física, cabo, coleta automática (drones coletores, raio trator, drone courier, rota comercial), armas, piratas, entrada, áudio, `step` |
 | `mundo/` | cinturão contínuo: save do mundo, trechos, blocos e postos |
 | `telas/` | telas em HTML: fluxo e doca, Oficina (peças da nave e Doca 7), configurações, Hangar, mapa, fim, anúncios |
 | `render/`, `hud/` | desenho no canvas 2D e HUD |

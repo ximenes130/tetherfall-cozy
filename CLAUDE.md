@@ -68,7 +68,7 @@ Onde está cada coisa (ordem de carga):
 | `js/jogo/efeitos.js` | bipe sintetizado (`snd`, reserva dos WAV), vibração, `toast`, partículas |
 | `js/jogo/audio.js` | áudio em arquivo (`AUD`): `sfx`, trilha por bioma e perigo (`musWant`, `musSync`), carga sob demanda, `initAudio` |
 | `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit` (com a origem do ganho), `deliver`, `anchor` |
-| `js/jogo/coleta.js` | coleta automática comprada: cápsula do nano (`nanoSend`, `binCap`), drones coletores (`stepCD`), raio trator da doca (`stepTrator`), rota comercial (`rotaTr`, `stepRota`); etapa `stepCollect` |
+| `js/jogo/coleta.js` | coleta automática comprada: drone courier do nano (`nanoSend`, `stepCour`, `courSync`, `binCap`), drones coletores (`stepCD`), raio trator da doca (`stepTrator`), rota comercial (`rotaTr`, `stepRota`); etapa `stepCollect` |
 | `js/jogo/armas.js` | tiro, feixe, pulso, investida, mísseis, `shatter`, Fluxo (`fluxGo`, `fluxTick`) |
 | `js/jogo/piratas.js` | tipos (`PT`), ondas (`spawnWave`), `hitPirate`, destroços, `boom` |
 | `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina) |
