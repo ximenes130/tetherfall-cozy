@@ -4,6 +4,13 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Robôs de reparo
+
+- **Doca 7:** melhoria nova, Robôs de reparo (3 níveis, créditos e sucata). Ao ancorar em doca ou posto, consertam de graça 40% e 80% do casco que falta; no nível 3, tudo.
+- **Reparo pago mais barato:** 1,5 cr por ponto de casco (era 3). Ajustes salvos com o valor antigo passam para o novo.
+- **Configuração:** flag `robos`, parâmetro `robo`. Telemetria: `G.stats.robo`.
+- **Testes:** `tests/economia.spec.js` (conserto grátis nos níveis 1 e 3).
+
 ### Encomendas da doca
 
 Gelo, irídio e cristal passam a render créditos. Regras em `docs/cinturao.md`; motivos em `docs/decisoes.md`.

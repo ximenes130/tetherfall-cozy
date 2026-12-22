@@ -45,7 +45,7 @@ Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 | Doca 7 | tabela `OF`, ×1,6 por nível |
 | Pintura | créditos e cristal |
 | Posto | 300 + 200 por trecho em créditos, gelo e irídio |
-| Reparo | créditos por ponto de casco (`repair`) |
+| Reparo | créditos por ponto de casco (`repair`, 1,5) |
 
 ### Encomendas
 
@@ -69,7 +69,7 @@ Tela única de upgrades (`ovTree`, `js/telas/arvore.js`), aberta pela doca (na n
 | Casco | laterais | Blindagem → Couraça de irídio → Casco de fortaleza, Escudo de energia → Escudo prismático, Regenerador de escudo (Vespa), Drone de escolta; Casco de ressonância |
 | Motor | bocais | Tanque → Reservatório criogênico, Turbo → Turbina de plasma, Retrofoguete; Pós-combustão (Vespa); Investida (Aríete); Motor de fusão |
 | Prospecção | dorso | Espectrômetro (Sorte), Nanorrobôs → Colmeia nano, Compartimento nano, Drone coletor → Revoada coletora, Cápsula do nano; Varredura longa (Vespa); Prospector e Sonda de veio (Broca); Enxame-rainha |
-| Doca 7 | fora da nave | Rede de radar → Sonda de levantamento; Seguro de carga; Raio trator → Rota comercial |
+| Doca 7 | fora da nave | Rede de radar → Sonda de levantamento; Seguro de carga; Robôs de reparo; Raio trator → Rota comercial |
 
 - **Peças da nave** (`js/dados/pecas.js` e `js/dados/naves.js`): compradas em cada nave, guardadas em `M.s[id].tree` (um id por nível). A classe decide quais peças existem e quantos níveis cada uma tem (`kit`); cada nível abre com o nível da nave, espaçado do nível de entrada da peça até 10 (`pLvs`). Pardal equilibrada; Mula e Cargueiro carga; Broca prospecção; Aríete casco e impacto; Vespa exploração, combate e escudo.
 - **Evoluções** (`ev` no `PEC`, montadas por `pcs`): peça a que a classe dá mais de 3 níveis vira uma cadeia de peças de até 3 níveis cada (4 → 2+2, 5 → 3+2, 6 → 3+3, 7 → 3+2+2), com o mesmo efeito por nível e nome próprio. Encaixes e custos são os da peça inteira, fatiados; cada evolução pede a anterior. Só aparecem as evoluções que a classe alcança (Blindagem 7 do Aríete chega ao Casco de fortaleza; Blindagem 4 da Pardal para na Couraça). Save antigo com níveis além do máximo de uma peça é ajustado por `evFix` (passam para a evolução seguinte).
@@ -135,6 +135,7 @@ O mapa mostra um losango verde nos trechos com rota comercial, as toneladas envi
 ## Doca e postos
 
 - Ancorar entrega a carga, reabastece, recarrega o escudo e o seguro, e abre o menu: reparo, Hangar, Oficina, mapa e partir.
+- **Robôs de reparo** (Doca 7, 3 níveis, flag `robos`): ao ancorar em qualquer doca ou posto, consertam de graça `robo`% (40) do casco que falta por nível; no nível 3, o casco inteiro. O que sobra o jogador paga no botão de reparo. Telemetria em `G.stats.robo` (pontos consertados).
 - Trocar de nave no Hangar não mexe no cinturão.
 - **Posto**: um por trecho, no meio dele, construído pelo mapa depois de visitar o trecho. Funciona como a doca. Da doca, o mapa faz **viagem rápida** até qualquer posto.
 

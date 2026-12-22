@@ -101,6 +101,22 @@ test('encomenda sem estoque: nada muda', async ({ page }) => {
   expect(r).toEqual({ ok: null, d: 0, w: undefined });
 });
 
+test('robôs de reparo da Doca 7: consertam parte do casco de graça ao ancorar; no nível 3, tudo', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const set = L => page.evaluate(L => { TF.M.up = TF.M.up || {}; TF.M.up.robos = L; const s = TF.G.ship; s.hull = TF.G.P.hullMax - 50; return TF.M.cr; }, L);
+  const cr0 = await set(1);
+  await toDock(page);
+  const r1 = await page.evaluate(() => ({ miss: TF.G.P.hullMax - TF.G.ship.hull, cr: TF.M.cr }));
+  expect(r1).toEqual({ miss: 30, cr: cr0 });
+  await page.evaluate(() => TF.playGame());
+  await page.waitForFunction(() => TF.mode === 'play');
+  const cr1 = await set(3);
+  await toDock(page);
+  const r3 = await page.evaluate(() => ({ miss: TF.G.P.hullMax - TF.G.ship.hull, cr: TF.M.cr }));
+  expect(r3).toEqual({ miss: 0, cr: cr1 });
+});
+
 test('progresso persiste ao recarregar a página', async ({ page }) => {
   await boot(page);
   await startGame(page);

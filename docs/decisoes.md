@@ -115,6 +115,13 @@ Só rocha e destroço pagavam créditos, e quem minerava gelo, irídio e cristal
 - **Pelo estoque, não pela carga**: o minério já entregue fica guardado e o jogador decide quando trocar.
 - Recusados, por ora: frete automático em toda entrega e mercado com preço por posto.
 
+## Robôs de reparo e reparo mais barato (2026-12-22)
+
+Pagar o casco a cada volta à doca cobrava imposto de quem só minera. Decisão do Luiz: **robôs de reparo** na Doca 7, gratuitos no uso, e o reparo pago caiu de 3 para 1,5 cr por ponto.
+
+- **Ao ancorar, não em voo**: o conserto acontece onde o reparo já acontecia, e a nave não se cura no meio de um ataque.
+- **Compra única por nível**: o robô custa como as outras melhorias da Doca 7 (créditos e sucata); depois disso o conserto não cobra nada. Nível 3 conserta tudo e tira o reparo pago da rotina.
+
 ## Cenário
 
 - Bioma é **só visual**.

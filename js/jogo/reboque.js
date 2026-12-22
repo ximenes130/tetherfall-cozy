@@ -26,5 +26,5 @@ function deliver(){const g={},nh=G.hooked.length,intact=S.f.damp&&nh>=2&&G.tripC
  G.hooked=[];if(intact){const ik=1+(S.r.intact+G.P.intB)/100;for(const k in g)g[k]*=ik;G.stats.intact++;floatT(G.ship.x,G.ship.y-74,`ENTREGA INTACTA ×${String(ik).replace('.',',')}`,'#9ff6ff')}G.tripCracks=0;credit(g,'cabo');const v=gVal(g);if(nh)G.stats.trips.push(v);if(nh)floatT(G.ship.x,G.ship.y-30,gTxt(g)||'entregue','#22e6ff');
  sfx(rare?'entrega_rara':'entrega')||snd(rare?990:740,.18,'triangle',.06,300);return g}
 function anchor(){if(mode!=='play'||!G||!G.inDock||G.ship.dead)return;const s=G.ship;if(Math.hypot(s.vx,s.vy)>S.r.dockV){G.dockWarn=G.t;btnNo('bDock','Rápido demais: freie para ancorar','dockfast');return}
- s.vx=s.vy=0;s.fuel=G.P.fuelMax;G.shield=G.shieldMax;G.insure=G.P.ins;if(G.hooked.length)deliver();G.lastTrip=G.trip;G.trip={};G.stats.anchors++;M.n=(M.n||0)+1;saveM();saveBT();sfx('ancora')||snd(440,.1,'triangle',.04,160);buzz(15);
+ s.vx=s.vy=0;s.fuel=G.P.fuelMax;G.shield=G.shieldMax;G.insure=G.P.ins;roboFix();if(G.hooked.length)deliver();G.lastTrip=G.trip;G.trip={};G.stats.anchors++;M.n=(M.n||0)+1;saveM();saveBT();sfx('ancora')||snd(440,.1,'triangle',.04,160);buzz(15);
  if(G.boxQ>0)openBox();else openDock()}
