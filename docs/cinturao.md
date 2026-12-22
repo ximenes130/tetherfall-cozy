@@ -33,6 +33,7 @@ Quatro moedas além dos créditos, todas persistentes em `M`:
 | Gelo, Irídio, Cristal | toneladas no estoque |
 | Destroço de pirata | créditos e sucata |
 | Contêiner | prêmios (créditos, minérios, sucata, nível de Oficina) |
+| Encomenda da doca | créditos, pagos com gelo, irídio ou cristal do estoque |
 
 Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 
@@ -45,6 +46,16 @@ Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 | Pintura | créditos e cristal |
 | Posto | 300 + 200 por trecho em créditos, gelo e irídio |
 | Reparo | créditos por ponto de casco (`repair`) |
+
+### Encomendas
+
+Pedidos de minério em cada doca e posto, mostrados no menu da doca (flag `enc`, código em `js/mundo/encomendas.js`). Transformam o estoque em créditos, sem prazo.
+
+- **Vagas**: `encN` (3) por doca. A doca é identificada pelo trecho (`regI(d.x)`), um por trecho. Estado em `BT.enc[trecho]`: pedidos cumpridos por vaga (`n`) e quando cada vaga reabre (`t`).
+- **Pedido**: `GEN.mkRng(semente+'|enc'+trecho+','+vaga+','+n)`. Minério por peso: gelo 1, irídio 0,35 + 0,15 × trecho, cristal 0,12 × trecho (nunca no trecho 1). Toneladas: `(90 + 60 × trecho) × 0,7 a 1,3 ÷ preço do minério`, mínimo 2 t, múltiplo de 5 acima de 20 t.
+- **Pagamento**: toneladas × preço do minério × `encK` (1,5), em créditos. Ex.: 40 t de gelo valem 180 cr (4,5 cr/t, contra 1 cr/t da rocha).
+- **Espera**: cumprida, a vaga fica vazia por `encCd` s (180) de tempo de cinturão (`BT.st.t`, que só anda em voo); ancorar e sair não renova o pedido.
+- O ganho conta na origem `encomenda` e o minério, no gasto `encomenda`. Não entra na viagem (`G.trip`) nem no anúncio de dobrar a viagem.
 
 ## Oficina
 
@@ -138,4 +149,4 @@ O perigo é opcional e paga melhor: trecho com piratas tem `rich` maior (mais ir
 
 ## Telemetria
 
-`BT.st` guarda tempo por trecho, ganho total, ganho por origem (`o`: `cabo`, `arremesso`, `nano`, `capsula`, `trator`, `rota`, `anuncio`, `outro`), toneladas da rota comercial por trecho (`rt`) e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`). Aparece em Ajustes (com ganho por hora por origem), na tela final e no CSV.
+`BT.st` guarda tempo por trecho, ganho total, ganho por origem (`o`: `cabo`, `arremesso`, `nano`, `capsula`, `trator`, `rota`, `encomenda`, `anuncio`, `outro`), toneladas da rota comercial por trecho (`rt`) e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`, `encomenda`). Aparece em Ajustes (com ganho por hora por origem), na tela final e no CSV.

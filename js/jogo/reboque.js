@@ -16,8 +16,8 @@ function hook(){if(mode!=='play'||G.ship.dead)return;if(G.hooked.length>=G.P.slo
  b.hk=true;G.hooked.push(b);G.flags.hooked=true;sfx('gancho_extra')||snd(520,.07,'triangle',.05,200);buzz(15)}
 function release(){if(!G.hooked.length)return;const s=G.ship;for(const h of G.hooked){h.hk=false;h.reel=0;if(S.f.throw||S.f.kin){const rvx=h.vx-s.vx,rvy=h.vy-s.vy;h.vx+=rvx*.25;h.vy+=rvy*.25;if(Math.hypot(h.vx,h.vy)>90){h.thrown=4;h.tx0=h.x;h.ty0=h.y}}}G.hooked=[];sfx('soltar')||snd(300,.08,'triangle',.04,-120)}
 function kinetic(b,spd){return spd*b.m/320*S.r.kinK}
-/* soma o ganho no save, na viagem atual (menos a rota comercial, que não é da viagem) e na origem (src: cabo, arremesso, nano, capsula, trator, rota) */
-function credit(g,src){src=src||'outro';gGive(g);if(src!=='rota')gAdd(G.trip,g);if(BT){gAdd(BT.st.g,g);const o=BT.st.o||(BT.st.o={});gAdd(o[src]||(o[src]={}),g)}}
+/* soma o ganho no save, na viagem atual (menos rota comercial e encomenda, que não são da viagem) e na origem (src: cabo, arremesso, nano, capsula, trator, rota, encomenda) */
+function credit(g,src){src=src||'outro';gGive(g);if(src!=='rota'&&src!=='encomenda'&&G)gAdd(G.trip,g);if(BT){gAdd(BT.st.g,g);const o=BT.st.o||(BT.st.o={});gAdd(o[src]||(o[src]={}),g)}}
 function throwDeliver(b){if(b.mat==='cry')G.stats.cryD++;if(b.mat==='iri')G.stats.iriD++;const dist=Math.hypot(b.x-b.tx0,b.y-b.ty0),bon=Math.min(S.r.thrCap,Math.floor(dist/500)*S.r.thrB)/100,g=gAdd({},gainOf(b),1+bon);
  if(b.mat==='box'){G.boxQ++;G.stats.boxes++}if(b.mat==='wreck')G.stats.wrecks++;
  credit(g,'arremesso');G.stats.throwDel++;G.stats.throwDist+=dist;removeBody(b);burst(C.dock.x,C.dock.y,26,'#22e6ff',200,.8,3);

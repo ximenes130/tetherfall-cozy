@@ -71,6 +71,36 @@ test('árvore: instalar paga créditos e o material da peça', async ({ page }) 
   expect(r.iri).toBe(9999 - 6);
 });
 
+test('encomenda da doca: troca minério do estoque por créditos e fecha a vaga', async ({ page }) => {
+  const errors = await boot(page);
+  await startGame(page);
+  await rich(page);
+  await toDock(page);
+  const e = await page.evaluate(() => TF.encOf(0)[0]);
+  expect(['ice', 'iri', 'cry']).toContain(e.m);
+  expect(e.q).toBeGreaterThan(0);
+  expect(e.cr).toBeGreaterThan(0);
+  expect(await page.evaluate(() => JSON.stringify(TF.encGen(0, 0, 0)) === JSON.stringify(TF.encGen(0, 0, 0)))).toBe(true);
+  const before = await page.evaluate(m => ({ cr: TF.M.cr, q: TF.M.inv[m], trip: JSON.stringify(TF.G.trip) }), e.m);
+  await page.click('#dkEnc [data-v="0"]');
+  const r = await page.evaluate(m => ({ cr: TF.M.cr, q: TF.M.inv[m], trip: JSON.stringify(TF.G.trip), w: TF.encOf(0)[0].w, o: TF.BT.st.o.encomenda }), e.m);
+  expect(r.cr).toBe(before.cr + e.cr);
+  expect(r.q).toBe(before.q - e.q);
+  expect(r.trip).toBe(before.trip);
+  expect(r.w).toBeGreaterThan(0);
+  expect(r.o.cr).toBe(e.cr);
+  await expect(page.locator('#dkEnc .enr.off')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('encomenda sem estoque: nada muda', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  await toDock(page);
+  const r = await page.evaluate(() => { Object.assign(TF.M.inv, { ice: 0, iri: 0, cry: 0 }); const cr = TF.M.cr; return { ok: TF.encDo(0, 0), d: TF.M.cr - cr, w: TF.encOf(0)[0].w }; });
+  expect(r).toEqual({ ok: null, d: 0, w: undefined });
+});
+
 test('progresso persiste ao recarregar a página', async ({ page }) => {
   await boot(page);
   await startGame(page);

@@ -106,6 +106,15 @@ O Fluxo ligava sozinho na quebra seguinte à barra cheia e deixava o tempo a 60%
 - **Câmera lenta saiu do Fluxo básico** e virou uma das duas escolhas finais do ramo (Tempo lento ou Sobrecarga).
 - **Ramo próprio por nave**, com 4 peças (6 níveis) antes da escolha. Recusado: ramo global como a Doca 7.
 
+## Encomendas da doca (2026-12-22)
+
+Só rocha e destroço pagavam créditos, e quem minerava gelo, irídio e cristal ficava sem crédito para níveis, peças e postos. Decisão do Luiz: **encomendas** em cada doca e posto.
+
+- **Pedido em vez de venda livre**: um mercado aberto transformaria todo minério em créditos e apagaria o papel de cada um. A encomenda limita o volume (3 vagas e espera de 3 min de voo por vaga), dá um objetivo leve e um motivo para visitar os postos.
+- **Sem prazo**: o pedido fica até o jogador cumprir, como pede o cozy. A espera conta só o tempo de voo, para ancorar e sair não renovar pedidos.
+- **Pelo estoque, não pela carga**: o minério já entregue fica guardado e o jogador decide quando trocar.
+- Recusados, por ora: frete automático em toda entrega e mercado com preço por posto.
+
 ## Cenário
 
 - Bioma é **só visual**.

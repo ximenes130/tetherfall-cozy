@@ -37,7 +37,7 @@ Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js
 
 ## Arquitetura
 
-`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 54 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
+`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 55 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
 
 Onde está cada coisa (ordem de carga):
 
@@ -61,6 +61,7 @@ Onde está cada coisa (ordem de carga):
 | `js/mundo/cinturao.js` | save do mundo (`BT`, `loadBT`, `saveBT`, `dropBT`), trechos (`regAt`, `mkRegion`, `regSync`), riqueza (`richD`), progresso (`regPct`, `beltPct`), `nearDock` |
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chBox` (contêiner previsto), `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
+| `js/mundo/encomendas.js` | encomendas da doca e dos postos: pedidos pela semente (`encGen`), vagas (`encOf`), entrega do estoque por créditos (`encDo`) |
 | `js/jogo/efeitos.js` | bipe sintetizado (`snd`, reserva dos WAV), vibração, `toast`, partículas |
 | `js/jogo/audio.js` | áudio em arquivo (`AUD`): `sfx`, trilha por bioma e perigo (`musWant`, `musSync`), carga sob demanda, `initAudio` |
 | `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit` (com a origem do ganho), `deliver`, `anchor` |

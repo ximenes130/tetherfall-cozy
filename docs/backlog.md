@@ -35,6 +35,8 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [ ] Mapa: cartão-postal do trecho (`postcard`) ao tocar no cartão; tocar no mapa para marcar destino com seta no HUD.
 - [x] ~~Viagem rápida também a partir do espaço~~: substituída pela Rota comercial da Oficina (ver `docs/decisoes.md`).
 - [ ] **Balancear a coleta** com a telemetria por origem: custo e força de porão, drones, trator, cápsula e rota comercial; conferir se a rota não substitui o jogador.
+- [ ] **Balancear as encomendas** com a telemetria (origem `encomenda`): prêmio `encK`, espera `encCd` e tamanho dos pedidos por trecho. Conferir se o crédito delas não deixa a rocha irrelevante.
+- [ ] Encomendas: mostrar no mapa quantos pedidos abertos cada posto tem.
 - [ ] **Valor por tonelada**: refinaria (rocha paga mais créditos), beneficiamento (+% de minério entregue), recuperação de peça partida.
 - [ ] Rota comercial offline, com teto de horas (hoje só com o jogo aberto).
 - [ ] Contêiner de trecho perigoso com prêmio melhor.

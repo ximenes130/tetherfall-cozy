@@ -4,6 +4,15 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Encomendas da doca
+
+Gelo, irídio e cristal passam a render créditos. Regras em `docs/cinturao.md`; motivos em `docs/decisoes.md`.
+
+- **Pedidos por doca e posto:** 3 vagas, cada uma com um pedido de minério do estoque (ex.: "40 t gelo → 180 cr"), sorteado pela semente. Cristal só a partir do trecho 2; pedidos maiores mais adiante.
+- **Sem prazo:** entregar paga créditos na hora (prêmio `encK` ×1,5 sobre o preço do minério). A vaga reabre com outro pedido depois de `encCd` s de voo (180).
+- **Configuração:** flag `enc`, parâmetros `encK`, `encCd` e `encN`. Telemetria: origem `encomenda` no ganho e categoria `encomenda` no gasto. O ganho não entra na viagem nem no anúncio de dobrar a viagem.
+- **Testes:** `tests/economia.spec.js` (entrega paga e fecha a vaga; sem estoque, nada muda).
+
 ### Oficina mais funda
 
 Ramos com mais passos e uma meta no fim de cada um. Regras em `docs/cinturao.md`; motivos em `docs/decisoes.md`.
