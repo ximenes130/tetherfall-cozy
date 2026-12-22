@@ -121,6 +121,10 @@ export const SFX = {
   meteoro: r => mix([0, baque(r, 90, 10)], [0, estalos(r, 6, 0.2, 1800), 0.5]),
   meteorito: r => seq(['E5', 'A5'], 0.06, f => sino(f, 0.1, 0.5, { ratio: 3.5, I: 1.2, tail: 0.6 })),
   trecho_novo: r => sweep(pad(['C4', 'G4', 'A4', 'E5'].map(H), 0.8, 0.8, { a: 0.3, rel: 0.8, lp: 5000 }), 'lp', t => 500 + 2500 * Math.min(1, t / 0.9), 1.2),
+  // Segredos: achado (sino subindo), armadilha (alerta grave) e a baliza falsa, de propósito desafinada (fora da pentatônica)
+  segredo: r => seq(['E5', 'A5', 'D6', 'G6'], 0.09, f => sino(f, 0.16, 0.6, { ratio: 3, I: 0.8, tail: 1 })),
+  armadilha: r => seq(['E4', 'C4', 'E4'], 0.16, (f, i) => vibra(f, i === 2 ? 0.3 : 0.14, 0.8, { rel: 0.25 })),
+  isca: r => mix(...[1.04, 0.95, 1.06].map((k, i) => [i * 0.15, vibra(H(['E5', 'G5', 'D5'][i]) * k, 0.12, 0.5, { rel: 0.1 })])),
   // Sorte e prêmios (as notas antigas eram A5 E6; E5 A5 C6 E6; C5 E5 G5 C6 E6 G6)
   sorte1: r => seq(['A5', 'E6'], 0.07, f => sino(f, 0.15, 0.6, { ratio: 4, I: 1, tail: 0.8 })),
   sorte2: r => seq(['E5', 'A5', 'C6', 'E6'], 0.07, f => sino(f, 0.18, 0.6, { ratio: 4, I: 1, tail: 0.9 })),

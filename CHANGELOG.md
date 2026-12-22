@@ -4,6 +4,41 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Exploração, fase 3: traços de trecho
+
+Todo trecho do 3 em diante ganha um traço, mais forte quanto mais longe. Regras em `docs/segredos.md`.
+
+- **Correnteza:** empurra a nave numa direção, longe das docas.
+- **Tempestade solar:** em pulsos, o minimapa e o radar saem do ar e as setas de pirata somem.
+- **Nebulosa espessa:** a visão encurta em volta da nave.
+- O traço aparece no mapa, no briefing e embaixo do minimapa.
+- **Configuração:** flags `tracos`, `trCorr`, `trSol`, `trNeb`; parâmetro `trK`.
+- **Testes:** `tests/tracos.spec.js`.
+
+### Exploração, fase 2: segredos
+
+Oito segredos espalhados pelo cinturão, mais numerosos nos trechos distantes, cada um com um sinal antes do gatilho. Regras em `docs/segredos.md`.
+
+- **Recompensas:** geodo (núcleo de cristal), constelação de boias (acender as quatro abre um contêiner), nave abandonada (sucata, créditos e uma carta), fonte termal (reabastece no espaço).
+- **Armadilhas:** contêiner falso (vira mina ao enganchar; solto a tempo, desarma e rende sucata), rocha instável (explode no cabo; quebrada no lugar, solta irídio), sinal de socorro falso (emboscada que paga em dobro), fenda (leva a um bloco não visitado, e parte da carga pode ficar). Nenhuma mexe no estoque, nos créditos ou nas peças.
+- **Carta:** mostra no mapa os segredos de outro trecho. Vem da nave abandonada e, às vezes, de contêiner.
+- **Diário:** o mapa mostra "segredos N de M" por trecho descoberto; achar todos paga um prêmio e põe o selo ★.
+- **Configuração:** flag `segredos`, uma por tipo, parâmetro `sgN`. Sons `segredo`, `armadilha` e `isca`. Telemetria: origem `segredo`, achados por tipo em `BT.st.sg`.
+- **Testes:** `tests/segredos.spec.js`.
+
+### Exploração, fase 1: escada de perigo e prêmio pela distância
+
+Ir longe fica mais difícil e paga mais. Regras em `docs/cinturao.md`; motivos em `docs/decisoes.md`.
+
+- **Escada de perigo:** o perigo de cada trecho (piratas + meteoros, 0 a 4) cresce com a distância e nunca cai; o sorteio só escolhe se o perigo vem de piratas ou de meteoros. Riqueza e chance de contêiner seguem o perigo. Piratas ganham 8% de vida e dano por trecho.
+- **Frete de fronteira:** entregar num posto do trecho N rende +6% × (N − 1) (trecho 8: +42%), creditado na origem `fronteira`.
+- **Contêiner de fronteira:** o contêiner lembra o trecho onde foi enganchado; cada trecho soma 1,5 ponto na chance de 5 prêmios e 3 na de 3.
+- **Descoberta:** a primeira entrada em cada trecho mostra "TRECHO N DESCOBERTO" e paga créditos, gelo, irídio e, do trecho 5 em diante, cristal (origem `descoberta`).
+- **Névoa no mapa:** trecho não explorado aparece como "???", só com o nível de perigo (e a riqueza, com a Varredura longa da Vespa). Mapa e briefing mostram "perigo N de 4" e quanto o posto do trecho paga a mais.
+- **Configuração:** flags `escada`, `fronteira`, `nevoa`; parâmetros `dzMax`, `dzK`, `frK`, `boxFr`, `dsc`.
+- **Save:** a escada vale em cinturão novo (`BT.dz`); o cinturão salvo segue com o sorteio antigo. Trechos já visitados contam como descobertos.
+- **Testes:** `tests/exploracao.spec.js`.
+
 ### Robôs de reparo
 
 - **Doca 7:** melhoria nova, Robôs de reparo (3 níveis, créditos e sucata). Ao ancorar em doca ou posto, consertam de graça 40% e 80% do casco que falta; no nível 3, tudo.

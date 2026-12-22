@@ -14,7 +14,7 @@ function cdSync(){const n=G.P.cdN||0;if(G.cd.length===n)return;for(const d of G.
 function stepCD(dt,s,P,B){const n=G.cd.length;if(!n)return;const cap=binCap();let res=0;for(const d of G.cd)if(d.b)res+=d.b.m;
  for(let i=0;i<n;i++){const d=G.cd[i];
   if(d.b&&(s.dead||d.b.hk||d.b.thrown>0||!B.includes(d.b)||(d.st===1&&Math.hypot(d.b.x-s.x,d.b.y-s.y)>900))){res-=d.b.m;d.b.cdR=0;d.b=null;d.st=0}
-  if(d.st===0&&!s.dead){let best=null,bd=420;for(const b of B){if(b.hk||b.cdR||b.mat==='box'||b.thrown>0||b.m>P.cdM||G.binT+res+b.m>cap)continue;const q=Math.hypot(b.x-s.x,b.y-s.y);if(q<bd){bd=q;best=b}}
+  if(d.st===0&&!s.dead){let best=null,bd=420;for(const b of B){if(b.hk||b.cdR||b.sg||b.mat==='box'||b.thrown>0||b.m>P.cdM||G.binT+res+b.m>cap)continue;const q=Math.hypot(b.x-s.x,b.y-s.y);if(q<bd){bd=q;best=b}}
    if(best){best.cdR=1;d.b=best;d.st=1;res+=best.m}}
   let tx,ty,sp;if(d.st===1){tx=d.b.x;ty=d.b.y;sp=300}else if(d.st===2){tx=s.x;ty=s.y;sp=Math.max(280,Math.hypot(s.vx,s.vy)+140)}else{const p=cdPos(i,n);d.x+=(p[0]-d.x)*Math.min(1,dt*6);d.y+=(p[1]-d.y)*Math.min(1,dt*6);continue}
   const dx=tx-d.x,dy=ty-d.y,q=Math.hypot(dx,dy)||1,mv=Math.min(q,sp*dt);d.x+=dx/q*mv;d.y+=dy/q*mv;
@@ -26,14 +26,14 @@ function stepCD(dt,s,P,B){const n=G.cd.length;if(!n)return;const cap=binCap();le
    Peça solta em movimento (arremessada) também entra, menos a que já vai acertar a doca, que fica com a entrega do arremesso. Peça pesada demais avisa uma vez.
    A velocidade é guiada rumo ao centro (a lateral some em ~0,25 s), sem órbita. Só nos blocos carregados, isto é, perto da nave */
 function stepTrator(dt,s,P,B){if(!P.trat)return;const dk=C.dock,R=dk.r+TRR[P.trat],mm=TRM[P.trat],v=S.r.tratV,k=Math.min(1,dt*4),L=[];
- for(const b of B){if(b.hk||!b.rev||b.cdR)continue;const d=Math.hypot(dk.x-b.x,dk.y-b.y),th=b.thrown>0;if(d>R+b.cr)continue;
+ for(const b of B){if(b.hk||!b.rev||b.cdR||b.sg)continue;const d=Math.hypot(dk.x-b.x,dk.y-b.y),th=b.thrown>0;if(d>R+b.cr)continue;
   if(th&&distSeg(dk.x,dk.y,[b.x,b.y],[b.x+b.vx*1.6,b.y+b.vy*1.6])<dk.r)continue;
   if(b.m>mm){if(!b.trw&&!th){b.trw=1;floatT(b.x,b.y-b.R-6,`${b.m|0} t: pesada para o raio trator`,'#ffb000')}continue}
   L.push([b,d-(G.t-(b.trk||-9)<.1?1e5:0)])}
  L.sort((a,c)=>a[1]-c[1]);
  for(const[b]of L.slice(0,TRN[P.trat])){const dx=dk.x-b.x,dy=dk.y-b.y,d=Math.hypot(dx,dy)||1;
   b.trk=G.t;b.thrown=0;b.vx+=(dx/d*v-b.vx)*k;b.vy+=(dy/d*v-b.vy)*k;
-  if(d<dk.r*.6){if(b.mat==='box'){G.boxQ++;G.stats.boxes++;feedP('Contêiner na doca: ancore para abrir','#ffd166')}else{const g=gainOf(b);credit(g,'trator');feedP(`Raio trator: ${gTxt(g)||'entregue'}`,'#9ff6ff','trator')}
+  if(d<dk.r*.6){if(b.mat==='box'){boxIn(b);feedP('Contêiner na doca: ancore para abrir','#ffd166')}else{const g=gainOf(b);credit(g,'trator');feedP(`Raio trator: ${gTxt(g)||'entregue'}`,'#9ff6ff','trator')}
    burst(b.x,b.y,10,'#9ff6ff',120,.4,2);removeBody(b);G.stats.trat=(G.stats.trat||0)+1}}}
 /* trechos da rota comercial: do 2º em diante, um por nível comprado */
 function rotaTr(){if(!S.f.colRota||!BT)return[];const n=Math.min(ofLv('rota'),regN()-1),r=[];for(let i=1;i<=n;i++)r.push(i);return r}
@@ -41,7 +41,7 @@ function rotaTr(){if(!S.f.colRota||!BT)return[];const n=Math.min(ofLv('rota'),re
 function stepRota(dt){const tr=rotaTr();if(!tr.length)return;G.rotaT+=dt;if(G.rotaT<S.r.rotaCd)return;G.rotaT=0;
  for(const i of tr){const g={};let left=S.r.rotaT,tot=0;
   for(const k in BT.ch){if(left<1)break;if(CHL[k]||Math.floor(+k.split(',')[0]/BT.rw)!==i)continue;const L=BT.ch[k];if(!L.some(o=>o.r&&o.m!=='box'))continue;
-   const U=L.map(chUnpack),pk=U.map((b,j)=>[b,j]).filter(([b])=>b.rev&&b.mat!=='box').sort((a,b)=>a[0].m-b[0].m),rm=new Set();
+   const U=L.map(chUnpack),pk=U.map((b,j)=>[b,j]).filter(([b])=>b.rev&&b.mat!=='box'&&!b.sg).sort((a,b)=>a[0].m-b[0].m),rm=new Set();
    for(const[b,j]of pk){if(b.m>left)break;left-=b.m;tot+=b.m;gAdd(g,gainOf(b));rm.add(j)}
    if(rm.size){BT.ch[k]=L.filter((_,j)=>!rm.has(j));BT.p[k]=chProg(k,chMassOf(U.filter((_,j)=>!rm.has(j))))}}
   if(tot>0){credit(g,'rota');const rt=BT.st.rt||(BT.st.rt={});rt[i]=(rt[i]||0)+tot;feedP(`Rota comercial · Trecho ${i+1}: ${gTxt(g)}`,'#b8ffcf','rota'+i)}}}

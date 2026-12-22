@@ -37,7 +37,7 @@ Não há build: o `index.html` carrega os estilos de `css/` e os arquivos de `js
 
 ## Arquitetura
 
-`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 55 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
+`index.html` tem só o HTML das telas e carrega 5 arquivos de `css/` e 58 de `js/`, um assunto por arquivo. São **scripts clássicos** (sem `import`): as declarações de topo de todos os arquivos dividem o escopo global, e a ordem dos `<script>` no `index.html` é a ordem de execução. Three.js r128 fica em `vendor/`. Fontes do Google Fonts (Chakra Petch, Pixelify Sans e Fredoka, esta só na abertura).
 
 Onde está cada coisa (ordem de carga):
 
@@ -48,6 +48,7 @@ Onde está cada coisa (ordem de carga):
 | `js/nucleo/config.js` | `$`, canvas, `C`, `MATS`, flags e parâmetros (`DEF_F`, `DEF_R`, `S`, `FLAGS`, `PARS`) |
 | `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
 | `js/dados/oficina.js` | Doca 7, o ramo global da Oficina (`OF`, `DOCA`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`): radar, sonda, seguro, raio trator e rota comercial |
+| `js/dados/segredos.js` | tipos de segredo (`SEG`): onde aparecem, peso, flag e texto do diário |
 | `js/dados/pecas.js` | peças da nave usadas por várias classes (`PEC`: reboque, casco, motor, prospecção), a cópia por classe com níveis e encaixes (`pc`, `pLvs`), evoluções de peça com mais de 3 níveis (`pcs`, `ev`), peças de ponta (`pt`) e o ramo Fluxo (`FLX`) |
 | `js/dados/naves.js` | árvore de cada nave (`kit`: Ferramenta própria, Fluxo, Reboque, Casco, Motor, Prospecção e Doca 7), as 6 naves (`SHIPS`) |
 | `js/dados/audio.js` | faixas da trilha (`MUS`, biomas `MUSB`, perigo `MUSP`) e efeitos (`SFXL`: ganho, vozes, variação, abaixa a música) |
@@ -58,10 +59,12 @@ Onde está cada coisa (ordem de carga):
 | `js/hud/icones.js` | ícones SVG (`svgIc`, `ICIMG`) |
 | `js/jogo/geometria.js` | polígonos, corpos (`rockPoly`, `mkBody`), materiais (`matW`, `pickMat`), `crackK`, `value` |
 | `js/jogo/estado.js` | `G`, `mode`, `shipP` (atributos sem mexer no jogo), `rebuildShip` (base, nível, peças, Doca 7), `startWorld` (retoma o cinturão), `spawnBox` |
-| `js/mundo/cinturao.js` | save do mundo (`BT`, `loadBT`, `saveBT`, `dropBT`), trechos (`regAt`, `mkRegion`, `regSync`), riqueza (`richD`), progresso (`regPct`, `beltPct`), `nearDock` |
+| `js/mundo/cinturao.js` | save do mundo (`BT`, `loadBT`, `saveBT`, `dropBT`), trechos (`regAt`, `mkRegion` com a escada de perigo, `regSync`), descoberta (`regFind`), riqueza (`richD`), progresso (`regPct`, `beltPct`), `nearDock` |
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chBox` (contêiner previsto), `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
 | `js/mundo/encomendas.js` | encomendas da doca e dos postos: pedidos pela semente (`encGen`), vagas (`encOf`), entrega do estoque por créditos (`encDo`) |
+| `js/mundo/segredos.js` | segredos por trecho (`sgGen`, `sgOf`), corpos nos blocos (`sgAdd`), gatilhos (`sgHook`, `sgRelease`, `sgBreak`, `sgIn`, `stepSecrets`), carta e diário, desenho (`drawSecrets`, `sgDrawBody`) |
+| `js/mundo/tracos.js` | traços de trecho (`TRC`, `trOf`, `trAt`): correnteza e tempestade solar (`stepTraits`), névoa e estática (`drawTraits`, `drawTraitHud`) |
 | `js/jogo/efeitos.js` | bipe sintetizado (`snd`, reserva dos WAV), vibração, `toast`, partículas |
 | `js/jogo/audio.js` | áudio em arquivo (`AUD`): `sfx`, trilha por bioma e perigo (`musWant`, `musSync`), carga sob demanda, `initAudio` |
 | `js/jogo/reboque.js` | cabo e doca: `hook`, `release`, `crack`, `crackSplit`, `hurt`, `credit` (com a origem do ganho), `deliver`, `anchor` |
@@ -71,7 +74,7 @@ Onde está cada coisa (ordem de carga):
 | `js/jogo/sorte.js` | efeitos de sorte, contêineres (`openBox`, prêmios em créditos, minérios e Oficina) |
 | `js/jogo/socorro.js` | morte e socorro (grátis por padrão, a carga fica no espaço), reparo |
 | `js/jogo/entrada.js` | toque, teclado e mouse (`inp`, `readInput`, mira assistida) |
-| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepCollect`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
+| `js/jogo/simulacao.js` | `step(dt)` em etapas: `stepShip`, `stepBodies`, `stepContact`, `stepDock`, `stepCollect`, `stepSecrets`, `stepTraits`, `stepShots`, `stepPirates`, `stepEnemyFire`, `stepMeteors`, `stepWorld`; `fx` |
 | `js/telas/fluxo.js` | `show`, `setMode`, início (`playGame`, `newBelt`), menu da doca (`openDock`) |
 | `js/telas/arvore.js` | Oficina: ramos da nave e Doca 7 (`openTree`, `paintTree`, antes e depois em `ndVals`, compra) |
 | `js/telas/config.js` | ajuda e tela de configurações |
@@ -96,7 +99,7 @@ Onde está cada coisa (ordem de carga):
 | `js/cenario/astros.js` | astros (`mkAP`, `astroPaint`, `astroSet`) |
 | `js/cenario/estruturas.js` | estruturas distantes, fundo em cache (`scBG`) |
 | `js/cenario/cena.js` | `drawBG`, `drawScene` (paralaxe por trecho), eventos e partículas de ambiente, cartões-postais |
-| `js/render/render.js` | `render()` em camadas: `drawField`, `drawBodies`, `drawTether`, `drawHostiles`, `drawPlayer`, `drawEffects`, `drawHudTop`, `drawMinimap`, `drawTouch`, `syncHud` |
+| `js/render/render.js` | `render()` em camadas: `drawField`, `drawSecrets`, `drawBodies`, `drawTether`, `drawHostiles`, `drawPlayer`, `drawEffects`, `drawTraits`, `drawHudTop`, `drawMinimap`, `drawTraitHud`, `drawTouch`, `syncHud` |
 | `js/main.js` | layout, `resize`, laço `frame` (temporizadores em `tickTimers`), `window.TF`, chamada dos `init*()`, início |
 
 CSS, carregado nesta ordem: `css/base.css` (elementos e botões genéricos), `css/hud.css` (controles de toque, doca, toast, briefing), `css/telas.css` (início, ajuda, doca, Oficina, mapa, anúncios, configurações, carteira e custos, animações de sorte), `css/hangar.css` (hangar, pinturas), `css/arvore.css` (Oficina e árvore de módulos, contêiner).
@@ -140,7 +143,8 @@ Detalhes em `docs/arquitetura.md`. Regras de jogo em `docs/cinturao.md` e `docs/
 ## Documentos
 
 - `docs/arquitetura.md`: módulos e fluxo de dados.
-- `docs/cinturao.md`: mundo, blocos, trechos, economia, Oficina, postos, perigo e telemetria.
+- `docs/cinturao.md`: mundo, blocos, trechos, economia, Oficina, postos, exploração, perigo e telemetria.
+- `docs/segredos.md`: segredos (recompensas e armadilhas), traços de trecho e ferramentas de descoberta.
 - `docs/identidade-visual.md`: 3D, naves, pinturas, hangar, biomas e astros.
 - `docs/audio.md`: trilha lo-fi, efeitos, gerador procedural e comportamento da música no jogo.
 - `docs/decisoes.md`: decisões tomadas e o motivo.

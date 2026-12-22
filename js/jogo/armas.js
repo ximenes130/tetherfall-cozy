@@ -53,7 +53,7 @@ function fire0(ax,ay){const s=G.ship,P=G.P,nx=s.x+ax*16,ny=s.y+ay*16,v=P.harp?C.
 function shatter(b,crit){const P=G.P,clean=G.missSince===0&&!G.ship.touch;G.missSince=0;
  if(G.fluxT<=0&&clean)G.flux=Math.min(P.fluxN,G.flux+1);
  G.stats.breaks++;if(clean)G.stats.clean++;
- removeBody(b);burst(b.x,b.y,18,b.rev?MATS[b.mat].c:'#8a8178',150,.7,3);
+ removeBody(b);burst(b.x,b.y,18,b.rev?MATS[b.mat].c:'#8a8178',150,.7,3);if(b.sg)sgBreak(b);
  let d=richD(b.x,b.y),total=b.m*rnd(.75,.9),maxN=Math.min(6,2+Math.floor(b.m/35));
  let n=b.m<8?0:2+Math.floor(Math.random()*(maxN-1));
  const vt=Math.max(0,Math.min(1,(d-500)/3800)),vein=S.f.vein&&!b.rev&&b.m>=15&&Math.random()<(S.r.veinBase+S.r.veinFar*vt)/100*(1+SORTE()/100)*(1+(G.cutN?P.veinB:0));

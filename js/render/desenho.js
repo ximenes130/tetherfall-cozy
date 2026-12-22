@@ -19,7 +19,7 @@ function drawRadar(s,d){const r=RAD.r=Math.max(36,Math.min(48,H*.12)),cx=RAD.x=W
  if(dd>=r-4){const a=Math.atan2(ddy,ddx);ctx.save();ctx.translate(cx+Math.cos(a)*(r-6),cy+Math.sin(a)*(r-6));ctx.rotate(a);ctx.fillStyle='#22e6ff';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore()}
  ctx.save();ctx.translate(cx,cy);ctx.rotate(s.ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-4,3.5);ctx.lineTo(-4,-3.5);ctx.closePath();ctx.fill();ctx.restore();
  const rg=regAt(s.x),w=matW(richD(s.x,s.y),false);ctx.textAlign='right';ctx.font='700 11px "Chakra Petch",sans-serif';ctx.fillStyle=rg.rich===2?'#ff5fd2':rg.rich?'#c3a6ff':'#a199bd';ctx.fillText(`Trecho ${rg.i+1} · Ir ${Math.round(w[2])}% · Cr ${Math.round(w[3])}%`,cx-r-8,cy-4);
- ctx.font='600 10px "Chakra Petch",sans-serif';ctx.fillStyle=rg.per?'#ff5a4fcc':'#7fe08acc';ctx.fillText(PERN[rg.per],cx-r-8,cy+10);ctx.fillStyle='#a199bd99';ctx.fillText('toque no radar: arredores',cx-r-8,cy+23)}
+ ctx.font='600 10px "Chakra Petch",sans-serif';ctx.fillStyle=rg.per?'#ff5a4fcc':'#7fe08acc';ctx.fillText(PERN[rg.per]+trTxt(rg.i),cx-r-8,cy+10);ctx.fillStyle='#a199bd99';ctx.fillText('toque no radar: arredores',cx-r-8,cy+23)}
 let ATR=null;
 /* abertura: noite estrelada, doca acesa e a nave rebocando gelo sem pressa (posições em fração da tela) */
 function atrBz(a,b,c,d,u){const v=1-u,A=v*v*v,B=3*v*v*u,C=3*v*u*u,D=u*u*u;return[A*a[0]+B*b[0]+C*c[0]+D*d[0],A*a[1]+B*b[1]+C*c[1]+D*d[1]]}

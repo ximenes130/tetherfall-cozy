@@ -3,7 +3,7 @@
 //   stepMeteors, fx
 function step(dt,I){const s=G.ship,P=G.P,B=G.bodies;G.t+=dt;G.dtL=dt;s.touch=false;s.thr=0;s.brk=false;
  if(s.dead>0){s.dead-=dt;if(s.dead<=0)Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:P.fuelMax,hull:Math.round(P.hullMax*.4),dead:0})}
- stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepCollect(dt,s,P,B);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
+ stepShip(dt,I,s,P,B);stepBodies(dt,P,B);stepContact(dt,s,P,B);stepDock(dt,s,P);stepCollect(dt,s,P,B);stepSecrets(dt,s);stepTraits(dt,s);stepShots(dt,I,s,P,B);stepPirates(dt,s,P);stepEnemyFire(dt,s,P,B);stepMeteors(dt,s,B);stepWorld(dt)}
 // Nave: propulsão, freio, gravidade, limites do mapa e tração do cabo.
 function stepShip(dt,I,s,P,B){
  const cm=cargoM();
@@ -40,7 +40,7 @@ function stepContact(dt,s,P,B){
   const vn=(b.vx-s.vx)*nx+(b.vy-s.vy)*ny;if(vn<0){const im=1/C.shipM+1/b.m,jj=-1.4*vn/im,svx=s.vx,svy=s.vy;s.vx-=jj*nx/C.shipM;s.vy-=jj*ny/C.shipM;b.vx+=jj*nx/b.m;b.vy+=jj*ny/b.m;
    const front=P.ram&&(Math.cos(s.ang)*nx+Math.sin(s.ang)*ny)>=Math.cos(P.prowA);
    if(front&&!b.hk){if(b.mat!=='box'&&-vn>P.ramMin)ram(b,-vn,svx,svy)}else if(!b.hk&&-vn>110){hurt((-vn-110)*.15);G.shake=Math.min(12,G.shake+(-vn-110)*.05);sfx('impacto')||snd(120,.1,'square',.05,-50);buzz(40)}}}
- if(P.magnet&&!s.dead){const mth=magM(P.magnet),mr=magR(P.magnet),acc=140+50*P.magnet;for(const b of B.slice()){if(b.hk||b.m>mth||b.mat==='box'||b.thrown>0)continue;if(G.binT+b.m>binCap()&&!nanoSend()){if((G.nanoFull||0)<G.t&&Math.hypot(s.x-b.x,s.y-b.y)<mr){G.nanoFull=G.t+4;floatT(s.x,s.y-36,'Compartimento dos nanorrobôs cheio: descarregue na doca','#7fd8ff')}continue}const dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy);if(d>mr)continue;b.mg=G.t;b.vx+=dx/d*acc*dt;b.vy+=dy/d*acc*dt;if(d<C.shipR+b.cr+4){b.rev=true;gAdd(G.bin,gainOf(b),1-S.r.nanoPen/100);G.binT+=b.m;floatT(b.x,b.y,'+nano','#7fd8ff');G.bodies.splice(G.bodies.indexOf(b),1);magCollect(b)}}}
+ if(P.magnet&&!s.dead){const mth=magM(P.magnet),mr=magR(P.magnet),acc=140+50*P.magnet;for(const b of B.slice()){if(b.hk||b.sg||b.m>mth||b.mat==='box'||b.thrown>0)continue;if(G.binT+b.m>binCap()&&!nanoSend()){if((G.nanoFull||0)<G.t&&Math.hypot(s.x-b.x,s.y-b.y)<mr){G.nanoFull=G.t+4;floatT(s.x,s.y-36,'Compartimento dos nanorrobôs cheio: descarregue na doca','#7fd8ff')}continue}const dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy);if(d>mr)continue;b.mg=G.t;b.vx+=dx/d*acc*dt;b.vy+=dy/d*acc*dt;if(d<C.shipR+b.cr+4){b.rev=true;gAdd(G.bin,gainOf(b),1-S.r.nanoPen/100);G.binT+=b.m;floatT(b.x,b.y,'+nano','#7fd8ff');G.bodies.splice(G.bodies.indexOf(b),1);magCollect(b)}}}
  if(!s.dead&&s.hull<=0)killShip();
 }
 // Doca: reabastecimento, entrega, descarga dos nanorrobôs e alerta de combustível.

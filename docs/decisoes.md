@@ -132,6 +132,20 @@ Pagar o casco a cada volta à doca cobrava imposto de quem só minera. Decisão 
 - **Ao ancorar, não em voo**: o conserto acontece onde o reparo já acontecia, e a nave não se cura no meio de um ataque.
 - **Compra única por nível**: o robô custa como as outras melhorias da Doca 7 (créditos e sucata); depois disso o conserto não cobra nada. Nível 3 conserta tudo e tira o reparo pago da rotina.
 
+## Exploração (2026-12-22)
+
+O perigo de cada trecho era sorteado (um trecho distante podia ser mais calmo que um próximo) e só a riqueza pagava a viagem longa. Decisões do Luiz:
+
+- **Escada garantida**: cada trecho é no mínimo tão perigoso quanto o anterior e o trecho 8 é sempre o mais difícil. O sorteio só escolhe o tipo de perigo (piratas ou meteoros). Recusado: tendência com variação (respiro).
+- **Mesmo tamanho**: 8 trechos de 40 × 4 blocos. Recusados: fronteira de trechos extras além do cinturão e cinturão mais longo.
+- **A distância paga**: frete maior nos postos distantes, contêiner melhor pelo trecho de origem e prêmio na primeira entrada de cada trecho. O frete pede posto, para a viagem longa virar base avançada e não só ida e volta.
+- **Névoa no mapa**: trecho não explorado mostra só o perigo, para a descoberta ter o que revelar.
+- **Armadilhas dos segredos**: de susto (emboscada, chuva, teleporte) ou de custo leve (tempo, combustível, casco, parte da carga presa). Nunca tiram estoque, créditos ou peças, e sempre têm sinal antes. Brainstorm em `docs/segredos.md`.
+- **Save**: a escada é gravada no cinturão ao criá-lo; o cinturão já salvo segue com o sorteio antigo, sem apagar nada.
+- **Segredos, primeiro corte** (plano aprovado): 8 tipos e a carta. Segredo não muda os blocos da semente: entra por cima, com sorteio próprio, e só em bloco gerado de novo.
+- **A confirmar** (escolhas da implementação): a coleta automática não pega corpo de segredo, para a descoberta ser do jogador; mina solta a tempo rende sucata, para prestar atenção ao sinal ser recompensado e não só poupado.
+- **A confirmar** (traços): o plano punha o traço só onde piratas e meteoros já estão no teto, o que com `dzMax` 4 só valeria no trecho 8. Ficou um traço em todo trecho do 3 em diante, com força crescente pela distância, sem mexer na escada.
+
 ## Cenário
 
 - Bioma é **só visual**.

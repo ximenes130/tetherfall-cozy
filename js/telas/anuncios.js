@@ -31,7 +31,8 @@ function paintAdTel(){const d=tD(),days=Object.values(T.days).filter(x=>x.v>0||x
 function beltTel(){if(!BT)return'<p class="note">Cinturão: sem dados nesta sessão.</p>';const st=BT.st,t=Object.values(st.t).reduce((a,b)=>a+b,0),k=3600/Math.max(t,60),ph={};gAdd(ph,st.g,k);
  const rt=Object.keys(st.t).sort((a,b)=>a-b).map(i=>`Trecho ${+i+1}: ${hms(st.t[i])}`).join(' · ')||'nenhum',sp=Object.keys(st.s).map(k=>`<tr><td>${k}</td><td>${gTxt(st.s[k],'')}</td></tr>`).join('');
  const og=st.o||{},oh=Object.keys(og).sort((a,b)=>gVal(og[b])-gVal(og[a])).map(o=>`<tr><td>${o}</td><td>${gTxt(gAdd({},og[o],k))||'nada'}</td><td>${fmt(Math.round(gVal(og[o])*k))}</td></tr>`).join(''),ro=Object.keys(st.rt||{}).map(i=>`Trecho ${+i+1}: ${fmt(Math.round(st.rt[i]))} t`).join(' · ');
- return`<p class="note">Cinturão: ${hms(t)} jogados · ${rt}. Ganho por hora: ${gTxt(ph)||'nada'}.${ro?` Rota comercial: ${ro}.`:''}</p><div class="telw"><table class="tel"><tr><th>Origem</th><th>Por hora</th><th>Valor/h</th></tr>${oh||'<tr><td colspan="3">nenhuma</td></tr>'}</table></div><div class="telw"><table class="tel"><tr><th>Gasto</th><th>Total</th></tr>${sp||'<tr><td colspan="2">nenhum</td></tr>'}</table></div>`}
+ const sg=Object.values(st.sg||{}).reduce((a,b)=>a+b,0);
+ return`<p class="note">Cinturão: ${hms(t)} jogados · ${rt}. Ganho por hora: ${gTxt(ph)||'nada'}.${ro?` Rota comercial: ${ro}.`:''}${sg?` Segredos achados: ${sg}.`:''}</p><div class="telw"><table class="tel"><tr><th>Origem</th><th>Por hora</th><th>Valor/h</th></tr>${oh||'<tr><td colspan="3">nenhuma</td></tr>'}</table></div><div class="telw"><table class="tel"><tr><th>Gasto</th><th>Total</th></tr>${sp||'<tr><td colspan="2">nenhum</td></tr>'}</table></div>`}
 let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 let sessOn=false;
 // Botões de anúncio e telemetria. Chamada por main.js.

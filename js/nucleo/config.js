@@ -8,9 +8,9 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 const C={WW:5200,WH:3600,dock:{x:380,y:1800,r:120},thrust:260,maxV:430,shotV:760,fuel:100,thrustCost:4,brakeCost:6,brakeDec:340,hull:100,shipR:14,shipM:100,hookR:110,slots:3,maxFrag:70,cap:150,crackV:90,fluxN:6,fluxDur:6,fluxMult:1.5,taxBase:400,taxG:1.32,turns:7,maxFail:3,repairCost:4,rerollBase:20};
 const MATS={rock:{n:'Rocha',p:1,c:'#c9bfb0',f:'#6e665c'},ice:{n:'Gelo',p:3,c:'#7fd8ff',f:'#2d5d75'},iri:{n:'Irídio',p:8,c:'#c3a6ff',f:'#4b3a75'},cry:{n:'Cristal',p:25,c:'#ff5fd2',f:'#6e2160'},wreck:{n:'Destroço',p:4,c:'#ffb070',f:'#4a3328'},box:{n:'Contêiner',p:0,c:'#ffd166',f:'#5a4614'}};
 const wSuc=b=>Math.floor(b.m/5*crackK(b));
-const DEF_F={hudShip:false,hudCargo:false,hudLuck:false,n3d:true,lowpoly:true,sector:true,scene:true,ambient:true,box:true,vein:true,crit:true,crackSplit:true,sorte:true,throw:true,kin:true,shieldc:true,cover:true,damp:true,ads:true,ad1:true,ad3:true,hangar:true,excl:true,ponta:true,colCarga:true,colEstab:true,colCaps:true,colRota:true,colDrone:true,colTrator:true,varre:true,sfxWav:true,musPerigo:true,musDuck:true,audPlay:true,intro:true,fluxo:true,enc:true,robos:true};
+const DEF_F={hudShip:false,hudCargo:false,hudLuck:false,n3d:true,lowpoly:true,sector:true,scene:true,ambient:true,box:true,vein:true,crit:true,crackSplit:true,sorte:true,throw:true,kin:true,shieldc:true,cover:true,damp:true,ads:true,ad1:true,ad3:true,hangar:true,excl:true,ponta:true,colCarga:true,colEstab:true,colCaps:true,colRota:true,colDrone:true,colTrator:true,varre:true,sfxWav:true,musPerigo:true,musDuck:true,audPlay:true,intro:true,fluxo:true,enc:true,robos:true,escada:true,fronteira:true,nevoa:true,segredos:true,sgGeodo:true,sgBoias:true,sgNave:true,sgCarta:true,sgFalso:true,sgTermal:true,sgInst:true,sgIsca:true,sgFenda:true,tracos:true,trCorr:true,trSol:true,trNeb:true};
 const FORCE_HANGAR=true;
-const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:1.5,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,matK:3,shRegen:4,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,capsLoss:30,capsCd:20,rotaCd:45,rotaT:60,tratV:240,robo:40,musVol:55,sfxVol:80,introT:2.2,fluxSlow:60,encK:1.5,encCd:180,encN:3};
+const DEF_R={r3q:1,beltW:40,beltH:4,regW:5,chN:23,chClr:10,drift:3,boxP:8,crackV:130,crackLoss:10,crackMax:4,p3:25,p5:5,veinBase:1,veinFar:3,crit:8,critMult:3,sorteK:1,dropP:1.5,dropCd:90,repair:1.5,towBase:0,towK:0,dockV:140,nanoPen:0,shGapMin:40,shGapMax:110,shDurMin:15,shDurMax:40,metAmb:2,nanoRate:15,nanoCapK:1,thrB:10,thrCap:50,kinK:1,dampK:50,intact:20,costK:1,treeK:1,matK:3,shRegen:4,adDur:15,adFail:0,adDay:20,ad1N:2,ad1Min:60,eCPMr:15,capsLoss:30,capsCd:20,rotaCd:45,rotaT:60,tratV:240,robo:40,musVol:55,sfxVol:80,introT:2.2,fluxSlow:60,encK:1.5,encCd:180,encN:3,dzMax:4,dzK:8,frK:6,boxFr:1.5,dsc:60,sgN:1.5,trK:1};
 const S={autoBrake:false,gravity:true,hitbox:false,sound:true,music:true,shakeOn:true,vib:true,f:{...DEF_F},r:{...DEF_R}};
 try{const sv=ldJ('tf_s',{});Object.assign(S,sv,{f:{...DEF_F,...(sv.f||{})},r:{...DEF_R,...(sv.r||{})}});if((sv.v||0)<2){S.r.dropP=DEF_R.dropP;S.r.dropCd=DEF_R.dropCd}if((sv.v||0)<3){S.r.nanoRate=DEF_R.nanoRate;S.r.nanoCapK=DEF_R.nanoCapK}if((sv.v||0)<4)S.r.nanoPen=DEF_R.nanoPen;if((sv.v||0)<6){S.r.towBase=DEF_R.towBase;S.r.towK=DEF_R.towK;S.r.treeK=DEF_R.treeK}if((sv.v||0)<8)S.r.repair=DEF_R.repair;for(const k in S.r)if(!(k in DEF_R))delete S.r[k];for(const k in S.f)if(!(k in DEF_F))delete S.f[k];delete S.turnDur;S.v=8}catch(e){}S.f.hangar=true;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,18 +43,35 @@ const FLAGS=[
   ['ponta','Oficina: peças de ponta no fim de cada ramo (nave nível 9 e 10)','m'],
   ['robos','Robôs de reparo da Doca 7: consertam o casco de graça ao ancorar','m'],
   ['enc','Encomendas da doca: pedidos de gelo, irídio e cristal do estoque, pagos em créditos','m'],
+  ['escada','Escada de perigo: cada trecho é no mínimo tão perigoso quanto o anterior (vale no próximo cinturão)','m'],
+  ['fronteira','Prêmio pela distância: frete maior nas docas distantes, contêiner melhor e prêmio de descoberta','m'],
+  ['nevoa','Névoa no mapa: trecho não explorado mostra só o nível de perigo','m'],
   ['colCarga','Oficina, ramo Reboque: porão, guincho e gancho extra','c'],
   ['colEstab','Estabilizador de carga: o peso atrapalha menos a aceleração','c'],
   ['colCaps','Cápsula do nano: compartimento cheio vai sozinho para a doca','c'],
   ['colRota','Rota comercial: drone cargueiro recolhe peças soltas nos trechos','c'],
   ['colDrone','Drone coletor: busca peças pequenas e põe no compartimento','c'],
   ['colTrator','Raio trator da doca: puxa e entrega peças soltas perto dela','c'],
+  ['segredos','Segredos: recompensas e armadilhas escondidas nos trechos (chave geral)','sg'],
+  ['sgGeodo','Geodo: rocha com brilho nas fendas e núcleo de cristal','sg'],
+  ['sgBoias','Constelação de boias: acender as quatro abre um contêiner','sg'],
+  ['sgNave','Nave abandonada: rebocar à doca rende sucata e uma carta','sg'],
+  ['sgCarta','Carta: revela no mapa os segredos de outro trecho (nave abandonada e contêiner)','sg'],
+  ['sgFalso','Contêiner falso: vira mina ao enganchar (armadilha)','sg'],
+  ['sgTermal','Fonte termal: reabastece no espaço','sg'],
+  ['sgInst','Rocha instável: explode se rebocada (armadilha)','sg'],
+  ['sgIsca','Sinal de socorro falso: emboscada pirata que paga em dobro (susto)','sg'],
+  ['sgFenda','Fenda: leva a um bloco não visitado; parte da carga pode ficar','sg'],
+  ['tracos','Traços de trecho: um por trecho a partir do 3, mais forte quanto mais longe (chave geral)','tr'],
+  ['trCorr','Correnteza: empurra a nave numa direção, longe das docas','tr'],
+  ['trSol','Tempestade solar: o minimapa e o radar saem do ar em pulsos','tr'],
+  ['trNeb','Nebulosa espessa: a visão encurta em volta da nave','tr'],
   ['sfxWav','Efeitos sonoros em WAV no lugar dos bipes sintetizados','au'],
   ['musPerigo','Faixas próprias para ataque pirata e chuva de meteoros (desligado: o bioma segue, abafado)','au'],
   ['musDuck','Música abafa na pausa','au'],
   ['audPlay','iPhone: som toca mesmo no modo silencioso (pausa a música de outros apps)','au']
 ];
-const FGH={hud:'HUD',v:'Identidade visual',h:'Mecânicas de habilidade',a:'Anúncios recompensados (simulação)',m:'Progressão',c:'Coleta (só vale depois de comprar)',au:'Áudio'};
+const FGH={hud:'HUD',v:'Identidade visual',h:'Mecânicas de habilidade',a:'Anúncios recompensados (simulação)',m:'Progressão',c:'Coleta (só vale depois de comprar)',sg:'Segredos',tr:'Traços de trecho',au:'Áudio'};
 const PARS=[
   ['r3q','Naves 3D: resolução da camada (fração da tela)',.5,1,.25,'n3d','Identidade visual'],
   ['introT','Abertura: duração da descida da câmera (s)',.5,5,.1,'intro'],
@@ -64,6 +81,13 @@ const PARS=[
   ['beltW','Comprimento do cinturão em blocos de 1.600 (vale no próximo cinturão)',10,80,5,null,'Cinturão'],
   ['beltH','Largura do cinturão em blocos (vale no próximo cinturão)',2,8,1,null],
   ['regW','Comprimento de cada trecho em blocos (vale no próximo cinturão)',2,10,1,null],
+  ['dzMax','Escada: perigo do último trecho (piratas + meteoros, 0 a 4; vale no próximo cinturão)',1,4,1,'escada'],
+  ['dzK','Escada: vida e dano dos piratas por trecho (%)',0,30,1,'escada'],
+  ['frK','Frete de fronteira: bônus da entrega por trecho da doca (%)',0,20,1,'fronteira'],
+  ['boxFr','Contêiner de fronteira: chance extra de 5 prêmios por trecho de origem (pontos %; 3 prêmios ganha o dobro)',0,5,.5,'fronteira'],
+  ['dsc','Prêmio de descoberta: créditos por trecho (mais gelo, irídio e cristal)',0,300,10,'fronteira'],
+  ['sgN','Segredos por trecho (+35% a cada trecho; vale nos trechos ainda não sorteados)',0,5,.5,'segredos'],
+  ['trK','Força dos traços de trecho (×)',0,3,.25,'tracos'],
   ['chN','Asteroides por bloco (blocos ainda não visitados)',6,50,1,null],
   ['chClr','Bloco conta como limpo com menos de (% da massa)',0,50,5,null],
   ['drift','Rochas soltas perdem velocidade (% por segundo)',0,50,1,null],
@@ -86,7 +110,7 @@ const PARS=[
   ['dockV','Velocidade máxima para ancorar',40,430,10,null],
   ['towBase','Reboque: taxa fixa (cr)',0,200,5,null],
   ['towK','Reboque: custo a cada 1.000 de distância da doca (cr)',0,200,5,null],
-  ['boxP','Chance de contêiner por bloco (%; ×2 e ×3 com perigo)',0,50,1,'box'],
+  ['boxP','Chance de contêiner por bloco (%; até ×3 nos trechos perigosos)',0,50,1,'box'],
   ['p3','Chance de 3 prêmios (%)',0,100,1,'box'],
   ['p5','Chance de 5 prêmios (%)',0,100,1,'box'],
   ['dropP','Drop de contêiner por pirata (%, Batedor; Caçador ×1,5, Fragata ×2,5, Couraçado ×8)',0,20,.25,'box'],

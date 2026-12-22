@@ -30,7 +30,13 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [x] ~~Ramos da nave mais magros~~: resolvido com as peças por nave (ver `docs/decisoes.md`, "Oficina pelo lugar da peça").
 - [ ] **Níveis por classe**: a tabela de `kit` em `js/dados/naves.js` é um primeiro chute; ajustar com o tempo de jogo de cada nave.
 - [ ] **Evoluções de módulo pela Oficina** (saíram com a loja da doca).
-- [ ] **Traços de trecho** vindos das cláusulas antigas: correnteza (deriva forte), campo minado, tempestade solar, gelo que não reabastece. Um traço por trecho, mostrado no mapa.
+- [x] **Exploração, fase 1**: escada de perigo, frete de fronteira, contêiner de fronteira, descoberta e névoa no mapa.
+- [x] **Exploração, fase 2: segredos** (8 tipos e a carta), regras em `docs/segredos.md`.
+- [ ] Segredos: pintura exclusiva da nave abandonada (precisa de pintura nova em `LIV`) e forma da nave sorteada pela semente (hoje muda a cada geração do bloco).
+- [x] **Exploração, fase 3: traços de trecho**: correnteza, tempestade solar e nebulosa espessa, um por trecho a partir do 3 (ver `docs/segredos.md`).
+- [ ] Traços que ficaram de fora: campo minado e gelo que não reabastece.
+- [ ] **Exploração, fase 4**: Detector de anomalias (Doca 7), Varredura longa nível 3 e o resto dos segredos.
+- [ ] **Balancear a exploração** com a telemetria (origens `fronteira` e `descoberta`, tempo por trecho): `dzK`, `frK`, `boxFr`, `dsc`.
 - [ ] **Novo cinturão com variação** (NG+): cinturão mais longo, trechos mais perigosos ou traços novos a cada volta.
 - [ ] Mapa: cartão-postal do trecho (`postcard`) ao tocar no cartão; tocar no mapa para marcar destino com seta no HUD.
 - [x] ~~Viagem rápida também a partir do espaço~~: substituída pela Rota comercial da Oficina (ver `docs/decisoes.md`).
@@ -39,7 +45,7 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [ ] Encomendas: mostrar no mapa quantos pedidos abertos cada posto tem.
 - [ ] **Valor por tonelada**: refinaria (rocha paga mais créditos), beneficiamento (+% de minério entregue), recuperação de peça partida.
 - [ ] Rota comercial offline, com teto de horas (hoje só com o jogo aberto).
-- [ ] Contêiner de trecho perigoso com prêmio melhor.
+- [x] Contêiner de trecho perigoso com prêmio melhor (contêiner de fronteira).
 - [ ] Rever a frequência de planetas rochosos muito escuros (fase com luz por trás).
 - [ ] Medir desempenho do cenário, do 3D e da carga de blocos em aparelhos reais (o teste usa WebGL por software).
 - [ ] Subtipos de astro: planeta oceânico, vulcânico com brilho nas fendas, cometa gigante.

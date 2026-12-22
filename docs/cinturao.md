@@ -6,7 +6,7 @@ Regras do jogo depois da virada para cozy game de upgrades. Uma partida só: o j
 
 - O cinturão é uma faixa de **40 × 4 blocos** de 1.600 de lado (64.000 × 6.400). O tamanho vem de `beltW`, `beltH` e `regW` em `PARS`, lido só ao criar o cinturão e guardado no save (`BT.nx`, `BT.ny`, `BT.rw`).
 - **Bloco** (`js/mundo/blocos.js`): unidade de geração, carga e save. Cerca de 23 asteroides (`chN`), mais em trecho rico. Contêiner com chance `boxP` por bloco, maior em trecho com perigo.
-- **Trecho** (`js/mundo/cinturao.js`): 5 blocos de comprimento, 8 no total. Cada um tem um setor visual (`mkSector`: bioma, céu, astro, facção), nome sem repetição e três notas de 0 a 2: `per` (piratas), `met` (meteoros) e `rich` (riqueza). O primeiro trecho é sempre calmo.
+- **Trecho** (`js/mundo/cinturao.js`): 5 blocos de comprimento, 8 no total. Cada um tem um setor visual (`mkSector`: bioma, céu, astro, facção), nome sem repetição, o perigo `dz` (0 a 4) e três notas de 0 a 2: `per` (piratas), `met` (meteoros) e `rich` (riqueza). O primeiro trecho é sempre calmo. Ver "Exploração".
 - A Doca 7 fica no começo do cinturão, no meio da faixa. É a única que abre clareira na geração.
 
 ## Geração e save
@@ -34,6 +34,8 @@ Quatro moedas além dos créditos, todas persistentes em `M`:
 | Destroço de pirata | créditos e sucata |
 | Contêiner | prêmios (créditos, minérios, sucata, nível de Oficina) |
 | Encomenda da doca | créditos, pagos com gelo, irídio ou cristal do estoque |
+| Entrega em posto distante | o ganho da entrega mais o frete de fronteira |
+| Trecho descoberto | créditos e minérios, uma vez por trecho |
 
 Custos (todos multiplicados por `costK`; as peças da nave também por `treeK`):
 
@@ -139,15 +141,26 @@ O mapa mostra um losango verde nos trechos com rota comercial, as toneladas envi
 - Trocar de nave no Hangar não mexe no cinturão.
 - **Posto**: um por trecho, no meio dele, construído pelo mapa depois de visitar o trecho. Funciona como a doca. Da doca, o mapa faz **viagem rápida** até qualquer posto.
 
+## Exploração
+
+Quanto mais longe da Doca 7, mais difícil e mais rentável. Os segredos (fase 2) estão em `docs/segredos.md`.
+
+- **Escada de perigo** (flag `escada`, `mkRegion`): o trecho `i` (0 a 7) tem perigo `dz = round(dzMax × i ÷ 7)`; com `dzMax` 4, os trechos 1 a 8 ficam com 0, 1, 1, 2, 2, 3, 3, 4. O sorteio `'|rgx'` só reparte `dz` entre `per` e `met` (cada um até 2). `rich = round(2 × dz ÷ dzMax)` e o contêiner por bloco vale `boxP × (1 + 2 × dz ÷ dzMax)` (`bxK`). `dzMax` é gravado no cinturão ao criar (`BT.dz`): mudar o parâmetro ou a flag vale no próximo cinturão. Cinturão sem `BT.dz` (salvo antes) usa o sorteio antigo, com `bxK = 1 + per`.
+- **Força pirata**: com a escada, vida e dano das ondas ×(1 + `dzK`% × `i`) (padrão 8%; trecho 8: ×1,56).
+- **Frete de fronteira** (flag `fronteira`, `frete` em `js/jogo/reboque.js`): entrega pelo cabo ou por arremesso numa doca do trecho `i` rende `frK`% × `i` a mais (padrão 6%; trecho 8: +42%). A parte extra é creditada à parte, na origem `fronteira`. A Doca 7 fica no trecho 1 e não ganha frete: o bônus pede posto.
+- **Contêiner de fronteira**: o contêiner guarda o trecho onde foi enganchado (`b.ri`, no save como `ri`) e entra na fila `G.boxR` ao chegar à doca (`boxIn`). Ao abrir, a chance de 5 prêmios ganha `boxFr` pontos (1,5) por trecho e a de 3 prêmios, o dobro.
+- **Descoberta** (`regFind`): a primeira entrada num trecho grava `BT.dsc[i]`, mostra a faixa "TRECHO N DESCOBERTO" e paga `dsc` × `i` créditos (60), 5 × `i` t de gelo, 2 × `i` t de irídio e `i − 3` t de cristal do trecho 5 em diante (origem `descoberta`). Save sem `dsc` conta como descoberto todo trecho com bloco carregado.
+- **Névoa** (flag `nevoa`): no mapa, trecho não descoberto mostra "???", o perigo em pontos neutros e "não explorado"; com a Varredura longa, também a riqueza. Mapa e briefing mostram "perigo N de 4" e "posto paga +X%".
+
 ## Perigo
 
-O perigo é opcional e paga melhor: trecho com piratas tem `rich` maior (mais irídio, cristal e asteroides grandes) e mais contêineres.
+O perigo cresce com a distância (ver "Exploração") e paga melhor: trecho mais perigoso tem `rich` maior (mais irídio, cristal e asteroides grandes) e mais contêineres.
 
-- **Piratas** (`stepPirates`): `per` 0 nunca, 1 só com carga acima de 30% da capacidade, 2 sempre. Em trecho calmo, perto da doca ou com a nave morta, os piratas fogem. A força da onda tem teto pelo trecho.
+- **Piratas** (`stepPirates`): `per` 0 nunca, 1 só com carga acima de 30% da capacidade, 2 sempre. Em trecho calmo, perto da doca ou com a nave morta, os piratas fogem. A força da onda tem teto pelo trecho e, com a escada, vida e dano crescem com ele.
 - **Meteoros** (`stepMeteors`): `met` 0 sem meteoros (a chuva em curso acaba ao entrar), 1 raros (chuvas com o dobro do intervalo, avulsos pela metade), 2 frequentes.
 - **Trincas**: impacto acima de `crackV` (130) trinca a carga; cada trinca tira `crackLoss`% (10) do valor; na `crackMax`ª (4) a peça se parte. Com `crackSplit`, ela vira 2 ou 3 fragmentos do mesmo minério com 70% da massa.
 - **Socorro**: casco zerado ou sem combustível leva a nave à doca mais próxima sem custo (`towBase` e `towK` em 0). A carga fica no espaço, onde estava.
 
 ## Telemetria
 
-`BT.st` guarda tempo por trecho, ganho total, ganho por origem (`o`: `cabo`, `arremesso`, `nano`, `capsula`, `trator`, `rota`, `encomenda`, `anuncio`, `outro`), toneladas da rota comercial por trecho (`rt`) e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`, `encomenda`). Aparece em Ajustes (com ganho por hora por origem), na tela final e no CSV.
+`BT.st` guarda tempo por trecho, ganho total, ganho por origem (`o`: `cabo`, `arremesso`, `nano`, `capsula`, `trator`, `rota`, `encomenda`, `fronteira`, `descoberta`, `segredo`, `anuncio`, `outro`), segredos achados por tipo (`sg`), toneladas da rota comercial por trecho (`rt`) e gasto por categoria (`nivel`, `nave`, `arvore`, `oficina`, `pintura`, `posto`, `reparo`, `encomenda`). Aparece em Ajustes (com ganho por hora por origem), na tela final e no CSV.
