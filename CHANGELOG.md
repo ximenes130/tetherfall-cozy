@@ -4,6 +4,17 @@ Formato: versões em `main` com tag `vX.Y.Z`. Datas no fuso de Brasília.
 
 ## Não publicado
 
+### Exploração, fase 4: ferramentas de descoberta e segundo lote de segredos
+
+Regras em `docs/segredos.md`.
+
+- **Detector de anomalias** (Doca 7, depois da Rede de radar): o minimapa e o radar marcam segredos por perto; no nível 2, armadilhas em vermelho e o eco fantasma desmascarado.
+- **Varredura longa nível 3** (Vespa): o mapa mostra os segredos dos trechos já descobertos.
+- **Seis segredos novos**, de um sorteio próprio que não muda os da fase 2: cometa (gelo), colosso (irídio), eco fantasma (contêiner no radar que não existe), campo minado, nuvem corrosiva (tira casco, contêiner no centro) e parasita (combustível em dobro até a doca).
+- Rocha de segredo partida por trincas solta o prêmio do segredo.
+- **Configuração:** flags `sgEco`, `sgCometa`, `sgMinas`, `sgColosso`, `sgNuvem`, `sgParasita`; parâmetro `sgN2`.
+- **Testes:** `tests/segredos.spec.js`.
+
 ### Exploração, fase 3: traços de trecho
 
 Todo trecho do 3 em diante ganha um traço, mais forte quanto mais longe. Regras em `docs/segredos.md`.

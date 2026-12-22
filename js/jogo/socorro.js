@@ -5,7 +5,7 @@ function killShip(){const s=G.ship;burst(s.x,s.y,40,'#ffb000',220,1,3);G.shake=1
 function payTow(kind,tc){const p=Math.min(tc,Math.max(0,G.credits));G.credits-=p;G.stats.towSpend+=p;const c=p?` (−${fmt(p)} cr)`:'';feedP(kind==='dead'?`Casco destruído: rebocado até a doca${c}. A carga ficou onde estava.`:`Rebocado até a doca${c}. A carga ficou onde estava.`,'#ffd166')}
 const towCost=(x,y)=>Math.round(S.r.towBase+S.r.towK*dockD(x,y)/1000);
 function rescue(){if(mode!=='play')return;const s=G.ship,tc=towCost(s.x,s.y);doRescue();payTow('fuel',tc)}
-function doRescue(){const s=G.ship;for(const h of G.hooked){h.hk=false;h.reel=0}G.hooked=[];G.stats.rescues++;Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:G.P.fuelMax})}
+function doRescue(){const s=G.ship;for(const h of G.hooked){h.hk=false;h.reel=0}G.hooked=[];G.stats.rescues++;G.fuelK=1;Object.assign(s,{x:C.dock.x,y:C.dock.y,vx:0,vy:0,fuel:G.P.fuelMax})}
 
 function repCost(){const s=G.ship,miss=Math.ceil(G.P.hullMax-s.hull);return{miss,cost:miss*S.r.repair}}
 function repair(){const s=G.ship,{miss}=repCost();if(miss<1)return;const afford=G.credits>0?Math.floor(G.credits/Math.max(.01,S.r.repair)):0,pts=Math.min(miss,afford);

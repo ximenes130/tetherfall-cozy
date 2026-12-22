@@ -47,7 +47,7 @@ Onde está cada coisa (ordem de carga):
 | `js/nucleo/persistencia.js` | `KP` e `ldJ`/`svJ`: único acesso ao `localStorage` |
 | `js/nucleo/config.js` | `$`, canvas, `C`, `MATS`, flags e parâmetros (`DEF_F`, `DEF_R`, `S`, `FLAGS`, `PARS`) |
 | `js/dados/modulos.js` | módulos (`MODS`, `XIC`, `MI`), `SORTE` |
-| `js/dados/oficina.js` | Doca 7, o ramo global da Oficina (`OF`, `DOCA`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`): radar, sonda, seguro, raio trator e rota comercial |
+| `js/dados/oficina.js` | Doca 7, o ramo global da Oficina (`OF`, `DOCA`, `ofLv`, `ofOn`, `ofMax`, `ofC`, `ofApply`): radar, detector de anomalias, sonda, seguro, robôs de reparo, raio trator e rota comercial |
 | `js/dados/segredos.js` | tipos de segredo (`SEG`): onde aparecem, peso, flag e texto do diário |
 | `js/dados/pecas.js` | peças da nave usadas por várias classes (`PEC`: reboque, casco, motor, prospecção), a cópia por classe com níveis e encaixes (`pc`, `pLvs`), evoluções de peça com mais de 3 níveis (`pcs`, `ev`), peças de ponta (`pt`) e o ramo Fluxo (`FLX`) |
 | `js/dados/naves.js` | árvore de cada nave (`kit`: Ferramenta própria, Fluxo, Reboque, Casco, Motor, Prospecção e Doca 7), as 6 naves (`SHIPS`) |
@@ -63,7 +63,7 @@ Onde está cada coisa (ordem de carga):
 | `js/mundo/blocos.js` | blocos: `chGen` pela semente, `chBox` (contêiner previsto), `chPack`/`chUnpack`, carga e descarga (`stepWorld`), progresso por massa |
 | `js/mundo/postos.js` | postos por trecho: `postC`, `buildPost`, viagem rápida (`travelTo`) |
 | `js/mundo/encomendas.js` | encomendas da doca e dos postos: pedidos pela semente (`encGen`), vagas (`encOf`), entrega do estoque por créditos (`encDo`) |
-| `js/mundo/segredos.js` | segredos por trecho (`sgGen`, `sgOf`), corpos nos blocos (`sgAdd`), gatilhos (`sgHook`, `sgRelease`, `sgBreak`, `sgIn`, `stepSecrets`), carta e diário, desenho (`drawSecrets`, `sgDrawBody`) |
+| `js/mundo/segredos.js` | segredos por trecho (`sgGen`, `sgOf`), corpos nos blocos (`sgAdd`), gatilhos (`sgHook`, `sgRelease`, `sgBreak`, `sgIn`, `stepSecrets`), carta e diário, desenho (`drawSecrets`, `sgDrawBody`), marcas no minimapa e no radar (`sgMarks`, `sgRadar`) |
 | `js/mundo/tracos.js` | traços de trecho (`TRC`, `trOf`, `trAt`): correnteza e tempestade solar (`stepTraits`), névoa e estática (`drawTraits`, `drawTraitHud`) |
 | `js/jogo/efeitos.js` | bipe sintetizado (`snd`, reserva dos WAV), vibração, `toast`, partículas |
 | `js/jogo/audio.js` | áudio em arquivo (`AUD`): `sfx`, trilha por bioma e perigo (`musWant`, `musSync`), carga sob demanda, `initAudio` |

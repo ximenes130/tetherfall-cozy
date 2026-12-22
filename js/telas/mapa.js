@@ -18,7 +18,7 @@ function paintMap(){const vr=G&&S.f.varre?G.P.varre:0,tr=rotaTr(),cv=$('mpCv'),b
  if(vr>1)for(let cx=0;cx<BT.nx;cx++)for(let cy=0;cy<BT.ny;cy++)if(chBox(cx,cy)){x.fillStyle='#ffd166';x.fillRect(cx*cs+cs/2-2,top+cy*cs+cs/2-2,4,4)}
  const k=cs/BS;for(const d of BT.docks){x.fillStyle='#22e6ff';x.fillRect(d.x*k-3,top+d.y*k-3,6,6)}
  /* carta: segredos do trecho no mapa, apagados depois de achados */
- if(sgOn())for(let i=0;i<regN();i++)if(BT.sgC&&BT.sgC[i])for(const o of sgOf(i))if(sgOn(o.k)){const f=sgS(o.id).f;x.fillStyle=f?'#a199bd88':'#fff3c4';x.font='700 11px sans-serif';x.textAlign='center';x.fillText('✦',o.x*k,top+o.y*k+4)}
+ if(sgOn())for(let i=0;i<regN();i++)if((BT.sgC&&BT.sgC[i])||(vr>2&&regSeen(i)))for(const o of sgOf(i))if(sgOn(o.k)){const f=sgS(o.id).f;x.fillStyle=f?'#a199bd88':'#fff3c4';x.font='700 11px sans-serif';x.textAlign='center';x.fillText('✦',o.x*k,top+o.y*k+4)}
  if(G){const s=G.ship;x.save();x.translate(s.x*k,top+s.y*k);x.rotate(s.ang);x.fillStyle='#fff';x.beginPath();x.moveTo(6,0);x.lineTo(-4,4);x.lineTo(-4,-4);x.closePath();x.fill();x.restore()}
  $('mpSum').textContent=`Cinturão ${Math.floor(beltPct()*100)}% limpo · ${Object.values(BT.p).filter(p=>p>=1).length} de ${BT.nx*BT.ny} blocos`;
  $('mpWal').innerHTML=walletHtml();

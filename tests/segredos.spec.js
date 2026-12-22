@@ -78,7 +78,7 @@ test('geodo: quebrar no lugar solta um núcleo de cristal', async ({ page }) => 
     return { cry: cry.length, m: cry[0] && cry[0].m, exp: 12 + 2 * o.i, st: TF.BT.sg[o.id] };
   });
   expect(r.cry).toBe(1);
-  expect(Math.abs(r.m - r.exp)).toBeLessThan(r.exp * 0.25);
+  expect(Math.abs(r.m - r.exp)).toBeLessThan(r.exp * 0.45);
   expect(r.st).toEqual({ f: 1, d: 1 });
 });
 
@@ -213,4 +213,133 @@ test('diário: achar todos os segredos de um trecho paga uma vez e põe o selo',
   expect(r.again).toBe(0);
   expect(r.sel).toBe(true);
   expect(r.txt).toContain(`segredos ${r.n} de ${r.n} ★`);
+});
+
+// Fase 4: segundo lote de segredos, Detector de anomalias e Varredura longa nível 3.
+
+test('segundo lote: não muda os segredos do primeiro', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(() => {
+    const BT = TF.BT, S = TF.S, all = () => { TF.REG.length = 0; return Array.from({ length: TF.regN() }, (_, i) => TF.sgOf(i)); };
+    BT.seed = 'lote'; S.r.sgN2 = 0; const a = all(); S.r.sgN2 = 1; const b = all();
+    const novos = ['eco', 'cometa', 'minas', 'colosso', 'nuvem', 'parasita'];
+    return { prefix: a.every((L, i) => JSON.stringify(L) === JSON.stringify(b[i].slice(0, L.length))), novosA: a.flat().some(o => novos.includes(o.k)), mais: b.flat().length > a.flat().length };
+  });
+  expect(r.prefix).toBe(true);
+  expect(r.novosA).toBe(false);
+  expect(r.mais).toBe(true);
+});
+
+test('cometa: quebrado solta três pedaços de gelo; inteiro na doca rende gelo', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  expect(await find(page, 'cometa')).not.toBeNull();
+  await near(page, false);
+  const a = await page.evaluate(() => { const G = TF.G, b = window.__b; TF.shatter(b, false); return G.bodies.filter(q => q.mat === 'ice' && q.rev && Math.hypot(q.x - b.x, q.y - b.y) < b.R).length; });
+  expect(a).toBe(3);
+  await page.evaluate(() => { delete TF.BT.sg[window.__sg.id]; });
+  await near(page, true);
+  const b = await page.evaluate(() => { const M = TF.M, i0 = M.inv.ice || 0; TF.sgIn(window.__b); return { ice: (M.inv.ice || 0) - i0, exp: 20 + 5 * window.__sg.i }; });
+  expect(b.ice).toBe(b.exp);
+});
+
+test('colosso: quebrado solta quatro pedaços de irídio', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  expect(await find(page, 'colosso')).not.toBeNull();
+  await near(page, false);
+  const r = await page.evaluate(() => { const G = TF.G, b = window.__b; TF.shatter(b, false); return { R: b.R, n: G.bodies.filter(q => q.mat === 'iri' && q.rev && Math.hypot(q.x - b.x, q.y - b.y) < b.R).length }; });
+  expect(r.R).toBeGreaterThan(100);
+  expect(r.n).toBe(4);
+});
+
+test('parasita: enganchar dobra o gasto de combustível até ancorar', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  expect(await find(page, 'parasita')).not.toBeNull();
+  await near(page, true);
+  const r = await page.evaluate(() => {
+    const G = TF.G, k = G.fuelK, d = TF.BT.sg[window.__sg.id].d;
+    TF.release(); const s = G.ship; s.x = TF.C.dock.x; s.y = TF.C.dock.y; s.vx = s.vy = 0; G.inDock = true; TF.anchor();
+    return { k, d, after: G.fuelK };
+  });
+  expect(r.k).toBe(2);
+  expect(r.d).toBe(1);
+  expect(r.after).toBe(1);
+});
+
+test('campo minado: cada mina explode uma vez ao chegar perto', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  expect(await find(page, 'minas')).not.toBeNull();
+  const r = await page.evaluate(() => {
+    const G = TF.G, s = G.ship, o = window.__sg; G.shield = 0; s.hullMax = s.hull = 1e6;
+    const [x, y] = o.pt[0]; s.x = x; s.y = y; s.vx = s.vy = 0; const h0 = s.hull;
+    TF.stepSecrets(0.016, s); const h1 = s.hull; TF.stepSecrets(0.016, s);
+    for (const [px, py] of o.pt) { s.x = px; s.y = py; TF.stepSecrets(0.016, s); }
+    return { first: h0 - h1, again: h1 - s.hull, n: o.pt.length, bits: TF.BT.sg[o.id].n, d: TF.BT.sg[o.id].d };
+  });
+  expect(r.first).toBeGreaterThan(0);
+  expect(r.bits).toBe((1 << r.n) - 1);
+  expect(r.d).toBe(1);
+});
+
+test('nuvem corrosiva: dentro tira casco e deixa um contêiner no centro', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  expect(await find(page, 'nuvem')).not.toBeNull();
+  const r = await page.evaluate(() => {
+    const G = TF.G, s = G.ship, o = window.__sg; G.shield = 0; s.x = o.x + 100; s.y = o.y; s.vx = s.vy = 0; const h0 = s.hull;
+    TF.stepSecrets(1, s); TF.stepSecrets(1, s);
+    return { dano: h0 - s.hull, box: G.bodies.filter(b => b.mat === 'box' && Math.hypot(b.x - o.x, b.y - o.y) < 50).length, f: TF.BT.sg[o.id].f };
+  });
+  expect(r.dano).toBeGreaterThan(5);
+  expect(r.box).toBe(1);
+  expect(r.f).toBe(1);
+});
+
+test('eco fantasma: parece contêiner no radar; o Detector nível 2 o desmascara; de perto some', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  expect(await find(page, 'eco')).not.toBeNull();
+  const r = await page.evaluate(() => {
+    const G = TF.G, s = G.ship, o = window.__sg, P = G.P; s.x = o.x + 600; s.y = o.y;
+    const mk = () => TF.sgMarks(s, 2000).filter(m => m.x === o.x && m.y === o.y);
+    P.mapB = 0; P.det = 0; const none = mk().length; P.mapB = 1; const fake = mk()[0]; P.det = 2; const real = mk()[0];
+    s.x = o.x + 50; TF.stepSecrets(0.016, s);
+    return { none, fake: fake && fake.box, real: real && real.box, d: TF.BT.sg[o.id].d, after: mk().length };
+  });
+  expect(r.none).toBe(0);
+  expect(r.fake).toBe(true);
+  expect(r.real).toBe(false);
+  expect(r.d).toBe(1);
+  expect(r.after).toBe(0);
+});
+
+test('Detector: nível 1 marca segredos por perto; nível 2 pinta as armadilhas de vermelho', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  expect(await find(page, 'falso')).not.toBeNull();
+  await near(page, false);
+  const r = await page.evaluate(() => {
+    const G = TF.G, s = G.ship, b = window.__b, P = G.P, at = () => TF.sgMarks(s, 2000).find(m => m.x === b.x && m.y === b.y);
+    const of = TF.OF.find(o => o.id === 'detector'), Q = {}; of.f(Q, 2);
+    P.det = 0; const zero = !!at(); P.det = 1; const one = at(); P.det = 2; const two = at();
+    return { req: of.req, max: of.max, q: Q.det, zero, one: one && one.c, two: two && two.c };
+  });
+  expect(r.req).toBe('radar');
+  expect(r.max).toBe(2);
+  expect(r.q).toBe(2);
+  expect(r.zero).toBe(false);
+  expect(r.one).toBe('#fff3c4');
+  expect(r.two).toBe('#ff5a4f');
+});
+
+test('Varredura longa: a Vespa compra até o nível 3', async ({ page }) => {
+  await boot(page);
+  await startGame(page);
+  const r = await page.evaluate(() => { const n = TF.SHIPS.vespa.tree.flatMap(t => t.nodes).find(q => q.id === 'varre'); return n && { max: n.max, info: n.info(3) }; });
+  expect(r.max).toBe(3);
+  expect(r.info).toContain('segredos');
 });

@@ -145,6 +145,7 @@ O perigo de cada trecho era sorteado (um trecho distante podia ser mais calmo qu
 - **Segredos, primeiro corte** (plano aprovado): 8 tipos e a carta. Segredo não muda os blocos da semente: entra por cima, com sorteio próprio, e só em bloco gerado de novo.
 - **A confirmar** (escolhas da implementação): a coleta automática não pega corpo de segredo, para a descoberta ser do jogador; mina solta a tempo rende sucata, para prestar atenção ao sinal ser recompensado e não só poupado.
 - **A confirmar** (traços): o plano punha o traço só onde piratas e meteoros já estão no teto, o que com `dzMax` 4 só valeria no trecho 8. Ficou um traço em todo trecho do 3 em diante, com força crescente pela distância, sem mexer na escada.
+- **A confirmar** (fase 4): o "veio-mãe que não cabe no cabo" virou o colosso, rocha de raio 150 que se reboca como as outras, para não criar regra nova de cabo. A nuvem corrosiva só tira casco (o escudo absorve antes, como em qualquer dano). Rocha de segredo partida por trincas no cabo passa a soltar o prêmio do segredo, em vez de virar pedaços de rocha comum.
 
 ## Cenário
 

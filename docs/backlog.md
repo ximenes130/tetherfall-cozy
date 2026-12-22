@@ -35,7 +35,8 @@ Pendências e ideias, em ordem sugerida. Marque `[x]` ao concluir e registre no 
 - [ ] Segredos: pintura exclusiva da nave abandonada (precisa de pintura nova em `LIV`) e forma da nave sorteada pela semente (hoje muda a cada geração do bloco).
 - [x] **Exploração, fase 3: traços de trecho**: correnteza, tempestade solar e nebulosa espessa, um por trecho a partir do 3 (ver `docs/segredos.md`).
 - [ ] Traços que ficaram de fora: campo minado e gelo que não reabastece.
-- [ ] **Exploração, fase 4**: Detector de anomalias (Doca 7), Varredura longa nível 3 e o resto dos segredos.
+- [x] **Exploração, fase 4**: Detector de anomalias (Doca 7), Varredura longa nível 3 e seis segredos novos (cometa, colosso, eco, minas, nuvem, parasita).
+- [ ] Segredos que ficaram de fora: estação dormente, esconderijo pirata, cardume de luzes, satélite antigo, leviatã adormecido, clareira escondida e doca fantasma (`docs/segredos.md`).
 - [ ] **Balancear a exploração** com a telemetria (origens `fronteira` e `descoberta`, tempo por trecho): `dzK`, `frK`, `boxFr`, `dsc`.
 - [ ] **Novo cinturão com variação** (NG+): cinturão mais longo, trechos mais perigosos ou traços novos a cada volta.
 - [ ] Mapa: cartão-postal do trecho (`postcard`) ao tocar no cartão; tocar no mapa para marcar destino com seta no HUD.

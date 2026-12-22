@@ -49,7 +49,7 @@ const TREE_V=kit([
  {id:'bty2',mod:'olho',req:'bty1',n:'Patrulheira veterana',d:'Mais 40% de prêmio por pirata.',h:'Quem limpa os trechos distantes ganha nome na doca.',c:40,m:'cry',lv:5,f:P=>P.bty*=1.4,v:[['bty','Prêmio por pirata','×']]},
  leit(6,'ms1'),
  {id:'msE',mod:'perfurante',req:'msN2',flag:'ponta',pt:1,c:90,m:'cry',lv:10,n:'Enxame de mísseis',d:'Mais +1 míssil por disparo e dano 20% maior.',h:'Casulo de microogivas que se abre no meio do voo.',f:P=>{P.msN+=1;P.dmg*=1.2},v:[['msN','Mísseis por disparo',''],...VD]}
-],{cabo:1,porao:2,gancho:1,estab:2,blind:4,escudo:[5,{lv:1}],regen:3,drone:[3,{lv:2}],tanque:5,turbo:6,retro:1,espec:2,ima:[3,{lv:2}],comp:1,dcol:1,capsula:1,varre:2},
+],{cabo:1,porao:2,gancho:1,estab:2,blind:4,escudo:[5,{lv:1}],regen:3,drone:[3,{lv:2}],tanque:5,turbo:6,retro:1,espec:2,ima:[3,{lv:2}],comp:1,dcol:1,capsula:1,varre:3},
  {mot:[{id:'pos',mod:'tanque',req:'turbo',n:'Pós-combustão',d:'Propulsão +15% e combustível +30.',h:'Queima o resto do gelo na saída do bocal. Barulhenta e rápida.',c:50,m:'ice',lv:9,f:P=>{P.thrust*=1.15;P.fuelMax+=30},v:[['thrust','Propulsão',''],['fuelMax','Combustível','']]}]});
 const TREE_B=kit([
  {id:'bm1',mod:'pesada',n:'Foco',d:'Potência do laser +30% por nível: corta rocha dura mais depressa.',h:'Lentes de cristal polidas a mão na Doca 7.',c:15,m:'cry',lv:1,max:3,lvs:[1,4,10],cs:[15,40,60],f:P=>P.dmg*=1.3,v:VD},

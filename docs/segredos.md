@@ -49,11 +49,24 @@ Código em `js/mundo/tracos.js`. Todo trecho do 3 em diante tem um traço, sorte
 
 Flags `tracos`, `trCorr`, `trSol`, `trNeb`; parâmetro `trK`. Estado da tempestade em `G.storm` (segundos restantes) e `G.stN` (próximo pulso).
 
-## Fase 4: ferramentas de descoberta
+## Fase 4: ferramentas de descoberta e segundo lote
 
-- **Detector de anomalias** (Doca 7, depois da Rede de radar): nível 1 mostra segredos próximos no radar; nível 2 marca armadilhas e ecos.
-- **Varredura longa nível 3** (Vespa): segredos de trechos descobertos no mapa.
-- Segredos marcados "depois" na lista abaixo.
+- **Segundo lote**: os tipos novos têm `l:2` na tabela e saem de um sorteio próprio, `'|sg2'+trecho`, com `sgN2 × (1 + 0,35 × i)` segredos (`sgN2` = 1). O lote 1 continua com `'|sg'+trecho` e vem antes na lista, então os ids e as posições dos segredos da fase 2 não mudam. Os pontos do lote 2 respeitam a distância de 900 dos segredos do lote 1.
+- **Detector de anomalias** (Doca 7, exige a Rede de radar, 2 níveis, 180 cr e 4 t de cristal no nível 1): nível 1 marca no minimapa e no radar do toque, com losango creme, os segredos por perto (corpos carregados e pontos das zonas ainda ativos: boias apagadas, minas, fonte termal, nuvem). Nível 2 pinta de vermelho as armadilhas e sustos e mostra o eco em cinza, sem a forma de contêiner. Atributo `P.det`.
+- **Varredura longa nível 3** (Vespa): o mapa mostra com ✦ os segredos dos trechos já descobertos, como a carta faz.
+- **Parasita** dobra o gasto de combustível (`G.fuelK = 2`) até ancorar ou ser socorrido.
+- Rocha de segredo que se parte por trincas (no cabo) também solta o prêmio do segredo, como se fosse quebrada no lugar.
+
+| Segredo | Trecho | Sinal | Efeito |
+|---|---|---|---|
+| Eco fantasma | 4+ | contêiner amarelo no minimapa (com a Rede de radar nível 2) ou marca do Detector; no espaço não há nada | a menos de 120 some ("não havia nada aqui"). Só custa tempo. Detector nível 2 o mostra em cinza |
+| Cometa | 5+, ×3 no Campo de gelo | rocha média com cauda clara | quebrado: 3 pedaços de gelo de 10 + 3 × i t; levado inteiro à doca: 20 + 5 × i t de gelo no estoque |
+| Campo minado | 5+ | seis esferas escuras com brilho branco sincronizado, a até 260 do centro | a menos de 60 de uma mina, ela explode (casco 10 + 2 × i, raio 120); cada uma uma vez só |
+| Colosso | 6+ | rocha enorme (raio 150) com veios lavanda que brilham de tempos em tempos | quebrado: 4 pedaços de irídio de 10 + 2 × i t |
+| Nuvem corrosiva | 6+ | névoa verde parada, raio 260 | dentro: casco cai 4 + 0,5 × i por segundo (o escudo absorve antes). Na primeira entrada aparece um contêiner no centro, do trecho da nuvem. Não se gasta |
+| Parasita de casco | 6+ | rocha pequena com manchas escuras girando | enganchada: combustível em dobro até a próxima doca. Uma vez só |
+
+Flags `sgEco`, `sgCometa`, `sgMinas`, `sgColosso`, `sgNuvem`, `sgParasita`; parâmetro `sgN2`. Estado das minas em `BT.sg[id].n` (bits, como as boias); `b` marca o contêiner da nuvem já criado.
 
 ## Brainstorm
 
@@ -70,16 +83,16 @@ Flags `tracos`, `trCorr`, `trSol`, `trNeb`; parâmetro `trK`. Estado da tempesta
 | 7 | Rocha instável | C | T4+, mais na Tempestade de íons | pulso avermelhado e faíscas | rebocar dispara contagem e a explosão trinca a carga presa; quebrar no lugar dá irídio extra | 2 |
 | 8 | Sinal de socorro falso | S | T5+, trecho com piratas | baliza com bipe de três notas desafinadas (o verdadeiro é afinado) | chegar perto dispara emboscada; abater o cobrador paga dobrado | 2 |
 | 9 | Fenda | D | T5+ | anel distorcido, estrelas tortas em volta | teleporta para um bloco ainda não visitado do mesmo trecho ou do seguinte; carga presa pode se soltar | 2 |
-| 10 | Veio-mãe gigante | R | T6+ | rocha de raio 180+ que não cabe no cabo | quebrar em várias partes; muito irídio | 4 |
-| 11 | Estação dormente | R | T4+ | ruína apagada com três encaixes | levar 3 rochas de gelo reativa: vira posto pela metade do preço | 4 |
-| 12 | Esconderijo pirata | D | T6+, piratas sempre | torres paradas em volta de um cofre | destruir as torres abre o cofre: sucata e contêiner de 5 prêmios | 4 |
-| 13 | Cardume de luzes | R | Nebulosa densa e Tempestade de íons | bolinhas que seguem a nave de longe | voar devagar perto delas por 10 s dá Sorte temporária no trecho | 4 |
+| 10 | Veio-mãe gigante | R | T6+ | rocha de raio 180+ que não cabe no cabo | quebrar em várias partes; muito irídio | 4 (colosso) |
+| 11 | Estação dormente | R | T4+ | ruína apagada com três encaixes | levar 3 rochas de gelo reativa: vira posto pela metade do preço | depois |
+| 12 | Esconderijo pirata | D | T6+, piratas sempre | torres paradas em volta de um cofre | destruir as torres abre o cofre: sucata e contêiner de 5 prêmios | depois |
+| 13 | Cardume de luzes | R | Nebulosa densa e Tempestade de íons | bolinhas que seguem a nave de longe | voar devagar perto delas por 10 s dá Sorte temporária no trecho | depois |
 | 14 | Ninho de cometa | R | T5+, Campo de gelo | cometa parado com cauda curta | quebrar rende gelo puro em quantidade | 4 |
-| 15 | Satélite antigo | R | qualquer | antena girando que transmite uma frase | tocar registra uma página no diário; todas juntas liberam uma pintura | 4 |
+| 15 | Satélite antigo | R | qualquer | antena girando que transmite uma frase | tocar registra uma página no diário; todas juntas liberam uma pintura | depois |
 | 16 | Campo minado | C | T5+ | rochas pequenas com brilho metálico regular | minas explodem ao chegar perto; o Detector mostra | 4 |
 | 17 | Nuvem corrosiva | C | T6+ | névoa esverdeada parada | dentro, escudo e casco caem devagar; no centro, contêiner | 4 |
 | 18 | Eco fantasma | S | T4+ | contêiner no radar que não está lá | perda de tempo; Detector nível 2 marca como eco | 4 |
-| 19 | Leviatã adormecido | S | T7+ | rocha gigante que "respira" (escala oscila) | mexer acorda e solta chuva local de meteoritos, com cristal | 4 |
+| 19 | Leviatã adormecido | S | T7+ | rocha gigante que "respira" (escala oscila) | mexer acorda e solta chuva local de meteoritos, com cristal | depois |
 | 20 | Parasita de casco | C | T6+ | rocha com manchas que se movem | enganchar prende o parasita: combustível em dobro até a próxima doca | 4 |
-| 21 | Clareira escondida | R | bordas da faixa (linhas 0 e 3) | anel de rochas denso demais para passar | quebrar o anel leva a um bolsão com 2 contêineres | 4 |
-| 22 | Doca fantasma | D | T8 | doca idêntica à Doca 7 no fim do cinturão | ancorar dá um prêmio único por cinturão ou dispara a maior onda do jogo, conforme a semente | 4 |
+| 21 | Clareira escondida | R | bordas da faixa (linhas 0 e 3) | anel de rochas denso demais para passar | quebrar o anel leva a um bolsão com 2 contêineres | depois |
+| 22 | Doca fantasma | D | T8 | doca idêntica à Doca 7 no fim do cinturão | ancorar dá um prêmio único por cinturão ou dispara a maior onda do jogo, conforme a semente | depois |
