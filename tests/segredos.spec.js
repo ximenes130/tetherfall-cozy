@@ -22,6 +22,13 @@ const near = (page, hk) => page.evaluate(hk => {
   window.__b = b; return b.id;
 }, hk);
 
+// Quebra o corpo do segredo e conta só os pedaços novos do material dado. Com massa abaixo de 8 a rocha não solta
+// fragmentos comuns nem veio (sorteados com Math.random e de material pela riqueza), então sobram só os pedaços do segredo.
+const quebra = (page, mat) => page.evaluate(mat => {
+  const G = TF.G, b = window.__b, antes = new Set(G.bodies); b.m = 5; TF.shatter(b, false);
+  return { R: b.R, n: G.bodies.filter(q => !antes.has(q) && q.mat === mat && q.rev).length };
+}, mat);
+
 
 test('sorteio: mesma semente, mesmos segredos; o primeiro trecho não tem nenhum e os distantes têm mais', async ({ page }) => {
   await boot(page);
@@ -236,8 +243,7 @@ test('cometa: quebrado solta três pedaços de gelo; inteiro na doca rende gelo'
   await startGame(page);
   expect(await find(page, 'cometa')).not.toBeNull();
   await near(page, false);
-  const a = await page.evaluate(() => { const G = TF.G, b = window.__b; TF.shatter(b, false); return G.bodies.filter(q => q.mat === 'ice' && q.rev && Math.hypot(q.x - b.x, q.y - b.y) < b.R).length; });
-  expect(a).toBe(3);
+  expect((await quebra(page, 'ice')).n).toBe(3);
   await page.evaluate(() => { delete TF.BT.sg[window.__sg.id]; });
   await near(page, true);
   const b = await page.evaluate(() => { const M = TF.M, i0 = M.inv.ice || 0; TF.sgIn(window.__b); return { ice: (M.inv.ice || 0) - i0, exp: 20 + 5 * window.__sg.i }; });
@@ -249,7 +255,7 @@ test('colosso: quebrado solta quatro pedaços de irídio', async ({ page }) => {
   await startGame(page);
   expect(await find(page, 'colosso')).not.toBeNull();
   await near(page, false);
-  const r = await page.evaluate(() => { const G = TF.G, b = window.__b; TF.shatter(b, false); return { R: b.R, n: G.bodies.filter(q => q.mat === 'iri' && q.rev && Math.hypot(q.x - b.x, q.y - b.y) < b.R).length }; });
+  const r = await quebra(page, 'iri');
   expect(r.R).toBeGreaterThan(100);
   expect(r.n).toBe(4);
 });
