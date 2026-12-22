@@ -86,6 +86,29 @@ export function pad(fs, dur, vel = 0.6, o = {}) {
   return filt(x, 'lp', o.lp ?? 1200, 0.6);
 }
 
+// Lead de sintetizador: duas serras desafinadas e seno sub, filtro que abre no ataque, vibrato tardio
+// e portamento a partir de o.from (nota ligada).
+export function lead(f, dur, vel = 0.7, o = {}) {
+  const rel = o.rel ?? 0.25, n = sec(dur + rel), nOff = sec(dur), x = buf(n), f0 = o.from ?? f, gl = o.glide ?? 0.05, det = 2 ** (6 / 1200);
+  let p1 = 0, p2 = 0.37, ps = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR, vib = 1 + 0.005 * Math.sin(TAU * 5.3 * t) * Math.min(1, Math.max(0, t - 0.3) / 0.4);
+    const fr = (t < gl ? f0 * (f / f0) ** (t / gl) : f) * vib, d1 = fr * det / SR, d2 = fr / det / SR;
+    p1 += d1; if (p1 >= 1) p1 -= 1; p2 += d2; if (p2 >= 1) p2 -= 1; ps += fr / SR; if (ps >= 1) ps -= 1;
+    let v = Math.min(1, t / (o.a ?? 0.012)); if (i > nOff) v *= Math.exp(-(i - nOff) / (rel * SR) * 5);
+    x[i] = ((2 * p1 - 1 - blep(p1, d1)) + (2 * p2 - 1 - blep(p2, d2)) + 0.6 * Math.sin(TAU * ps)) * 0.4 * v * vel;
+  }
+  return sweep(x, 'lp', t => (o.lp ?? 1800) * (1 + 1.6 * Math.exp(-t * 6) * vel), 1.1);
+}
+
+// Pluck de arpejo: serra curta com filtro que fecha rápido; o.lp abre ou fecha o timbre.
+export function pluck(f, dur, vel = 0.7, o = {}) {
+  const n = sec(dur + 0.15), nOff = sec(dur), x = buf(n), dt = f / SR, lp = o.lp ?? 2400;
+  let ph = 0;
+  for (let i = 0; i < n; i++) { ph += dt; if (ph >= 1) ph -= 1; x[i] = (2 * ph - 1 - blep(ph, dt)) * env(i, 0.002, 7, nOff, 0.08) * vel; }
+  return sweep(x, 'lp', t => 300 + lp * Math.exp(-t * 16), 1.6);
+}
+
 // "Aah" formante: serra com vibrato por dois filtros de formante (a aberto).
 export function aah(f, dur, vel = 0.7, o = {}) {
   const rel = o.rel ?? 0.5, n = sec(dur + rel), nOff = sec(dur), x = buf(n), a = 0.12;
@@ -175,6 +198,19 @@ export function caixa(vel = 1, o = {}) {
   for (let i = 0; i < n; i++) { const t = i / SR; x[i] = (nz[i] * 1.4 * Math.exp(-t * (o.k ?? 16)) + Math.sin(TAU * 185 * t) * 0.6 * Math.exp(-t * 28)) * vel; }
   return filt(x, 'lp', 5000);
 }
+// Caixa com reverb fechado (gated): corpo da caixa e cauda de ruído que segura e corta seco.
+export function caixaGate(vel = 1, o = {}) {
+  const r = o.r, hold = o.hold ?? 0.18, x = caixa(1, { r, k: 22, len: hold + 0.04 }), tl = filt(noise(x.length, r), 'bp', o.bp ?? 1700, 0.5);
+  filt(tl, 'lp', 4500);
+  for (let i = 0; i < x.length; i++) { const t = i / SR; x[i] = (x[i] + tl[i] * 0.55 * Math.min(1, t / 0.006) * Math.exp(-t * 4) * (t < hold ? 1 : Math.max(0, 1 - (t - hold) / 0.03))) * vel; }
+  return x;
+}
+// Palmas: três rajadas de ruído em 22 ms, a última com cauda.
+export function palmas(vel = 1, o = {}) {
+  const n = sec(0.2), x = filt(noise(n, o.r), 'bp', 1200, 1.4);
+  for (let i = 0; i < n; i++) { const t = i / SR; let e = 0; for (const d of [0, 0.011, 0.022]) if (t >= d) e = Math.max(e, Math.exp(-(t - d) * (d < 0.02 ? 180 : 26))); x[i] *= e * vel * 1.6; }
+  return x;
+}
 export function aro(vel = 1, o = {}) {
   const r = o.r, n = sec(0.09), nz = filt(noise(n, r), 'bp', 2400, 3), x = buf(n);
   for (let i = 0; i < n; i++) { const t = i / SR; x[i] = (Math.sin(TAU * 1650 * t) * 0.5 + Math.sin(TAU * 520 * t) * 0.5 + nz[i] * 1.5) * Math.exp(-t * 55) * vel; }
@@ -197,9 +233,10 @@ export function chocalho(vel = 1, o = {}) {
   for (let i = 0; i < n; i++) { const t = i / SR; x[i] *= Math.min(1, t / 0.012) * Math.exp(-t * 45) * vel * 1.4; }
   return x;
 }
-export function tom(f = 110, vel = 1) {
+// Tom: drop é a queda de afinação no ataque (0,25 acústico; maior soa eletrônico).
+export function tom(f = 110, vel = 1, drop = 0.25) {
   const n = sec(0.5), x = buf(n); let ph = 0;
-  for (let i = 0; i < n; i++) { const t = i / SR; ph += TAU * f * (1 + 0.25 * Math.exp(-t * 20)) / SR; x[i] = Math.sin(ph) * Math.exp(-t * 6) * Math.min(1, i / 20) * vel; }
+  for (let i = 0; i < n; i++) { const t = i / SR; ph += TAU * f * (1 + drop * Math.exp(-t * 20)) / SR; x[i] = Math.sin(ph) * Math.exp(-t * 6) * Math.min(1, i / 20) * vel; }
   return x;
 }
 // Prato invertido: ruído brilhante que cresce até o tempo 1 e corta.

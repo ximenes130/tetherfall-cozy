@@ -2,16 +2,16 @@
 // Expõe: MUS, MUSB, MUSP, SFXL
 // Faixas: andamento e compassos (para começar num compasso sorteado). Os biomas têm o mesmo id da faixa.
 const MUS={
-  doca:{bpm:72,bars:32},
-  gelo:{bpm:78,bars:32},
-  nebulosa:{bpm:70,bars:32},
-  ferro:{bpm:84,bars:32},
-  cemiterio:{bpm:68,bars:32},
-  gigante:{bpm:66,bars:32},
-  vazio:{bpm:60,bars:32},
-  ions:{bpm:88,bars:32},
-  piratas:{bpm:92,bars:16},
-  chuva:{bpm:80,bars:16}
+  doca:{bpm:76,bars:32},
+  gelo:{bpm:84,bars:32},
+  nebulosa:{bpm:76,bars:32},
+  ferro:{bpm:92,bars:32},
+  cemiterio:{bpm:72,bars:32},
+  gigante:{bpm:72,bars:32},
+  vazio:{bpm:64,bars:32},
+  ions:{bpm:96,bars:32},
+  piratas:{bpm:100,bars:16},
+  chuva:{bpm:88,bars:16}
 };
 const MUSB=['gelo','nebulosa','ferro','cemiterio','gigante','vazio','ions'];
 const MUSP=['piratas','chuva'];

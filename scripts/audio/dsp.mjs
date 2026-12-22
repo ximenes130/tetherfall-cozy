@@ -1,4 +1,4 @@
-// Processamento de sinal do gerador de áudio: sorteio com semente, filtros, reverb, eco, fita, vinil, sidechain e mixagem.
+// Processamento de sinal do gerador de áudio: sorteio com semente, filtros, reverb, eco, fita, chorus, vinil, sidechain e mixagem.
 // Tudo em Float32Array mono a 22.050 Hz.
 export const SR = 22050;
 export const TAU = Math.PI * 2;
@@ -101,6 +101,17 @@ export function wow(x, wHz, wC, fHz, fC, ph = 0) {
     const t = i / SR, dl = D + aw * Math.sin(TAU * wHz * t + ph) + af * Math.sin(TAU * fHz * t + ph * 3);
     const p = i - dl, k = Math.floor(p), f = p - k;
     o[i] = k < 0 ? 0 : x[k] * (1 - f) + (k + 1 < x.length ? x[k + 1] : 0) * f;
+  }
+  return o;
+}
+
+// Chorus de duas vozes (som Juno): atrasos de ~12 ms modulados em fases opostas. hz com ciclos inteiros no loop.
+export function chorus(x, hz = 0.5, depth = 0.002, mix = 0.5, base = 0.012) {
+  const o = buf(x.length), B = base * SR, A = depth * SR;
+  for (let i = 0; i < x.length; i++) {
+    const w = TAU * hz * i / SR; let s = 0;
+    for (const ph of [0, Math.PI]) { const p = i - (B + A * Math.sin(w + ph)), k = Math.floor(p), f = p - k; if (k >= 0) s += x[k] * (1 - f) + (k + 1 < x.length ? x[k + 1] : 0) * f; }
+    o[i] = x[i] * (1 - mix * 0.5) + s * 0.5 * mix;
   }
   return o;
 }

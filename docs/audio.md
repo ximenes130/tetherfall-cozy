@@ -1,6 +1,6 @@
 # Áudio
 
-Trilha lo-fi no espírito das playlists da Lofi Girl (jazz hop calmo, Rhodes, bateria boom bap preguiçosa, vinil e fita) e efeitos sonoros macios, afinados com a música. Tudo é gerado por síntese procedural em `scripts/gerar-audio.mjs`: nada é gravado à mão, a saída é determinística e cada ajuste é um parâmetro.
+Trilha lo-fi no espírito das playlists da Lofi Girl, entre o jazz hop calmo (Rhodes, bateria boom bap preguiçosa, vinil e fita) e o synthwave chill do "synthwave radio" (ritmo reto, caixa gated, baixo em colcheias, arpejos, pads com chorus, melodia em gancho), numa dose diferente por faixa, e efeitos sonoros macios, afinados com a música. Tudo é gerado por síntese procedural em `scripts/gerar-audio.mjs`: nada é gravado à mão, a saída é determinística e cada ajuste é um parâmetro.
 
 ## Formato e geração
 
@@ -12,40 +12,45 @@ Trilha lo-fi no espírito das playlists da Lofi Girl (jazz hop calmo, Rhodes, ba
 
 | Arquivo | Papel |
 |---|---|
-| `scripts/audio/dsp.mjs` | sorteio com semente, filtros, reverb (Freeverb), eco, fita (wow e flutter), saturação, vinil, sidechain, medidas |
-| `scripts/audio/instrumentos.mjs` | Rhodes (FM), piano de feltro, baixo acústico e sintético, Karplus-Strong, pad, "aah", sino FM, marimba, vibrafone, flauta, bateria |
-| `scripts/audio/teoria.mjs` | cifras, voicings com condução de vozes, swing, baixo, melodia por motivo |
-| `scripts/audio/faixas.mjs` | tabela das faixas e níveis de mixagem (`MIX`) |
-| `scripts/audio/compor.mjs` | forma, bateria, baixo, acordes, melodia, texturas, mixagem e master |
+| `scripts/audio/dsp.mjs` | sorteio com semente, filtros, reverb (Freeverb), eco, fita (wow e flutter), chorus, saturação, vinil, sidechain, medidas |
+| `scripts/audio/instrumentos.mjs` | Rhodes (FM), piano de feltro, baixo acústico e sintético, Karplus-Strong, pad, lead e pluck de sintetizador, "aah", sino FM, marimba, vibrafone, flauta, bateria (com caixa gated, palmas e tom eletrônico) |
+| `scripts/audio/teoria.mjs` | cifras, voicings com condução de vozes, swing, baixo, ritmo de motivo (com swing ou reto), melodia por motivo ou gancho |
+| `scripts/audio/faixas.mjs` | tabela das faixas (campos explicados no cabeçalho) e níveis de mixagem (`MIX`) |
+| `scripts/audio/compor.mjs` | forma, bateria, baixo, acordes, melodia, arpejo, texturas, mixagem e master |
 | `scripts/audio/efeitos.mjs` | receitas dos efeitos |
 | `scripts/audio/wav.mjs` | leitura e gravação de WAV |
 
 ## Linguagem musical
 
-- **Andamento** de 60 a 92 BPM, 4/4, swing de semicolcheia em 57%, caixa 15 ms atrasada, humanização de ±10 ms e ±12% de velocidade.
-- **Harmonia**: acordes de 4 e 5 sons (maj7, m9, 9, 13, sus4), voicings sem fundamental no teclado entre D3 e D5, condução de vozes pelo menor movimento. Baixo na fundamental no tempo 1 e nota de aproximação (cromática ou quinta) no 4 e meio. Antecipação do acorde seguinte no "e" do 4 a cada dois compassos.
+- **Dose de synthwave por faixa**: baixa (doca, cemitério, vazio: swing leve ou bateria lo-fi, Rhodes ou feltro), média (gelo, nebulosa, gigante, chuva) e alta (ferro, íons, piratas: lead de sintetizador, bumbo reto, bombeado do sidechain).
+- **Andamento** de 64 a 100 BPM, 4/4. Swing por faixa: 53% nas de dose baixa com bateria lo-fi, reto (50%) nas outras. Humanização de ±10 ms com swing e ±5 ms no reto, ±12% de velocidade. Caixa 15 ms atrasada no lo-fi, 4 ms no synthwave.
+- **Bateria synthwave**: `synth` (bumbo em 1, "e" do 2 e 3, caixa gated e palmas em 2 e 4, chimbal em colcheias, aberto no "e" do 4), `synthMeio` (meio tempo, caixa no 3) e `synthAgit` (bumbo nos quatro tempos, chimbal em semicolcheias). Virada de toms eletrônicos descendentes no último compasso de cada bloco de 8. A caixa gated é corpo mais cauda de ruído que segura 180 ms e corta seco.
+- **Harmonia**: tríades, sus2, sus4 e add9 nas faixas mais synthwave (Am F C G no ferro, Dm B♭ F C nos íons), acordes de 4 sons nas mais lo-fi. Voicings sem fundamental no teclado entre D3 e D5, condução de vozes pelo menor movimento. Antecipação do acorde seguinte no "e" do 4 a cada dois compassos.
+- **Baixo**: `baixo` (acústico, fundamental no 1 e aproximação no 4 e meio), `sub`, `sint` (portamento), `oitavas` (colcheias alternando fundamental e oitava) e `pulso` (colcheias na fundamental, a última já no acorde seguinte).
+- **Teclado**: Rhodes com trêmolo, feltro, pad e `juno` (pad mais claro com chorus de duas vozes, ciclos inteiros no loop); `x+juno` soma o pad ao Rhodes ou ao feltro.
+- **Arpejo** (`arp`): colcheias ou semicolcheias subindo e descendo pelo acorde, uma oitava acima, em pluck de sintetizador, corda dedilhada ou guitarra abafada. O filtro do pluck abre ao longo de A.
 - **Tonalidades restritas** a Dó, Fá e Sol maiores e relativas (Lá, Ré e Mi menores, Ré dórico, Mi frígio, Sol mixolídio). A pentatônica de Dó (C D E G A) cabe em todas, e os efeitos tonais usam só essas notas: um efeito nunca desafina contra a música.
-- **Forma** em 32 compassos: A (base, chimbal escuro), A' (entra a melodia), B (progressão substituta, 4 compassos só com bumbo e aro, contramelodia grave), A'' (melodia deslocada, virada no último compasso). As faixas de perigo têm 16 compassos: base e melodia.
-- **Melodia**: motivo de 2 compassos, notas do acorde nos tempos fortes e escala nos fracos, pergunta e resposta a cada 4 compassos (a resposta termina na fundamental ou na 3ª, segurada).
-- **Master lo-fi**: passa-altas 35 Hz, wow 0,35 Hz e flutter 5,5 Hz, saturação de fita, passa-baixas 5,5 kHz, vinil (estalos −34 dB, chiado −48 dB), sidechain de 3 dB do bumbo no teclado e nos pads, reverb por envio. RMS −20 dBFS, pico até −3 dBFS.
-- **Loop sem emenda**: a cauda depois do último compasso volta para o início, e o master roda sobre duas voltas (fica a segunda, já em regime). Modulações (trêmolo, wow, vento) têm número inteiro de ciclos no loop.
+- **Forma** em 32 compassos: A (base, chimbal escuro), A' (entra a melodia), B (progressão substituta, 4 compassos só com bumbo e aro, contramelodia grave), A'' (melodia deslocada, virada no último compasso). Com gancho, A'' repete A' dobrada uma oitava, e B fica só com o arpejo quando a faixa tem um. As faixas de perigo têm 16 compassos: base e melodia.
+- **Melodia**: motivo de 2 compassos, notas do acorde nos tempos fortes e escala nos fracos, pergunta e resposta a cada 4 compassos (a resposta termina na fundamental ou na 3ª, segurada). Com `hook`, o ritmo é reto e legato e o primeiro motivo vira gancho: os seguintes repetem as mesmas alturas, reencaixadas no acorde que soa. Com `penta`, os tempos fracos ficam na pentatônica do tom.
+- **Master lo-fi**: passa-altas 35 Hz, wow 0,35 Hz e flutter 5,5 Hz, saturação de fita, passa-baixas 5,5 kHz (6,5 a 7 kHz nas mais synthwave), vinil (estalos −34 dB, chiado −48 dB, 3 a 6 dB menos nas mais synthwave), sidechain do bumbo no teclado, nos pads e no arpejo (3 dB; 4 a 5 dB, também no baixo, nas mais synthwave), reverb por envio. RMS −20 dBFS, pico até −3 dBFS.
+- **Loop sem emenda**: a cauda depois do último compasso volta para o início, e o master roda sobre duas voltas (fica a segunda, já em regime). Modulações (trêmolo, wow, chorus, vento) têm número inteiro de ciclos no loop.
 
 ## Faixas
 
 | id | Quando toca | Tom / BPM | Progressão A | Progressão B | Voz e textura |
 |---|---|---|---|---|---|
-| `doca` | abertura, doca, Hangar, Oficina, mapa, árvore, fim | Dó maior / 72 | Fmaj9, Em7, Dm9, G13sus4 G13 | Am9, D9, Fmaj7, G7sus4 | Rhodes com trêmolo, baixo acústico, vassourinha |
-| `gelo` | Campo de gelo | Sol maior / 78 | Cmaj9, Bm7, Em9, Am11 D9 | Cmaj7, D6, Bm7, Em9 | caixinha de música com eco, vento |
-| `nebulosa` | Nebulosa densa | Ré dórico / 70 | Dm9, G13, Dm9, Fmaj7 Em7 | Bbmaj7, Am7, Gm9, C9sus4 | Rhodes e pad, "aah" formante |
-| `ferro` | Cinturão de ferro | Lá menor / 84 | Am9, Fmaj7, Dm9, E7b9 | Cmaj7, G6, Fmaj7, E7sus4 E7 | guitarra abafada, bumbo mais cheio |
-| `cemiterio` | Cemitério de naves | Mi menor / 68 | Em9, Cmaj7, Am9, B7sus4 B7 | Gmaj7, D/F#, Cmaj7, B7 | piano de feltro, fita mais gasta, rádio distante |
-| `gigante` | Órbita de gigante | Fá maior / 66 | Fmaj9, Am7, Bbmaj7, C9sus4 | Dm9, Gm7, Bbmaj7, C13 | flauta, meio tempo, pads largos |
-| `vazio` | Vazio profundo | Lá menor / 60 | Am(add9), Fmaj7#11, Am(add9), Em7 | Dm9, Fmaj7, Em7, Am(add9) | pad, sinos esparsos, só bumbo e chocalho, sub grave |
-| `ions` | Tempestade de íons | Ré menor / 88 | Dm9, Bbmaj7, Gm9, A7sus4 A7 | Fmaj7, C9, Bbmaj7, A7 | vibrafone, chimbal em semicolcheias |
-| `piratas` | onda pirata, do aviso até não restar pirata ativo | Mi frígio, pedal de Mi / 92 | Em(add9), Fmaj7/E, Em9, Dsus2/E | | baixo sintético com portamento, Rhodes saturado, caixa no meio tempo, toms |
-| `chuva` | chuva de meteoros | Sol mixolídio, pedal de Sol / 80 | Gsus2, F/G, Cmaj7/G, Fmaj7/G | | arpejo dedilhado com eco pontuado, sinos de vento, prato invertido, estática |
+| `doca` | abertura, doca, Hangar, Oficina, mapa, árvore, fim | Dó maior / 76 | Fmaj7, Em7, Am(add9), Gsus4 G | Dm7, Em7, Fmaj7, Gsus2 G | dose baixa, sem melodia (é fundo para quem passa muito tempo nos menus): Rhodes com trêmolo e pad juno, baixo acústico, vassourinha, pluck bem baixo |
+| `gelo` | Campo de gelo | Sol maior / 84 | Cmaj7, D(add9), Em7, Bm7 | Am7, Cmaj7, D, Em | dose média: caixinha de música com eco, baixo em oitavas, arpejo em semicolcheias, bateria synth, vento |
+| `nebulosa` | Nebulosa densa | Ré dórico / 76 | Dm7, G(add9), Dm7, Csus2 C | Bbmaj7, F, Gm7, Csus4 C | dose média: pad juno, "aah" formante, meio tempo, baixo pulsado, pluck com eco pontuado |
+| `ferro` | Cinturão de ferro | Lá menor / 92 | Am, F, C, G | Dm7, Am, F, Esus4 E | dose alta: lead de sintetizador, guitarra abafada em semicolcheias, baixo em oitavas, bumbo mais cheio |
+| `cemiterio` | Cemitério de naves | Mi menor / 72 | Em, Cmaj7, G, D/F# | Am7, Em, Cmaj7, Bsus4 B7 | dose baixa: piano de feltro e pad juno, meio tempo com caixa gated, fita mais gasta, rádio distante |
+| `gigante` | Órbita de gigante | Fá maior / 72 | Fmaj7, Am, Bbmaj7, Csus4 C | Dm7, Am7, Bbmaj7, C | dose média: flauta, meio tempo, pad juno largo, baixo pulsado, pluck lento |
+| `vazio` | Vazio profundo | Lá menor / 64 | Am(add9), Fmaj7#11, C, Em7 | Dm7, Fmaj7, Em7, Am(add9) | dose baixa: pad juno, sinos esparsos, só bumbo e chocalho, sub grave, pluck quase inaudível |
+| `ions` | Tempestade de íons | Ré menor / 96 | Dm, Bb, F, C | Gm7, Dm, Bbmaj7, Asus4 A7 | dose alta: lead de sintetizador, bumbo nos quatro tempos, chimbal em semicolcheias, baixo em oitavas |
+| `piratas` | onda pirata, do aviso até não restar pirata ativo | Mi frígio, pedal de Mi / 100 | Em(add9), Fmaj7/E, Em9, Dsus2/E | | dose alta: baixo sintético com portamento, Rhodes saturado, lead saturado, bumbo nos quatro tempos, toms |
+| `chuva` | chuva de meteoros | Sol mixolídio, pedal de Sol / 88 | Gsus2, F/G, Cmaj7/G, Fmaj7/G | | dose média: arpejo dedilhado com eco pontuado, sinos de vento, bateria synth, prato invertido, estática |
 
-Total de cerca de 40 MB, mas o jogo só baixa a faixa que vai tocar (2 a 5,4 MB cada).
+Total de cerca de 37 MB, mas o jogo só baixa a faixa que vai tocar (1,6 a 5 MB cada).
 
 ## Comportamento no jogo (`js/jogo/audio.js`)
 

@@ -82,7 +82,15 @@ export const MODES = { maior: [0, 2, 4, 5, 7, 9, 11], menor: [0, 2, 3, 5, 7, 8, 
 export const PENTA_C = [0, 2, 4, 7, 9];
 
 // Ritmo de motivo de 2 compassos (32 semicolcheias): onsets com peso nos tempos, respiro no fim.
-export function motifRhythm(r, n = 6, swingy = true) {
+// reto: só colcheias, notas ligadas até a seguinte e a última com pelo menos 2 tempos (lead de synthwave).
+export function motifRhythm(r, n = 6, swingy = true, reto = false) {
+  if (reto) {
+    const on = new Set([r.p([0, 2])]);
+    let guard = 0;
+    while (on.size < n && guard++ < 500) { const s = 2 * r.i(0, 12); if (r() * 5 < (s % 4 === 0 ? 5 : 3)) on.add(s); }
+    const arr = [...on].sort((a, b) => a - b);
+    return arr.map((s, i) => ({ s, len: Math.min(i + 1 < arr.length ? arr[i + 1] - s : 32 - s, 8) }));
+  }
   const w = s => s % 4 === 0 ? 5 : s % 2 === 0 ? 3 : swingy ? 1 : 0.2;
   const on = new Set([r.p([0, 2, 4])]);
   let guard = 0;
@@ -94,25 +102,32 @@ export function motifRhythm(r, n = 6, swingy = true) {
 // Melodia sobre uma sequência de compassos. chordAt(bar, s) devolve o acorde que soa.
 // Tempos fortes pegam nota do acorde; fracos andam pela escala. Cada bloco de 4 compassos
 // é pergunta (termina na 5ª ou 9ª) e resposta (termina na fundamental ou 3ª, segurada).
-export function melody(r, { bars, chordAt, scale, tonic, lo, hi, rhythm, vel = 0.8 }) {
+// hook: o primeiro motivo é o gancho; os seguintes repetem as mesmas alturas, reencaixadas no acorde que soa.
+// penta: tempos fracos andam pela pentatônica do tom (maior ou menor, conforme a 3ª do modo).
+export function melody(r, { bars, chordAt, scale, tonic, lo, hi, rhythm, vel = 0.8, hook = false, penta = false }) {
   const sc = scale.map(i => (tonic + i) % 12), ev = [];
+  const pn = (scale.includes(4) ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10]).map(i => (tonic + i) % 12), weak = penta ? sc.filter(p => pn.includes(p)) : sc;
   const inRange = p => p >= lo && p <= hi;
   const scaleNotes = []; for (let p = lo; p <= hi; p++) if (sc.includes(p % 12)) scaleNotes.push(p);
-  let cur = scaleNotes[Math.floor(scaleNotes.length / 2)];
+  let cur = scaleNotes[Math.floor(scaleNotes.length / 2)], shape = null;
   for (let b0 = 0; b0 < bars; b0 += 2) {
-    const answer = (b0 / 2) % 2 === 1, last = rhythm.length - 1;
+    const answer = (b0 / 2) % 2 === 1, last = rhythm.length - 1, rep = hook && shape, sh = hook && !shape ? (shape = []) : null;
     rhythm.forEach((nt, k) => {
       const bar = b0 + Math.floor(nt.s / 16), s = nt.s % 16; if (bar >= bars) return;
       const c = chordAt(bar, s), strong = s % 4 === 0;
       let pool;
       if (k === last) pool = (answer ? [c.root, c.pcs[1]] : [c.pcs[2], (c.root + 2) % 12]);
-      else pool = strong ? c.pcs : sc;
+      else pool = strong ? c.pcs : weak;
       const cand = []; for (let p = lo; p <= hi; p++) if (pool.includes(p % 12)) cand.push(p);
-      const dir = r() < 0.5 ? -1 : 1, target = cur + dir * r.i(1, strong ? 4 : 3);
-      cand.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
-      const p = cand[r() < 0.75 ? 0 : Math.min(1, cand.length - 1)] ?? cur;
+      let p;
+      if (rep && shape[k] != null) { const tg = shape[k]; cand.sort((a, b) => Math.abs(a - tg) - Math.abs(b - tg)); p = cand[0] ?? cur; }
+      else {
+        const dir = r() < 0.5 ? -1 : 1, target = cur + dir * r.i(1, strong ? 4 : 3);
+        cand.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+        p = cand[r() < 0.75 ? 0 : Math.min(1, cand.length - 1)] ?? cur;
+      }
       if (!inRange(p)) return;
-      cur = p;
+      cur = p; if (sh) sh[k] = p;
       ev.push({ bar, s, len: k === last && answer ? nt.len + 4 : nt.len, midi: p, vel: vel * (strong ? 1 : 0.82) * (0.9 + r() * 0.2) });
     });
   }

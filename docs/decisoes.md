@@ -54,6 +54,16 @@ Melhorias para aumentar a capacidade de coletar recursos. Decisões do Luiz:
 - **Tonalidades compatíveis com a pentatônica de Dó** em todas as faixas, para os efeitos tonais nunca desafinarem contra a música.
 - **Bipe sintetizado como reserva**: toda chamada é `sfx('id')||snd(...)`, e a flag `sfxWav` volta aos bipes.
 
+## Trilha híbrida lo-fi e synthwave (2026-12-22)
+
+- **Referência nova**: o "synthwave radio" da Lofi Girl, além do jazz hop. A trilha ganha ritmo reto, caixa gated, baixo em colcheias, arpejos, pads com chorus e melodia em gancho repetido, sem perder a fita e o vinil.
+- **Dose por faixa**, não troca total: a doca e o cemitério seguem quase lo-fi (swing leve, Rhodes, feltro); gelo, nebulosa, gigante e chuva ficam no meio; ferro, íons e piratas são os mais synthwave. Assim o jogo muda de clima por bioma e a doca continua "casa".
+- **Doca sem melodia**: o gancho em semínimas retas ficou quadrado e cansativo; como o jogador passa muito tempo nos menus, a doca é só fundo (acordes, baixo, vassourinha e arpejo baixo).
+- **Harmonia mais simples**: tríades, sus e add9 no lugar de boa parte das 9ª e 13ª, e progressões diretas (Am F C G no ferro). Os tons não mudaram, e os efeitos seguem afinados.
+- **Gancho repetido**: a melodia é um motivo de 2 compassos que volta igual, só reencaixado no acorde; é o que torna a faixa reconhecível num loop de 1,5 minuto.
+- **Andamentos de 64 a 100 BPM** (antes 60 a 92): as faixas encurtam um pouco, e a música soma cerca de 37 MB.
+- **Sem flag no jogo**: a música é asset gerado; comparar versões é gerar cada uma numa pasta (`--out`).
+
 ## Abertura cozy (2026-12-18)
 
 A tela inicial ainda era a do roguelike (neon, piratas atirando, meteoros em chamas). Decisões do Luiz:
